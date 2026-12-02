@@ -3,6 +3,7 @@ package com.noteflow.app.features.timer.presentation
 import android.content.Context
 import android.media.RingtoneManager
 import com.noteflow.app.core.sound.SoundManager
+import com.noteflow.app.core.timer.TimerService
 import com.noteflow.app.core.sound.TimerBellType
 import com.noteflow.app.core.sound.WhiteNoiseType
 import android.os.CountDownTimer
@@ -90,16 +91,20 @@ class TimerViewModel @Inject constructor(
                 onSessionFinished()
             }
         }.start()
+        // خدمة أمامية: التايمر يكمّل لو الشاشة قفلت أو التطبيق راح للخلفية
+        TimerService.start(context, System.currentTimeMillis() + _timeLeft.value)
     }
 
     fun pause() {
         countDownTimer?.cancel()
         _isRunning.value = false
+        TimerService.stop(context)
     }
 
     fun reset() {
         countDownTimer?.cancel()
         _isRunning.value = false
+        TimerService.stop(context)
         _sessionFinished.value = false
         val isLongBreak = _completedSessions.value % 4 == 0 && _completedSessions.value > 0
         _timeLeft.value = if (_isWorkSession.value) _customDuration.value
@@ -109,6 +114,7 @@ class TimerViewModel @Inject constructor(
     fun skipSession() {
         countDownTimer?.cancel()
         _isRunning.value = false
+        TimerService.stop(context)
         _sessionFinished.value = false
         if (_isWorkSession.value) _completedSessions.value++
         _isWorkSession.value = !_isWorkSession.value
