@@ -35,7 +35,7 @@ object AppModule {
         context,
         AppDatabase::class.java,
         "noteflow_database"
-    ).fallbackToDestructiveMigration()
+    ).addMigrations(AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6)
         .build()
 
     @Provides
