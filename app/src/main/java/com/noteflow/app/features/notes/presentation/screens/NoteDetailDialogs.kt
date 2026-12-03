@@ -65,7 +65,7 @@ private val PrimaryColor = Color(0xFFCABEFF)
 private val AccentColor = Color(0xFF8A70FF)
 private val OnSurfaceVariant = Color(0xFFC8C5CD)
 private val OutlineVariant = Color(0xFF47464C)
-private val ErrorColor = Color(0xFFFF6B6B)
+private val ErrorColor = com.noteflow.app.ui.theme.NfStatus.Error
 
 @OptIn(ExperimentalMaterial3Api::class)
 // ديالوجات شاشة تفاصيل الملاحظة
