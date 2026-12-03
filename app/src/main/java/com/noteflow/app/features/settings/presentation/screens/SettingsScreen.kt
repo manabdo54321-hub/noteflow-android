@@ -1,5 +1,6 @@
 package com.noteflow.app.features.settings.presentation.screens
 
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +45,8 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val message by viewModel.message.collectAsState()
     var showImportConfirm by remember { mutableStateOf(false) }
     var showVaultConfirm by remember { mutableStateOf(false) }
+    var aiKeyInput by remember { mutableStateOf("") }
+    var aiKeySaved by remember { mutableStateOf(com.noteflow.app.features.ai.data.AiKeyHolder.has()) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip")
@@ -127,6 +130,64 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 enabled = !busy,
                 onClick = { showVaultConfirm = true }
             )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        SettingsSectionTitle("المساعد الذكي")
+        SettingsCard {
+            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                Text(
+                    if (aiKeySaved) "المفتاح متسجل — المساعد شغال."
+                    else "مفيش مفتاح. المساعد محتاج مفتاح عشان يشتغل.",
+                    color = if (aiKeySaved) PrimaryColor else OnSurfaceVariant,
+                    fontSize = 13.sp
+                )
+                if (aiKeySaved) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        if (com.noteflow.app.features.ai.data.AiKeyHolder.isEncrypted())
+                            "المفتاح متخزن مشفّر على الجهاز."
+                        else "المفتاح متخزن على الجهاز.",
+                        color = TextSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = aiKeyInput,
+                    onValueChange = { aiKeyInput = it },
+                    label = { Text("مفتاح المساعد") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth().testTag("ai_key_field"),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        focusedBorderColor = PrimaryColor,
+                        unfocusedBorderColor = SurfaceHigh
+                    )
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            com.noteflow.app.features.ai.data.AiKeyHolder.save(aiKeyInput)
+                            aiKeyInput = ""
+                            aiKeySaved = com.noteflow.app.features.ai.data.AiKeyHolder.has()
+                        },
+                        enabled = aiKeyInput.isNotBlank(),
+                        modifier = Modifier.testTag("ai_key_save")
+                    ) { Text("حفظ المفتاح") }
+                    TextButton(
+                        onClick = {
+                            com.noteflow.app.features.ai.data.AiKeyHolder.clear()
+                            aiKeySaved = false
+                            aiKeyInput = ""
+                        },
+                        modifier = Modifier.testTag("ai_key_clear")
+                    ) { Text("مسح", color = TextSecondary) }
+                }
+            }
         }
 
         if (message != null) {

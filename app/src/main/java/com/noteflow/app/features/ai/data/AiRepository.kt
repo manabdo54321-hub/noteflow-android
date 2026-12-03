@@ -31,7 +31,10 @@ class AiRepository @Inject constructor() {
 
     /** مفتاح الاختبارات: بيسمح نجرب من غير ما نلمس BuildConfig. */
     internal var apiKeyOverride: String? = null
-    private val apiKey: String get() = apiKeyOverride ?: com.noteflow.app.BuildConfig.GROQ_API_KEY
+    // المفتاح اللي المستخدم حطه من الإعدادات الأول، وبعده مفتاح البناء (لو موجود).
+    private val apiKey: String
+        get() = apiKeyOverride
+            ?: AiKeyHolder.get().ifBlank { com.noteflow.app.BuildConfig.GROQ_API_KEY }
 
     private val url = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -97,6 +100,5 @@ class AiRepository @Inject constructor() {
  * الرسالة دي بتتعرض للمستخدم بدل خطأ الشبكة الخام.
  */
 class MissingAiKeyException : Exception(
-    "الميزة دي محتاجة مفتاح Groq. اعمله مجانًا من console.groq.com/keys " +
-        "وحطه في gradle.properties باسم groq_api_key، أو من إعدادات التطبيق."
+    "المساعد الذكي محتاج مفتاح عشان يشتغل. حطه من الإعدادات ← المساعد الذكي."
 )

@@ -26,3 +26,6 @@
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
+
+# --- Tink (تبعية security-crypto) بيستعمل تعليقات errorprone مش موجودة وقت R8 ---
+-dontwarn com.google.errorprone.annotations.**
