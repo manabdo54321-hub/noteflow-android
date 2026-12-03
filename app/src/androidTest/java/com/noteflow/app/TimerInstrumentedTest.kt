@@ -1,8 +1,10 @@
 package com.noteflow.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -12,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** التايمر: فتح، بدء، إيقاف مؤقت، وإيقاف — والحالة المعروضة في كل خطوة. */
+/** التايمر: فتح، بدء، إيقاف مؤقت، استئناف، وإيقاف — والحالة المعروضة في كل خطوة. */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class TimerInstrumentedTest {
@@ -23,50 +25,39 @@ class TimerInstrumentedTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
+    private fun hasText(text: String) =
+        compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+
     private fun openTimer() {
-        compose.onNodeWithContentDescription("القائمة").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText("التايمر").performClick()
-        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("القائمة")[0].performClick()
+        awaitTrue(10_000) {
+            compose.onAllNodesWithTag("drawer_التايمر").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("drawer_التايمر").performClick()
+        awaitTrue(20_000) { hasText("ابدأ التركيز") }
     }
 
     @Test
     fun timerScreenOpensWithIdleState() {
         hilt.inject()
         openTimer()
-        compose.waitUntil(timeoutMillis = 15_000) {
-            compose.onAllNodesWithText("ابدأ التركيز").fetchSemanticsNodes().isNotEmpty()
-        }
     }
 
     @Test
     fun startThenPauseThenStopKeepsStateVisible() {
         hilt.inject()
         openTimer()
-        compose.waitUntil(timeoutMillis = 15_000) {
-            compose.onAllNodesWithText("ابدأ التركيز").fetchSemanticsNodes().isNotEmpty()
-        }
 
         compose.onNodeWithText("ابدأ التركيز").performClick()
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText("إيقاف مؤقت").fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTrue(10_000) { hasText("إيقاف مؤقت") }
 
         compose.onNodeWithText("إيقاف مؤقت").performClick()
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText("استئناف").fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTrue(10_000) { hasText("استئناف") }
 
         compose.onNodeWithText("استئناف").performClick()
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText("إيقاف مؤقت").fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTrue(10_000) { hasText("إيقاف مؤقت") }
 
         compose.onNodeWithText("إيقاف").performClick()
-        compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodesWithText("ابدأ التركيز").fetchSemanticsNodes().isNotEmpty() ||
-                compose.onAllNodesWithText("ابدأ الاستراحة").fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTrue(15_000) { hasText("ابدأ التركيز") || hasText("ابدأ الاستراحة") }
     }
 }
