@@ -34,6 +34,8 @@ import com.noteflow.app.features.tasks.domain.model.RecurrencePlanner
 import com.noteflow.app.features.tasks.domain.model.Subtask
 import com.noteflow.app.features.tasks.domain.model.SubtaskProgress
 import com.noteflow.app.features.tasks.domain.model.Task
+import com.noteflow.app.features.tasks.domain.model.TaskSmartFilter
+import com.noteflow.app.features.tasks.domain.model.TaskSmartFilterRules
 import com.noteflow.app.features.tasks.domain.model.TaskPriority
 import com.noteflow.app.features.tasks.presentation.TaskViewModel
 import com.noteflow.app.features.tags.presentation.TagViewModel
@@ -71,9 +73,12 @@ fun TaskListScreen(
     var showNotePicker by remember { mutableStateOf(false) }
     var taskToDelete by remember { mutableStateOf<Task?>(null) }
     var newSubtaskTitle by remember { mutableStateOf("") }
+    var smartFilter by remember { mutableStateOf(TaskSmartFilter.ALL) }
 
     val subtasksByTask = subtasks.groupBy { it.taskId }
+    val now = System.currentTimeMillis()
     val allActiveTasks = tasks.filter { !it.isCompleted }
+        .filter { TaskSmartFilterRules.matches(it.dueDate, smartFilter, now) }
     val activeTasks = if (selectedTagId == null) allActiveTasks
                       else allActiveTasks.filter { task -> taskIdsByTag.contains(task.id) }
     val completedTasks = tasks.filter { it.isCompleted }
@@ -85,6 +90,7 @@ fun TaskListScreen(
             item { TaskListHeader() }
             item { TaskListTitle(activeTasks.size) }
             item { TaskListTabs(selectedTab) { selectedTab = it } }
+            item { TaskSmartFilterBar(smartFilter) { smartFilter = it } }
             if (allTags.isNotEmpty()) {
                 item {
                     TagFilterBar(allTags, selectedTagId) { tag ->
@@ -255,6 +261,27 @@ private fun TaskListTabs(selectedTab: Int, onTabSelected: (Int) -> Unit) {
                 Text(tab, fontSize = 13.sp,
                     fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
                     color = if (selectedTab == index) Color(0xFF1C0062) else OnSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TaskSmartFilterBar(selected: TaskSmartFilter, onSelect: (TaskSmartFilter) -> Unit) {
+    androidx.compose.foundation.lazy.LazyRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        items(TaskSmartFilter.entries.toList()) { filter ->
+            val isSelected = filter == selected
+            Box(modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                .background(if (isSelected) PrimaryColor.copy(alpha = 0.18f) else SurfaceHigh)
+                .border(1.dp, if (isSelected) PrimaryColor else OnSurfaceVariant.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                .clickable { onSelect(filter) }
+                .testTag("smart_${filter.name}")
+                .padding(horizontal = 10.dp, vertical = 6.dp)) {
+                Text(TaskSmartFilterRules.label(filter), fontSize = 12.sp,
+                    color = if (isSelected) PrimaryColor else OnSurfaceVariant)
             }
         }
     }
