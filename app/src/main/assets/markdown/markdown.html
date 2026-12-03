@@ -66,6 +66,9 @@
   .tag{display:inline-block;background:rgba(138,112,255,.18);color:var(--accent);
     border-radius:999px;padding:0 8px;font-size:13px;margin:0 2px}
   .mermaid{background:var(--surface);border-radius:10px;padding:8px;text-align:center}
+  .unavail{color:var(--muted);font-size:12px;margin:2px 0 10px}
+  .fallback{color:var(--muted)}
+  pre.fallback{white-space:pre-wrap;direction:ltr;text-align:left}
   .math{direction:ltr;unicode-bidi:isolate}
   .math[data-display]{display:block;overflow-x:auto;text-align:center;padding:4px 0;font-size:1.15em}
   math{font-size:1.1em}
@@ -97,27 +100,51 @@
     });
     return loaded[name];
   }
+  function note(n, text){
+    var d = document.createElement('div');
+    d.className = 'unavail';
+    d.textContent = text;
+    n.parentNode.insertBefore(d, n.nextSibling);
+  }
+  function mermaidFallback(n){
+    n.classList.remove('mermaid');
+    n.removeAttribute('data-processed');
+    n.textContent = n.getAttribute('data-src') || n.textContent;
+    n.classList.add('fallback');
+    if (!n.nextSibling || !n.nextSibling.classList || !n.nextSibling.classList.contains('unavail')) note(n, 'الرسم مش متاح');
+  }
+  function mathFallback(n, withNote){
+    n.textContent = n.getAttribute('data-tex');
+    n.classList.add('fallback');
+    if (withNote && !n.hasAttribute('data-display')) return;
+    if (withNote) note(n, 'المعادلة مش متاحة');
+  }
   function postRender(root){
-    var nodes = root.querySelectorAll('pre.mermaid');
+    var nodes = Array.prototype.slice.call(root.querySelectorAll('pre.mermaid'));
+    nodes.forEach(function(n){ n.setAttribute('data-src', n.textContent); });
     if (nodes.length) {
       ensure('mermaid').then(function(){
         mermaid.initialize({startOnLoad:false, theme:'dark', securityLevel:'strict'});
-        return mermaid.run({nodes: nodes});
-      }).catch(function(){
-        nodes.forEach(function(n){ if (!n.querySelector('svg')) n.classList.remove('mermaid'); });
-      });
+        return nodes.reduce(function(p, n){
+          return p.then(function(){
+            return mermaid.run({nodes:[n]}).then(function(){
+              if (!n.querySelector('svg')) mermaidFallback(n);
+            }).catch(function(){ mermaidFallback(n); });
+          });
+        }, Promise.resolve());
+      }).catch(function(){ nodes.forEach(mermaidFallback); });
     }
-    var maths = root.querySelectorAll('[data-tex]');
+    var maths = Array.prototype.slice.call(root.querySelectorAll('[data-tex]'));
     if (maths.length) {
       ensure('katex').then(function(){
         maths.forEach(function(n){
           try {
             n.innerHTML = katex.renderToString(n.getAttribute('data-tex'),
               {output:'mathml', displayMode: n.hasAttribute('data-display'), throwOnError:false});
-          } catch (e) { n.textContent = n.getAttribute('data-tex'); }
+          } catch (e) { mathFallback(n, true); }
         });
       }).catch(function(){
-        maths.forEach(function(n){ n.textContent = n.getAttribute('data-tex'); });
+        maths.forEach(function(n){ mathFallback(n, true); });
       });
     }
   }
