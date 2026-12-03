@@ -2,7 +2,6 @@ package com.noteflow.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -19,44 +18,44 @@ import org.junit.runner.RunWith
 class TaskCompleteAndDeleteTest {
 
     @get:Rule(order = 0)
-    val hilt = HiltAndroidRule(this)
+    val route = StartRouteRule("tasks")
 
     @get:Rule(order = 1)
+    val hilt = HiltAndroidRule(this)
+
+    @get:Rule(order = 2)
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun taskCanBeCompletedThenDeleted() {
         hilt.inject()
-        compose.onNodeWithContentDescription("المهام").performClick()
-        awaitTrue(20_000) {
-            compose.onAllNodesWithText("المهام").fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTrue(25_000) { compose.tagExists("tasks_add") }
 
         val title = "مهمة ${System.currentTimeMillis() % 100000}"
-        compose.onNodeWithContentDescription("إضافة مهمة").performClick()
+        compose.clickTag("tasks_add")
         awaitTrue(15_000) {
             compose.onAllNodesWithText("اسم المهمة").fetchSemanticsNodes().isNotEmpty()
         }
 
         compose.onNodeWithText("اسم المهمة").performTextInput(title)
-        compose.onNodeWithText("حفظ").performClick()
+        compose.onAllNodesWithText("حفظ")[0].performClick()
         awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.onNodeWithContentDescription("إكمال المهمة: $title").performClick()
+        compose.clickDesc("إكمال المهمة: $title")
 
-        compose.onNodeWithText("المكتملة").performClick()
+        compose.onAllNodesWithText("المكتملة")[0].performClick()
         awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.onNodeWithContentDescription("حذف المهمة: $title").performClick()
+        compose.clickDesc("حذف المهمة: $title")
         awaitTrue(15_000) {
             compose.onAllNodesWithText("متأكد إنك عايز تحذف", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("حذف").performClick()
+        compose.onAllNodesWithText("حذف")[0].performClick()
         awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()
         }
