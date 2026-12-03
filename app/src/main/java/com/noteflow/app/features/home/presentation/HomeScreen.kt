@@ -91,6 +91,7 @@ fun HomeScreen(
     onNavigateToAi: () -> Unit,
     onNavigateToWorld: () -> Unit = {},
     onOpenDailyNote: () -> Unit = {},
+    onOpenHabits: () -> Unit = {},
     noteViewModel: NoteViewModel = hiltViewModel(),
     timerViewModel: TimerViewModel = hiltViewModel(),
     taskViewModel: TaskViewModel = hiltViewModel(),
@@ -193,6 +194,9 @@ fun HomeScreen(
                             }
                             Box(modifier = Modifier.graphicsLayer(alpha = cardsAlpha)) {
                                 HomeDailyNoteCard(onClick = onOpenDailyNote)
+                            }
+                            Box(modifier = Modifier.graphicsLayer(alpha = cardsAlpha)) {
+                                HomeHabitsCard(onClick = onOpenHabits)
                             }
                         }
                     }

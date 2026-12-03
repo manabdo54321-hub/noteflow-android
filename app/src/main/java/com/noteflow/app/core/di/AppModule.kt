@@ -15,6 +15,7 @@ import com.noteflow.app.core.sound.SoundManager
 import com.noteflow.app.features.tags.data.local.TagDao
 import com.noteflow.app.features.tags.domain.repository.TagRepository
 import com.noteflow.app.features.goals.data.local.GoalDao
+import com.noteflow.app.features.habits.data.local.HabitDao
 import com.noteflow.app.features.goals.data.repository.GoalRepositoryImpl
 import com.noteflow.app.features.goals.domain.repository.GoalRepository
 import dagger.Module
@@ -40,12 +41,17 @@ object AppModule {
             AppDatabase.MIGRATION_4_5,
             AppDatabase.MIGRATION_5_6,
             AppDatabase.MIGRATION_6_7,
-            AppDatabase.MIGRATION_7_8
+            AppDatabase.MIGRATION_7_8,
+            AppDatabase.MIGRATION_8_9
         )
         .build()
 
     @Provides
     @Singleton
+    fun provideHabitDao(database: AppDatabase): HabitDao =
+        database.habitDao()
+
+    @Provides
     fun provideNoteDao(database: AppDatabase): NoteDao =
         database.noteDao()
 

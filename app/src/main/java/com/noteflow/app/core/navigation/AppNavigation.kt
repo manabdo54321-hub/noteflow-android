@@ -27,6 +27,7 @@ import com.noteflow.app.features.timer.presentation.screens.TimerScreen
 import com.noteflow.app.features.world.presentation.WorldScreen
 import com.noteflow.app.features.tags.presentation.TagDashboardScreen
 import com.noteflow.app.features.goals.presentation.GoalsScreen
+import com.noteflow.app.features.habits.presentation.HabitsScreen
 
 private val BgColor = Color(0xFF131313)
 
@@ -69,6 +70,7 @@ fun AppNavigation(
                     onNavigateToAi = { navController.navigate("ai") },
                     onNavigateToWorld = { navController.navigate("world") },
                     onOpenDailyNote = { dailyNoteViewModel.openDailyNote() },
+                    onOpenHabits = { navController.navigate("habits") },
                     timerViewModel = timerViewModel
                 )
             }
@@ -120,6 +122,9 @@ fun AppNavigation(
             }
             composable("graph") {
                 GraphScreen(onBack = { navController.popBackStack() }, onNoteClick = { id -> navController.navigate("note/$id") })
+            }
+            composable("habits") {
+                HabitsScreen(onBack = { navController.popBackStack() })
             }
             composable("goals") {
                 GoalsScreen()
