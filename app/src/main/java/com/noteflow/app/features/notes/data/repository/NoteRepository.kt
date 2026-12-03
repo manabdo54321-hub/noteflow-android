@@ -2,6 +2,8 @@ package com.noteflow.app.features.notes.data.repository
 
 import com.noteflow.app.features.notes.data.local.NoteDao
 import com.noteflow.app.features.notes.data.local.NoteEntity
+import com.noteflow.app.features.notes.data.local.NoteLinkEntity
+import com.noteflow.app.features.notes.domain.NoteLinkExtractor
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.tags.domain.TagExtractor
 import com.noteflow.app.features.tags.domain.repository.TagRepository
@@ -39,6 +41,7 @@ class NoteRepository @Inject constructor(
         if (effectiveId > 0L) {
             val tags = TagExtractor.extractTags(note.title + "\n" + note.content)
             tagRepository.syncTagsForNote(effectiveId, tags)
+            syncLinks(effectiveId, note.content)
         }
         return insertedId
     }
@@ -46,8 +49,17 @@ class NoteRepository @Inject constructor(
     suspend fun deleteNote(note: Note) =
         noteDao.deleteNote(NoteEntity.fromDomain(note))
 
+    /** بيحدّث صفوف الروابط للملاحظة: بيمسح القديم ويكتب اللي في النص الحالي. */
+    suspend fun syncLinks(noteId: Long, content: String) {
+        noteDao.deleteLinksFor(noteId)
+        val links = NoteLinkExtractor.extract(content).map { title ->
+            NoteLinkEntity(sourceNoteId = noteId, targetTitle = title.lowercase())
+        }
+        if (links.isNotEmpty()) noteDao.insertLinks(links)
+    }
+
     fun getBacklinks(noteTitle: String, noteId: Long): Flow<List<Note>> =
-        noteDao.getBacklinks(noteTitle, noteId).map { entities ->
+        noteDao.getBacklinks(NoteLinkExtractor.normalize(noteTitle).lowercase(), noteId).map { entities ->
             entities.map { it.toDomain() }
         }
 }
