@@ -39,6 +39,9 @@ class AiViewModel @Inject constructor(
     /** حذف مستني تأكيد المستخدم (مهمة أو ملاحظة). */
     val pendingDelete = aiActionExecutor.pendingDelete
 
+    /** إكمال مهمة مستني تأكيد المستخدم. */
+    val pendingComplete = aiActionExecutor.pendingComplete
+
     private val _notes = noteRepository.getAllNotes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     private val _tasks = taskRepository.getAllTasks()
@@ -180,6 +183,19 @@ class AiViewModel @Inject constructor(
         viewModelScope.launch {
             appendModelMessage(aiActionExecutor.confirmPendingDelete(candidateId))
         }
+    }
+
+    /** المستخدم أكّد إكمال مهمة معيّنة من القائمة. */
+    fun confirmComplete(candidateId: Long) {
+        viewModelScope.launch {
+            appendModelMessage(aiActionExecutor.confirmPendingComplete(candidateId))
+        }
+    }
+
+    /** المستخدم لغى الإكمال. */
+    fun cancelComplete() {
+        aiActionExecutor.cancelPendingComplete()
+        viewModelScope.launch { appendModelMessage("تمام، مفيش إكمال.") }
     }
 
     /** المستخدم لغى الحذف. */

@@ -159,4 +159,41 @@ class AppFlowRobolectricTest {
         assertNull(executor.pendingDelete.value)
         assertEquals(1, taskRepository.getAllTasks().first().size)
     }
+
+    @Test
+    fun aiCompleteNeedsConfirmation() = runBlocking {
+        taskRepository.saveTask(Task(title = "اشتري لبن"))
+        val vegetables = taskRepository.saveTask(Task(title = "اشتري خضار"))
+        val executor = AiActionExecutor(taskRepository, noteRepository)
+
+        val message = executor.execute(AiAction.CompleteTask("اشتري"))
+
+        assertEquals("مفيش مهمة اتعلّمت كمكتملة قبل التأكيد", 0, taskRepository.getAllTasks().first().count { it.isCompleted })
+        assertTrue("الرسالة لازم تقول فيه أكتر من مهمة", message.contains("2"))
+        val pending = executor.pendingComplete.value
+        assertNotNull(pending)
+        assertEquals(2, pending!!.size)
+
+        val result = executor.confirmPendingComplete(vegetables)
+
+        val completed = taskRepository.getAllTasks().first().filter { it.isCompleted }
+        assertEquals(1, completed.size)
+        assertEquals("اشتري خضار", completed.first().title)
+        assertNull(executor.pendingComplete.value)
+        assertTrue(result.contains("اشتري خضار"))
+    }
+
+    @Test
+    fun aiCancelCompleteKeepsTasksActive() = runBlocking {
+        taskRepository.saveTask(Task(title = "اشتري لبن"))
+        val executor = AiActionExecutor(taskRepository, noteRepository)
+
+        executor.execute(AiAction.CompleteTask("لبن"))
+        assertNotNull(executor.pendingComplete.value)
+
+        executor.cancelPendingComplete()
+
+        assertNull(executor.pendingComplete.value)
+        assertEquals(0, taskRepository.getAllTasks().first().count { it.isCompleted })
+    }
 }
