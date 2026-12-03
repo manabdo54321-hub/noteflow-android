@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.presentation.NoteViewModel
+import com.noteflow.app.features.tasks.domain.model.Recurrence
+import com.noteflow.app.features.tasks.domain.model.RecurrencePlanner
 import com.noteflow.app.features.tasks.domain.model.Subtask
 import com.noteflow.app.features.tasks.domain.model.SubtaskProgress
 import com.noteflow.app.features.tasks.domain.model.Task
@@ -193,6 +195,7 @@ fun TaskListScreen(
             onToggleSubtask = { taskViewModel.toggleSubtask(it) },
             onDeleteSubtask = { taskViewModel.deleteSubtask(it) },
             onEstimateChange = { value -> editingTask?.let { taskViewModel.setEstimate(it, value) } },
+            onRecurrenceChange = { value -> editingTask?.let { taskViewModel.setRecurrence(it, value) } },
             onTitleChange = { newTitle = it },
             onShowNotePicker = { showNotePicker = true },
             onConfirm = {
@@ -272,7 +275,7 @@ private fun TaskAddEditDialog(
     subtasks: List<Subtask>, newSubtaskTitle: String,
     onNewSubtaskChange: (String) -> Unit, onAddSubtask: (String) -> Unit,
     onToggleSubtask: (Subtask) -> Unit, onDeleteSubtask: (Subtask) -> Unit,
-    onEstimateChange: (Int) -> Unit,
+    onEstimateChange: (Int) -> Unit, onRecurrenceChange: (Recurrence) -> Unit,
     onTitleChange: (String) -> Unit, onShowNotePicker: () -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit
 ) {
     AlertDialog(onDismissRequest = onDismiss, containerColor = SurfaceColor,
@@ -292,6 +295,7 @@ private fun TaskAddEditDialog(
                 }
                 if (editingTask != null) {
                     TaskEstimateRow(estimate = editingTask.estimatedPomodoros, onChange = onEstimateChange)
+                    TaskRecurrenceRow(current = editingTask.recurrence, onChange = onRecurrenceChange)
                     Text("الخطوات الفرعية", fontSize = 13.sp, color = OnSurfaceVariant)
                     subtasks.forEach { step ->
                         Row(modifier = Modifier.fillMaxWidth().testTag("subtask_${step.id}"), verticalAlignment = Alignment.CenterVertically) {
@@ -323,6 +327,27 @@ private fun TaskAddEditDialog(
         confirmButton = { TextButton(onClick = onConfirm) { Text("حفظ", color = PrimaryColor) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء", color = OnSurfaceVariant) } }
     )
+}
+
+@Composable
+private fun TaskRecurrenceRow(current: Recurrence, onChange: (Recurrence) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("التكرار", fontSize = 13.sp, color = OnSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Recurrence.entries.forEach { option ->
+                val selected = option == current
+                Box(modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(if (selected) PrimaryColor.copy(alpha = 0.18f) else SurfaceHigh)
+                    .border(1.dp, if (selected) PrimaryColor else OnSurfaceVariant.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                    .clickable { onChange(option) }
+                    .testTag("recurrence_${option.name}")
+                    .padding(horizontal = 8.dp, vertical = 6.dp)) {
+                    Text(RecurrencePlanner.label(option), fontSize = 11.sp,
+                        color = if (selected) PrimaryColor else OnSurfaceVariant)
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -400,6 +425,9 @@ fun TaskCard(
                     Icon(Icons.Default.Link, contentDescription = null, tint = TertiaryColor, modifier = Modifier.size(12.dp))
                     Text(linkedNoteName, fontSize = 11.sp, color = TertiaryColor)
                 }
+            }
+            if (task.recurrence != Recurrence.NONE) {
+                Text("🔁 ${RecurrencePlanner.label(task.recurrence)}", fontSize = 11.sp, color = Color(0xFF929097))
             }
             if (task.pomodoroCount > 0 || task.estimatedPomodoros > 0 || subtaskLabel != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
