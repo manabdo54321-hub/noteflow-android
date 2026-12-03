@@ -128,7 +128,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.8.2")
 
     // تخزين آمن لمفتاح المساعد
-    implementation("androidx.security:security-crypto:1.0.0")
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
     // Splash Screen
     implementation("androidx.core:core-splashscreen:1.0.1")
