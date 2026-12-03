@@ -79,6 +79,7 @@ fun NoteDetailScreen(
     onBack: () -> Unit,
     onNavigateToNote: (Long) -> Unit,
     onOpenDailyNoteDate: (String) -> Unit = {},
+    onOpenTags: () -> Unit = {},
     viewModel: NoteViewModel = hiltViewModel()
 ) {
     val tagViewModel: TagViewModel = tagHiltViewModel()
@@ -214,7 +215,9 @@ fun NoteDetailScreen(
         if (isPreviewMode && !isEditMode) {
             MarkdownPreviewWebView(
                 content = content.text,
-                modifier = Modifier.weight(1f).fillMaxWidth()
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                onWikiClick = { name -> notes.find { it.title == name }?.let { onNavigateToNote(it.id) } },
+                onTagClick = { onOpenTags() }
             )
         } else LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
             if (showExportMessage && exportMessage != null) {
