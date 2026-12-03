@@ -47,7 +47,14 @@ object CrashReporter {
 
     private fun appVersion(context: Context): String = runCatching {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        info.versionName + " (" + info.longVersionCode + ")"
+        // longVersionCode اتضاف في API 28، فبنستخدمه بس لما يكون متاح (lint: NewApi).
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
+        info.versionName + " (" + code + ")"
     }.getOrDefault("?")
 
     fun read(context: Context): String? {
