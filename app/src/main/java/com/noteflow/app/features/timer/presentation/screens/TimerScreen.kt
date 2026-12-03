@@ -104,10 +104,10 @@ fun TimerScreen(
 
     val selectedTaskName = tasks.find { it.id == selectedTaskId }?.title
     val customDuration by timerViewModel.customDuration.collectAsState()
+    val timerConfig by timerViewModel.config.collectAsState()
     val totalDuration = if (isCountingUp) (countUpSeconds * 1000L).coerceAtLeast(1L)
         else if (isWorkSession) customDuration
-        else if (completedSessions % 4 == 0 && completedSessions > 0) TimerViewModel.LONG_BREAK_DURATION
-        else TimerViewModel.BREAK_DURATION
+        else com.noteflow.app.features.timer.domain.TimerPlanner.durationMs(false, completedSessions, timerConfig)
     val progress = if (isCountingUp) {
         val target = (selectedHours * 3600L + selectedMinutes * 60L).coerceAtLeast(1L)
         (countUpSeconds.toFloat() / target.toFloat()).coerceIn(0f, 1f)
@@ -182,7 +182,7 @@ fun TimerScreen(
             TimerTopBar(onBack = onBack)
             TimerTaskSelector(selectedTaskName, isRunning) { showTaskPicker = true }
             Spacer(modifier = Modifier.height(12.dp))
-            TimerCircleDisplay(minutes, seconds, progress, isWorkSession, completedSessions, isRunning, isCountingUp) { if (!isRunning) showTimePicker = true }
+            TimerCircleDisplay(minutes, seconds, progress, isWorkSession, completedSessions, isRunning, isCountingUp, longBreakEvery = timerConfig.longBreakEvery) { if (!isRunning) showTimePicker = true }
             Spacer(modifier = Modifier.height(8.dp))
             TimerMotivationText(motivationalMsg, isWorkSession)
             if (strictFlipPhone && isRunning && !isPhoneFaceDown) {
@@ -213,7 +213,7 @@ fun TimerScreen(
         if (showStopConfirm) TimerConfirmDialog("إيقاف الجلسة؟", "هل أنت متأكد؟ سيتم إلغاء التقدم", "إيقاف", "تابع التركيز", { timerViewModel.reset(); countUpSeconds = 0; showStopConfirm = false }, { showStopConfirm = false })
         if (showSkipConfirm) TimerConfirmDialog("تخطي الجلسة؟", "هل أنت متأكد من التخطي؟", "تخطي", "إلغاء", { timerViewModel.skipSession(); countUpSeconds = 0; showSkipConfirm = false }, { showSkipConfirm = false })
         if (showNoiseSheet) TimerNoiseBottomSheet(selectedNoise, { timerViewModel.setWhiteNoise(it); showNoiseSheet = false }, { showNoiseSheet = false })
-        if (showTimerModeSheet) TimerModeBottomSheet(isCountingUp, { isCountingUp = it; countUpSeconds = 0; showTimerModeSheet = false }, { showTimerModeSheet = false })
+        if (showTimerModeSheet) TimerModeBottomSheet(isCountingUp, { isCountingUp = it; countUpSeconds = 0; showTimerModeSheet = false }, { showTimerModeSheet = false }, timerConfig, { timerViewModel.updateConfig(it) })
         if (showTimePicker) TimerTimePickerDialog(selectedHours, selectedMinutes, { h, m -> selectedHours = h; selectedMinutes = m; timerViewModel.setCustomDuration(h, m); showTimePicker = false }, { showTimePicker = false })
         if (showStrictModeSheet) StrictModeSheet(
             flipPhone = strictFlipPhone, dnd = strictDnd, noExit = strictNoExit,
