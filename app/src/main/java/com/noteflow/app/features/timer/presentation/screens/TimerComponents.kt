@@ -1,5 +1,6 @@
 package com.noteflow.app.features.timer.presentation.screens
 
+import androidx.compose.ui.platform.testTag
 import android.app.NotificationManager
 import android.content.Context
 import android.hardware.Sensor
@@ -184,6 +185,7 @@ internal fun TimerMainControls(isRunning: Boolean, isWorkSession: Boolean, timeL
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(modifier = Modifier.size(220.dp, 56.dp).clip(RoundedCornerShape(50.dp))
             .background(if (isRunning) SurfaceColor else Color.White)
+            .testTag("timer_toggle")
             .clickable { if (isRunning) onPause() else onStart() }, contentAlignment = Alignment.Center) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null,
@@ -194,7 +196,7 @@ internal fun TimerMainControls(isRunning: Boolean, isWorkSession: Boolean, timeL
         }
         if (isRunning) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(modifier = Modifier.clip(RoundedCornerShape(50.dp)).background(SurfaceHigh).clickable { onStop() }.padding(horizontal = 24.dp, vertical = 10.dp)) {
+                Box(modifier = Modifier.clip(RoundedCornerShape(50.dp)).background(SurfaceHigh).testTag("timer_stop").clickable { onStop() }.padding(horizontal = 24.dp, vertical = 10.dp)) {
                     Text("إيقاف", fontSize = 13.sp, color = Color(0xFFFF6B6B))
                 }
                 Box(modifier = Modifier.clip(RoundedCornerShape(50.dp)).background(SurfaceHigh).clickable { onSkip() }.padding(horizontal = 24.dp, vertical = 10.dp)) {
