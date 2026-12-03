@@ -155,18 +155,18 @@ internal fun HomeBottomNav(onWrite: () -> Unit, onShowAddSheet: () -> Unit, onNa
         Row(modifier = Modifier.clip(RoundedCornerShape(50.dp)).background(Color(0xFF201F1F).copy(alpha = 0.95f)).padding(horizontal = 20.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.size(52.dp).clip(CircleShape).clickable { onNavigateToSearch() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Search, contentDescription = null, tint = OnSurface.copy(alpha = 0.5f), modifier = Modifier.size(26.dp))
+                Icon(Icons.Default.Search, contentDescription = "بحث", tint = OnSurface.copy(alpha = 0.5f), modifier = Modifier.size(26.dp))
             }
             Box(modifier = Modifier.size(52.dp).clip(CircleShape).clickable { onNavigateToAi() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentColor.copy(alpha = 0.8f), modifier = Modifier.size(26.dp))
+                Icon(Icons.Default.AutoAwesome, contentDescription = "المساعد", tint = AccentColor.copy(alpha = 0.8f), modifier = Modifier.size(26.dp))
             }
             Box(modifier = Modifier.size(60.dp).scale(fabScale).clip(CircleShape)
                 .background(Brush.linearGradient(listOf(PrimaryColor, AccentColor)))
                 .clickable { fabPressed = true; onShowAddSheet() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Add, contentDescription = null, tint = Color(0xFF131313), modifier = Modifier.size(28.dp))
+                Icon(Icons.Default.Add, contentDescription = "إضافة", tint = Color(0xFF131313), modifier = Modifier.size(28.dp))
             }
             Box(modifier = Modifier.size(52.dp).clip(CircleShape).clickable { onNavigateToTasks() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Bolt, contentDescription = null, tint = OnSurface.copy(alpha = 0.5f), modifier = Modifier.size(26.dp))
+                Icon(Icons.Default.Bolt, contentDescription = "المهام", tint = OnSurface.copy(alpha = 0.5f), modifier = Modifier.size(26.dp))
             }
             Box(modifier = Modifier.size(52.dp).clip(CircleShape).clickable { onWrite() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.EditNote, contentDescription = "اكتب", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(26.dp))
@@ -377,7 +377,7 @@ internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowL
     Row(modifier = Modifier.fillMaxWidth().background(Color(0xFF1C1B1B)).statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onShowLeftDrawer) { Icon(Icons.Default.Menu, contentDescription = null, tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
+            IconButton(onClick = onShowLeftDrawer) { Icon(Icons.Default.Menu, contentDescription = "القائمة", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
             IconButton(onClick = onNavigateToGraph) { Icon(Icons.Default.ShowChart, contentDescription = "الجراف", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
         }
         Row(modifier = Modifier.clickable { onShowRightDrawer() }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

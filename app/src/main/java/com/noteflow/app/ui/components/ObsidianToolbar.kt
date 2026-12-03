@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,11 +69,11 @@ fun ObsidianToolbar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Undo / Redo
-        TBtn("↩", tint = PrimaryColor) {
+        TBtn("↩", tint = PrimaryColor, tag = "undo", description = "تراجع") {
             if (onCommand != null) cmd("undo")
             else if (history.isNotEmpty()) { redoStack.addLast(value); onValueChange(history.removeLast()) }
         }
-        TBtn("↪", tint = PrimaryColor) {
+        TBtn("↪", tint = PrimaryColor, tag = "redo", description = "إعادة") {
             if (onCommand != null) cmd("redo")
             else if (redoStack.isNotEmpty()) { history.addLast(value); onValueChange(redoStack.removeLast()) }
         }
@@ -80,7 +81,7 @@ fun ObsidianToolbar(
 
         // Headings Dropdown
         Box {
-            TBtn("H", tint = if (showHeadingMenu) Color(0xFFCABEFF) else PrimaryColor) {
+            TBtn("H", tint = if (showHeadingMenu) Color(0xFFCABEFF) else PrimaryColor, tag = "heading", description = "عنوان") {
                 showHeadingMenu = true
             }
             DropdownMenu(
@@ -109,40 +110,40 @@ fun ObsidianToolbar(
         TDiv()
 
         // Inline styles
-        TBtn(icon = Icons.Default.FormatBold)   { actOrCmd("bold")          { tfWrap(value, "**") } }
-        TBtn(icon = Icons.Default.FormatItalic) { actOrCmd("italic")        { tfWrap(value, "*") } }
-        TBtn("S̶")                          { actOrCmd("strikethrough") { tfWrap(value, "~~") } }
-        TBtn("==")                               { actOrCmd("highlight")     { tfWrap(value, "==") } }
-        TBtn(icon = Icons.Default.Code)          { actOrCmd("inlineCode")    { tfWrap(value, "`") } }
+        TBtn(icon = Icons.Default.FormatBold, tag = "bold", description = "عريض") { actOrCmd("bold")          { tfWrap(value, "**") } }
+        TBtn(icon = Icons.Default.FormatItalic, tag = "italic", description = "مائل") { actOrCmd("italic")        { tfWrap(value, "*") } }
+        TBtn("S̶", tag = "strike", description = "يتوسطه خط") { actOrCmd("strikethrough") { tfWrap(value, "~~") } }
+        TBtn("==", tag = "highlight", description = "تظليل") { actOrCmd("highlight")     { tfWrap(value, "==") } }
+        TBtn(icon = Icons.Default.Code, tag = "inlineCode", description = "كود") { actOrCmd("inlineCode")    { tfWrap(value, "`") } }
         TDiv()
 
         // Lists
-        TBtn("•")  { actOrCmd("bullet")   { tfToggleList(value, "- ") } }
-        TBtn("1.") { actOrCmd("numbered") { tfNumbered(value) } }
-        TBtn("☐")  { actOrCmd("checkbox") { tfToggleList(value, "- [ ] ") } }
+        TBtn("•", tag = "bullet", description = "قائمة نقط") { actOrCmd("bullet")   { tfToggleList(value, "- ") } }
+        TBtn("1.", tag = "numbered", description = "قائمة مرقمة") { actOrCmd("numbered") { tfNumbered(value) } }
+        TBtn("☐", tag = "checkbox", description = "مربع اختيار") { actOrCmd("checkbox") { tfToggleList(value, "- [ ] ") } }
         TDiv()
 
         // Block elements
-        TBtn("❝")   { actOrCmd("quote")     { tfLinePrefix(value, "> ") } }
-        TBtn("```") { actOrCmd("codeblock") { tfCodeBlock(value) } }
-        TBtn("⊞")   { actOrCmd("table")     { tfTable(value) } }
-        TBtn("—")   { actOrCmd("hr")        { tfCursor(value, "\n---\n") } }
+        TBtn("❝", tag = "quote", description = "اقتباس") { actOrCmd("quote")     { tfLinePrefix(value, "> ") } }
+        TBtn("```", tag = "codeblock", description = "بلوك كود") { actOrCmd("codeblock") { tfCodeBlock(value) } }
+        TBtn("⊞", tag = "table", description = "جدول") { actOrCmd("table")     { tfTable(value) } }
+        TBtn("—", tag = "hr", description = "فاصل") { actOrCmd("hr")        { tfCursor(value, "\n---\n") } }
         TDiv()
 
         // Callouts
-        TBtn("!") { actOrCmd("callout") { tfCursor(value, "> [!INFO] ") } }
+        TBtn("!", tag = "callout", description = "كول أوت") { actOrCmd("callout") { tfCursor(value, "> [!INFO] ") } }
         TDiv()
 
         // Links & tags
-        TBtn("[[")  { actOrCmd("wikilink") { tfWikiLink(value) } }
-        TBtn("![[") { actOrCmd("embed")    { tfCursor(value, "![[]]") } }
-        TBtn("[]()") { actOrCmd("link")   { tfCursor(value, "[](url)") } }
-        TBtn("#")   { actOrCmd("tag")      { tfTag(value) } }
+        TBtn("[[", tag = "wikilink", description = "لينك داخلي") { actOrCmd("wikilink") { tfWikiLink(value) } }
+        TBtn("![[", tag = "embed", description = "تضمين") { actOrCmd("embed")    { tfCursor(value, "![[]]") } }
+        TBtn("[]()", tag = "link", description = "لينك") { actOrCmd("link")   { tfCursor(value, "[](url)") } }
+        TBtn("#", tag = "tag", description = "تاج") { actOrCmd("tag")      { tfTag(value) } }
         TDiv()
 
         // Indent
-        TBtn("→") { actOrCmd("indent")   { tfLinePrefix(value, "  ") } }
-        TBtn("←") { actOrCmd("unindent") { tfRmPrefix(value, "  ") } }
+        TBtn("→", tag = "indent", description = "مسافة بادئة") { actOrCmd("indent")   { tfLinePrefix(value, "  ") } }
+        TBtn("←", tag = "unindent", description = "شيل المسافة البادئة") { actOrCmd("unindent") { tfRmPrefix(value, "  ") } }
     }
 }
 
@@ -151,10 +152,13 @@ private fun TBtn(
     label: String = "",
     icon: ImageVector? = null,
     tint: Color = PrimaryColor,
+    tag: String = "",
+    description: String = "",
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
+            .testTag("tb_$tag")
             .clip(RoundedCornerShape(6.dp))
             .background(SurfaceHigh)
             .clickable { onClick() }
@@ -162,7 +166,7 @@ private fun TBtn(
         contentAlignment = Alignment.Center
     ) {
         if (icon != null)
-            Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
+            Icon(icon, description.ifBlank { null }, tint = tint, modifier = Modifier.size(16.dp))
         else
             Text(label, fontSize = 12.sp, color = tint, fontWeight = FontWeight.Bold)
     }

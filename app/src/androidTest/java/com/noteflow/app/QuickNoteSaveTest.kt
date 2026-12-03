@@ -34,7 +34,7 @@ class QuickNoteSaveTest {
         compose.onNodeWithContentDescription("اكتب").performClick()
         compose.waitForIdle()
 
-        compose.onAllNodesWithText("اكتب ملاحظة")[0].performTextInput("اشتري لبن")
+        compose.onAllNodesWithText("اكتب أفكارك هنا...")[0].performTextInput("اشتري لبن")
 
         // الحفظ بيحصل بعد 400ms + كتابة قاعدة البيانات.
         compose.waitUntil(timeoutMillis = 15_000) {

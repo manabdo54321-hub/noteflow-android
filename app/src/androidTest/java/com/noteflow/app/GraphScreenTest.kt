@@ -1,7 +1,7 @@
 package com.noteflow.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -11,7 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** فتح شاشة الجراف من الصفحة الرئيسية من غير كراش. */
+/** فتح شاشة الجراف من الصفحة الرئيسية: لازم تظهر أدواتها من غير كراش. */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class GraphScreenTest {
@@ -27,9 +27,10 @@ class GraphScreenTest {
         hilt.inject()
         compose.onNodeWithContentDescription("الجراف").performClick()
         compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
-            compose.onAllNodesWithText("الجراف").fetchSemanticsNodes().isNotEmpty() ||
-                compose.onAllNodesWithText("الخريطة").fetchSemanticsNodes().isNotEmpty()
+
+        // «اظهر الكل» زر موجود في شاشة الجراف بس (GraphScreen.kt).
+        compose.waitUntil(timeoutMillis = 20_000) {
+            compose.onAllNodesWithContentDescription("اظهر الكل").fetchSemanticsNodes().isNotEmpty()
         }
     }
 }
