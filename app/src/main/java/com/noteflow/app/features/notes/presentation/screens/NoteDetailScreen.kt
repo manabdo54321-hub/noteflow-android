@@ -265,8 +265,7 @@ fun NoteDetailScreen(
     if (showTemplates) {
         TemplatesSheet(
             onDismiss = { showTemplates = false },
-            onSelect = { template ->
-                val rendered = MarkdownTemplates.render(template, todayLabel)
+            onInsert = { rendered ->
                 val merged = MarkdownTemplates.appendTo(content.text, rendered)
                 content = content.copy(text = merged, selection = TextRange(merged.length))
                 executeCommand?.invoke(REPLACE_COMMAND_PREFIX + merged)
