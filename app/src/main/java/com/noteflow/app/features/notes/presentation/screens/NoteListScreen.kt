@@ -187,14 +187,16 @@ fun NoteListScreen(
                         color = Color.White,
                         fontSize = 16.sp
                     )
-                    if (note.content.isNotBlank()) {
+                    val preview = com.noteflow.app.ui.components.MarkdownPlainText.preview(note.content)
+                    if (preview.isNotBlank()) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = note.content.take(120) +
-                                if (note.content.length > 120) "..." else "",
+                            text = preview,
                             fontSize = 13.sp,
                             color = OnSurfaceVariant,
-                            lineHeight = 20.sp
+                            lineHeight = 20.sp,
+                            maxLines = 3,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
