@@ -1,181 +1,355 @@
 <!DOCTYPE html>
-<html lang='ar'>
+<html lang="ar">
 <head>
-<meta charset='UTF-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:#131313; overflow:hidden; font-family:sans-serif; }
-canvas { display:block; }
-#tooltip {
-  position:absolute; background:#1C1B1B; color:#fff;
-  padding:6px 10px; border-radius:8px; font-size:12px;
-  pointer-events:none; display:none; border:1px solid #2A2A2A;
-}
-#info {
-  position:absolute; top:16px; left:16px; color:#666;
-  font-size:12px;
-}
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0F0F12; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
+  #hint {
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    color:#8A8794; font-family:sans-serif; font-size:14px; text-align:center;
+    pointer-events:none; line-height:1.7;
+  }
 </style>
 </head>
 <body>
-<div id='tooltip'></div>
-<div id='info'>NoteFlow Graph</div>
-<svg id='graph-svg' width='100%' height='100%'>
-  <g id='zoom-layer'>
-    <g id='edges-layer'></g>
-    <g id='nodes-layer'></g>
-  </g>
-</svg>
+<canvas id="graph"></canvas>
+<div id="hint">لسه مفيش نقط<br>ضيف ملاحظات واربطها بـ [[العنوان]]</div>
 <script src='file:///android_asset/d3.min.js'></script>
 <script>
+// ── حالة العرض ────────────────────────────────────────────────────────────
+const MIN_SCALE = 0.15, MAX_SCALE = 5;
+const LABEL_FADE_START = 0.9, LABEL_FULL_SCALE = 1.7;
+const SETTLE_ALPHA = 0.02;
+
 const COLOR = {
   NOTE: '#CABEFF',
   TASK: '#75D1FF',
   GOAL: '#8A70FF',
   TAG:  '#FFD700',
-  BG:   '#131313',
-  SURFACE: '#1C1B1B',
-  EDGE: '#2A2A2A'
+  EDGE: '#3A3742',
+  EDGE_HOT: '#CABEFF',
+  LABEL: '#B9B6C2'
 };
 
-let simulation, svg, zoomLayer, nodesLayer, edgesLayer;
-let currentData = { nodes: [], edges: [] };
-let focusedId = null;
+let canvas, ctx, dpr = 1;
+let simulation = null;
+let nodes = [], edges = [];
+let transform = { k: 1, x: 0, y: 0 };
+let pathEdges = new Set();
+let pathNodes = new Set();
+let pathMode = false;
+let pendingPathFrom = null;
+let dragging = null;
+let needsDraw = true;
 
 function init() {
-  svg = d3.select('#graph-svg');
-  const zoom = d3.zoom()
-    .scaleExtent([0.1, 4])
-    .on('zoom', (e) => {
-      zoomLayer.attr('transform', e.transform);
-    });
-  svg.call(zoom);
-  zoomLayer   = d3.select('#zoom-layer');
-  edgesLayer  = d3.select('#edges-layer');
-  nodesLayer  = d3.select('#nodes-layer');
+  canvas = document.getElementById('graph');
+  ctx = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  attachPointer();
+  requestAnimationFrame(loop);
 }
 
-function buildGraph(data) {
-  currentData = data;
-  const W = window.innerWidth;
-  const H = window.innerHeight;
-
-  edgesLayer.selectAll('*').remove();
-  nodesLayer.selectAll('*').remove();
-
-  const nodes = data.nodes.map(n => Object.assign({}, n));
-  const edges = data.edges.map(e => Object.assign({}, e));
-
-  simulation = d3.forceSimulation(nodes)
-    .force('link', d3.forceLink(edges)
-      .id(d => d.id)
-      .distance(120)
-      .strength(d => d.strength || 0.5))
-    .force('charge', d3.forceManyBody().strength(-400))
-    .force('center', d3.forceCenter(W/2, H/2))
-    .force('collision', d3.forceCollide().radius(30));
-
-  const link = edgesLayer.selectAll('line')
-    .data(edges)
-    .join('line')
-    .attr('stroke', COLOR.EDGE)
-    .attr('stroke-width', d => (d.strength || 0.5) * 2)
-    .attr('stroke-opacity', 0.6);
-
-  const nodeGroup = nodesLayer.selectAll('g')
-    .data(nodes)
-    .join('g')
-    .attr('cursor', 'pointer')
-    .call(d3.drag()
-      .on('start', dragStart)
-      .on('drag',  dragging)
-      .on('end',   dragEnd))
-    .on('click', (e, d) => nodeClick(d))
-    .on('mouseover', (e, d) => nodeHover(e, d, true))
-    .on('mouseout',  (e, d) => nodeHover(e, d, false));
-
-  nodeGroup.append('circle')
-    .attr('r', d => 8 + (d.linkCount || 0) * 2)
-    .attr('fill', d => COLOR[d.type] || COLOR.NOTE)
-    .attr('fill-opacity', 0.9)
-    .attr('stroke', '#131313')
-    .attr('stroke-width', 2);
-
-  nodeGroup.append('text')
-    .text(d => d.label.length > 14 ? d.label.slice(0,14)+'...' : d.label)
-    .attr('text-anchor', 'middle')
-    .attr('dy', d => (8 + (d.linkCount||0)*2) + 14)
-    .attr('fill', '#aaa')
-    .attr('font-size', '10px');
-
-  simulation.on('tick', () => {
-    link
-      .attr('x1', d => d.source.x)
-      .attr('y1', d => d.source.y)
-      .attr('x2', d => d.target.x)
-      .attr('y2', d => d.target.y);
-    nodeGroup.attr('transform', d => 'translate('+d.x+','+d.y+')');
-  });
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.floor(window.innerWidth * dpr);
+  canvas.height = Math.floor(window.innerHeight * dpr);
+  needsDraw = true;
 }
 
-function dragStart(e, d) {
-  if (!e.active) simulation.alphaTarget(0.3).restart();
-  d.fx = d.x; d.fy = d.y;
-}
-function dragging(e, d) { d.fx = e.x; d.fy = e.y; }
-function dragEnd(e, d) {
-  if (!e.active) simulation.alphaTarget(0);
-  d.fx = null; d.fy = null;
-}
-
-function nodeClick(d) {
-  if (window.Android) window.Android.onNodeClick(d.id);
-}
-
-function nodeHover(e, d, on) {
-  const tip = document.getElementById('tooltip');
-  if (on) {
-    tip.style.display = 'block';
-    tip.style.left = (e.pageX + 12) + 'px';
-    tip.style.top  = (e.pageY - 8)  + 'px';
-    tip.textContent = d.label;
-    highlightNode(d.id, true);
-  } else {
-    tip.style.display = 'none';
-    highlightNode(d.id, false);
-  }
-}
-
-function highlightNode(id, on) {
-  edgesLayer.selectAll('line')
-    .attr('stroke', l => {
-      if (!on) return COLOR.EDGE;
-      return (l.source.id===id||l.target.id===id) ? '#CABEFF' : COLOR.EDGE;
-    })
-    .attr('stroke-opacity', l => {
-      if (!on) return 0.6;
-      return (l.source.id===id||l.target.id===id) ? 1.0 : 0.15;
-    });
-  nodesLayer.selectAll('g')
-    .attr('opacity', n => {
-      if (!on) return 1;
-      return (n.id===id) ? 1 : 0.3;
-    });
-}
-
+// ── البيانات ───────────────────────────────────────────────────────────────
 function loadData(jsonStr) {
   try {
     const data = JSON.parse(jsonStr);
-    buildGraph(data);
-  } catch(ex) {
-    console.error('loadData error:', ex);
+    nodes = (data.nodes || []).map(function (n) {
+      return Object.assign({}, n, {
+        radius: n.radius || radiusFor(n.linkCount || 0)
+      });
+    });
+    edges = (data.edges || []).map(function (e) { return Object.assign({}, e); });
+    document.getElementById('hint').style.display = nodes.length ? 'none' : 'block';
+    buildSimulation();
+    fit();
+  } catch (ex) {
+    console.error('loadData error', ex);
   }
 }
 
-window.addEventListener('resize', () => {
-  if (simulation) simulation.force('center', d3.forceCenter(window.innerWidth/2, window.innerHeight/2));
-});
+function radiusFor(linkCount) {
+  const links = Math.max(0, Math.min(12, linkCount));
+  return Math.min(26, 7 + links * 1.8);
+}
+
+function buildSimulation() {
+  if (simulation) simulation.stop();
+  if (!nodes.length) { simulation = null; needsDraw = true; return; }
+
+  simulation = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(edges).id(function (d) { return d.id; })
+      .distance(120).strength(function (d) { return d.strength || 0.5; }))
+    .force('charge', d3.forceManyBody().strength(-320).theta(0.9))
+    .force('center', d3.forceCenter(window.innerWidth / 2, window.innerHeight / 2))
+    .force('collide', d3.forceCollide().radius(function (d) { return d.radius + 6; }))
+    .alphaMin(SETTLE_ALPHA)
+    .on('tick', function () { needsDraw = true; })
+    .on('end', function () { if (simulation) simulation.stop(); needsDraw = true; });
+}
+
+function restart() {
+  if (!simulation) return;
+  simulation.alpha(0.4).restart();
+}
+
+// ── الرسم ─────────────────────────────────────────────────────────────────
+function loop() {
+  if (needsDraw) { draw(); needsDraw = false; }
+  requestAnimationFrame(loop);
+}
+
+function screenPos(d) {
+  return { x: d.x * transform.k + transform.x, y: d.y * transform.k + transform.y };
+}
+
+function labelAlpha() {
+  if (transform.k <= LABEL_FADE_START) return 0;
+  if (transform.k >= LABEL_FULL_SCALE) return 1;
+  return (transform.k - LABEL_FADE_START) / (LABEL_FULL_SCALE - LABEL_FADE_START);
+}
+
+function draw() {
+  const w = canvas.width, h = canvas.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#121216');
+  bg.addColorStop(1, '#0C0C10');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  ctx.scale(dpr, dpr);
+
+  const hasPath = pathEdges.size > 0;
+  const alpha = labelAlpha();
+
+  // الخطوط
+  ctx.lineWidth = Math.max(0.6, transform.k * 0.9);
+  edges.forEach(function (e) {
+    const s = e.source, t = e.target;
+    if (typeof s !== 'object' || typeof t !== 'object') return;
+    const a = screenPos(s), b = screenPos(t);
+    const key = s.id <= t.id ? s.id + '|' + t.id : t.id + '|' + s.id;
+    const hot = pathEdges.has(key);
+    if (hasPath && !hot) {
+      ctx.strokeStyle = 'rgba(58,55,66,0.25)';
+    } else {
+      ctx.strokeStyle = hot ? COLOR.EDGE_HOT : COLOR.EDGE;
+    }
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  });
+
+  // النقط
+  nodes.forEach(function (n) {
+    const p = screenPos(n);
+    const r = Math.max(2, n.radius * transform.k);
+    const dim = (hasPath && !pathNodes.has(n.id)) || (pendingPathFrom && pendingPathFrom !== n.id && !pathNodes.has(n.id));
+    const base = COLOR[n.type] || COLOR.NOTE;
+    ctx.globalAlpha = dim ? 0.22 : 1;
+
+    ctx.shadowColor = base;
+    ctx.shadowBlur = dim ? 0 : 12;
+    ctx.fillStyle = base;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if (pendingPathFrom === n.id) {
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (alpha > 0 && r > 2.5) {
+      ctx.globalAlpha = (dim ? 0.25 : 1) * alpha;
+      ctx.fillStyle = COLOR.LABEL;
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      const label = n.label.length > 16 ? n.label.slice(0, 16) + '…' : n.label;
+      ctx.fillText(label, p.x, p.y + r + 13);
+    }
+  });
+  ctx.globalAlpha = 1;
+}
+
+// ── التحويل والتفاعل ──────────────────────────────────────────────────────
+function clampScale(k) { return Math.max(MIN_SCALE, Math.min(MAX_SCALE, k)); }
+
+function zoomAt(factor, cx, cy) {
+  const k2 = clampScale(transform.k * factor);
+  const ratio = k2 / transform.k;
+  transform.x = cx - (cx - transform.x) * ratio;
+  transform.y = cy - (cy - transform.y) * ratio;
+  transform.k = k2;
+  needsDraw = true;
+}
+
+function zoomBy(factor) {
+  zoomAt(factor, window.innerWidth / 2, window.innerHeight / 2);
+}
+
+function fit() {
+  if (!nodes.length) { transform = { k: 1, x: 0, y: 0 }; needsDraw = true; return; }
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  nodes.forEach(function (n) {
+    if (n.x == null) return;
+    minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x);
+    minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
+  });
+  if (!isFinite(minX)) { needsDraw = true; return; }
+  const w = window.innerWidth, h = window.innerHeight;
+  const pad = 60;
+  const spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
+  const k = clampScale(Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY));
+  transform.k = k;
+  transform.x = w / 2 - ((minX + maxX) / 2) * k;
+  transform.y = h / 2 - ((minY + maxY) / 2) * k;
+  needsDraw = true;
+}
+
+function nodeAt(x, y) {
+  // بحث بسيط مع مسافة ثابتة على الشاشة (٥٠٠ نقطة: مش محتاج شجرة)
+  let best = null, bestDist = Infinity;
+  const hit = Math.max(16, 10 * transform.k);
+  nodes.forEach(function (n) {
+    const p = screenPos(n);
+    const dx = p.x - x, dy = p.y - y;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < hit * hit && d2 < bestDist) { best = n; bestDist = d2; }
+  });
+  return best;
+}
+
+function attachPointer() {
+  let pinchStart = null;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    canvas.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'touch' && e.isPrimary === false) return;
+    const n = nodeAt(e.clientX, e.clientY);
+    if (n) {
+      dragging = { node: n, moved: false, startX: e.clientX, startY: e.clientY };
+      if (simulation) { n.fx = n.x; n.fy = n.y; restart(); }
+    } else {
+      dragging = { node: null, lastX: e.clientX, lastY: e.clientY };
+    }
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    if (dragging.node) {
+      dragging.moved = dragging.moved ||
+        Math.abs(e.clientX - dragging.startX) + Math.abs(e.clientY - dragging.startY) > 6;
+      dragging.node.fx = (e.clientX - transform.x) / transform.k;
+      dragging.node.fy = (e.clientY - transform.y) / transform.k;
+      needsDraw = true;
+    } else {
+      transform.x += e.clientX - dragging.lastX;
+      transform.y += e.clientY - dragging.lastY;
+      dragging.lastX = e.clientX;
+      dragging.lastY = e.clientY;
+      needsDraw = true;
+    }
+  });
+
+  canvas.addEventListener('pointerup', function (e) {
+    if (dragging && dragging.node) {
+      const node = dragging.node;
+      node.fx = null; node.fy = null;
+      if (!dragging.moved) handleNodeTap(node);
+      else if (simulation) restart();
+    }
+    dragging = null;
+  });
+
+  canvas.addEventListener('pointercancel', function () {
+    if (dragging && dragging.node) { dragging.node.fx = null; dragging.node.fy = null; }
+    dragging = null;
+  });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX, e.clientY);
+  }, { passive: false });
+
+  // زووم بإصبعين
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length !== 2) return;
+    e.preventDefault();
+    const t0 = e.touches[0], t1 = e.touches[1];
+    const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    if (pinchStart == null) { pinchStart = dist; return; }
+    const factor = dist / pinchStart;
+    pinchStart = dist;
+    zoomAt(factor, (t0.clientX + t1.clientX) / 2, (t0.clientY + t1.clientY) / 2);
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', function (e) {
+    if (e.touches.length < 2) pinchStart = null;
+  });
+}
+
+function handleNodeTap(node) {
+  if (pathMode) {
+    if (!pendingPathFrom) {
+      pendingPathFrom = node.id;
+      needsDraw = true;
+      return;
+    }
+    if (pendingPathFrom === node.id) {
+      pendingPathFrom = null;
+      needsDraw = true;
+      return;
+    }
+    const from = pendingPathFrom;
+    pendingPathFrom = null;
+    if (window.Android && window.Android.onPathRequest) window.Android.onPathRequest(from, node.id);
+    needsDraw = true;
+    return;
+  }
+  if (window.Android && window.Android.onNodeClick) window.Android.onNodeClick(node.id);
+}
+
+// ── واجهة للـ Kotlin ─────────────────────────────────────────────────────
+function setPathMode(on) {
+  pathMode = !!on;
+  if (!pathMode) { pendingPathFrom = null; clearPath(); }
+  needsDraw = true;
+}
+
+function highlightPath(idsJson) {
+  try {
+    const ids = typeof idsJson === 'string' ? JSON.parse(idsJson) : idsJson;
+    pathNodes = new Set(ids || []);
+    pathEdges = new Set();
+    for (let i = 0; i + 1 < (ids || []).length; i++) {
+      const a = ids[i], b = ids[i + 1];
+      pathEdges.add(a <= b ? a + '|' + b : b + '|' + a);
+    }
+    needsDraw = true;
+  } catch (ex) { console.error('highlightPath', ex); }
+}
+
+function clearPath() {
+  pathNodes = new Set();
+  pathEdges = new Set();
+  needsDraw = true;
+}
 
 init();
 </script>
