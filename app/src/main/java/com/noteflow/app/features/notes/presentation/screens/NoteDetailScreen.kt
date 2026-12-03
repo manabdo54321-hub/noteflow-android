@@ -26,6 +26,9 @@ import com.noteflow.app.ui.components.handleEnterKey
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -115,6 +118,31 @@ fun NoteDetailScreen(
         }
     }
     val error by viewModel.error.collectAsState()
+    val exportMessage by viewModel.exportMessage.collectAsState()
+    val context = LocalContext.current
+    var showExportMessage by remember { mutableStateOf(false) }
+    val exportPdfLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null) {
+            viewModel.exportPdf(
+                uri = uri,
+                resolver = context.contentResolver,
+                title = title,
+                content = content.text,
+                createdAt = existing?.createdAt ?: System.currentTimeMillis(),
+                updatedAt = System.currentTimeMillis()
+            )
+        }
+    }
+    LaunchedEffect(exportMessage) {
+        if (exportMessage != null) {
+            showExportMessage = true
+            kotlinx.coroutines.delay(3500)
+            showExportMessage = false
+            viewModel.clearExportMessage()
+        }
+    }
 
     LaunchedEffect(title, content) {
         viewModel.triggerAutoSave(title, content.text, noteId)
@@ -149,7 +177,8 @@ fun NoteDetailScreen(
                 if (isEditMode) viewModel.flushAutoSave()
                 isEditMode = !isEditMode
             },
-            onShowDelete = { showDeleteDialog = true }
+            onShowDelete = { showDeleteDialog = true },
+            onExportPdf = { exportPdfLauncher.launch(pdfFileName(title)) }
         )
 
         if (dailyDate != null) {
@@ -174,6 +203,16 @@ fun NoteDetailScreen(
         }
 
         LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
+            if (showExportMessage && exportMessage != null) {
+                item {
+                    Text(
+                        text = exportMessage.orEmpty(),
+                        fontSize = 12.sp,
+                        color = PrimaryColor,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                    )
+                }
+            }
             item { NoteDetailTitle(title, isEditMode) { title = it } }
             item { NoteDetailStatsBar(content.text, existing?.updatedAt ?: System.currentTimeMillis(), isEditMode) { isEditMode = !isEditMode } }
             if (showSaved && isEditMode) {
@@ -286,4 +325,11 @@ fun NoteDetailScreen(
         )
     }
     } // end CompositionLocalProvider
+}
+
+/** اسم ملف PDF آمن من عنوان الملاحظة. */
+private fun pdfFileName(title: String): String {
+    val base = title.trim().ifBlank { "ملاحظة" }
+    val safe = base.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(60)
+    return "$safe.pdf"
 }
