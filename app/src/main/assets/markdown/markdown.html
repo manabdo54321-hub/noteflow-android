@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<style>
+  :root{
+    --bg:#131313; --surface:#1C1B1B; --surface-high:#2A2A2A;
+    --text:#E5E2E1; --muted:#C8C5CD; --accent:#CABEFF; --purple:#8A70FF;
+    --outline:#47464C; --error:#FF6B6B; --ok:#7EC87E; --warn:#FFB347; --info:#75D1FF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic",sans-serif;
+    font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+  #root{padding:12px 16px 96px}
+  #root > *:first-child{margin-top:0}
+  p,li,blockquote,td,th{unicode-bidi:plaintext;text-align:start}
+  h1,h2,h3,h4,h5,h6{color:var(--accent);font-weight:700;line-height:1.35;margin:20px 0 8px}
+  h1{font-size:24px;border-bottom:1px solid var(--outline);padding-bottom:6px}
+  h2{font-size:20px}
+  h3{font-size:17px}
+  h4{font-size:15px}
+  h5{font-size:13px}
+  h6{font-size:12px;color:var(--muted)}
+  p{margin:8px 0}
+  a{color:var(--info);text-decoration:none}
+  strong{color:#fff}
+  em{color:var(--text)}
+  del{color:var(--muted)}
+  mark{background:rgba(202,190,255,.25);color:#fff;border-radius:4px;padding:0 2px}
+  code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px;
+    background:var(--surface-high);color:var(--info);border-radius:6px;padding:1px 5px}
+  pre{background:var(--surface);border:1px solid var(--outline);border-radius:10px;
+    padding:12px;overflow-x:auto;direction:ltr;text-align:left}
+  pre code{background:none;color:var(--text);padding:0;font-size:13px;line-height:1.6}
+  blockquote{margin:10px 0;padding:8px 14px;border-inline-start:3px solid var(--purple);
+    background:var(--surface);border-radius:0 10px 10px 0;color:var(--muted)}
+  ul,ol{margin:8px 0;padding-inline-start:22px}
+  li{margin:4px 0}
+  li.task{list-style:none;margin-inline-start:-18px}
+  li.task .box{display:inline-block;width:16px;height:16px;border:1.5px solid var(--outline);
+    border-radius:4px;margin-inline-end:8px;vertical-align:-3px;text-align:center;line-height:14px;
+    font-size:11px;color:var(--bg)}
+  li.task.done .box{background:var(--purple);border-color:var(--purple);color:#fff}
+  li.task.done{color:var(--muted);text-decoration:line-through}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+  th,td{border:1px solid var(--outline);padding:6px 10px;text-align:start}
+  th{background:var(--surface-high);color:var(--accent)}
+  hr{border:none;border-top:1px solid var(--outline);margin:18px 0}
+  img{max-width:100%;border-radius:10px}
+  .callout{margin:12px 0;border-radius:10px;padding:10px 14px;background:var(--surface);
+    border-inline-start:3px solid var(--purple)}
+  .callout .title{font-weight:700;margin-bottom:4px;display:block}
+  .callout.note,.callout.abstract,.callout.info{border-color:var(--info)}
+  .callout.tip,.callout.success,.callout.todo{border-color:var(--ok)}
+  .callout.warning,.callout.question,.callout.example{border-color:var(--warn)}
+  .callout.danger,.callout.failure,.callout.bug{border-color:var(--error)}
+  .callout.quote{border-color:var(--outline)}
+  .callout.note .title,.callout.abstract .title,.callout.info .title{color:var(--info)}
+  .callout.tip .title,.callout.success .title,.callout.todo .title{color:var(--ok)}
+  .callout.warning .title,.callout.question .title,.callout.example .title{color:var(--warn)}
+  .callout.danger .title,.callout.failure .title,.callout.bug .title{color:var(--error)}
+  .wiki{color:var(--accent);text-decoration:underline}
+  .tag{display:inline-block;background:rgba(138,112,255,.18);color:var(--accent);
+    border-radius:999px;padding:0 8px;font-size:13px;margin:0 2px}
+  .mermaid{background:var(--surface);border-radius:10px;padding:8px;text-align:center}
+  .katex{font-size:1.05em;unicode-bidi:isolate;display:inline-block;direction:ltr}
+  .katex-display{direction:ltr}
+  .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+  function escapeHtml(t){
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+  window.renderHtml = function(html){
+    var root = document.getElementById('root');
+    try { root.innerHTML = html || ''; }
+    catch (e) { root.innerHTML = '<pre>' + escapeHtml(e && e.message ? e.message : e) + '</pre>'; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -89,6 +89,7 @@ fun NoteDetailScreen(
     var title by remember { mutableStateOf(existing?.title ?: "") }
     var content by remember { mutableStateOf(TextFieldValue(existing?.content ?: "")) }
     var isEditMode by remember { mutableStateOf(noteId == 0L) }
+    var isPreviewMode by remember { mutableStateOf(false) }
     var executeCommand by remember { mutableStateOf<((String) -> Unit)?>(null) }
     var initialized by remember { mutableStateOf(false) }
 
@@ -176,7 +177,10 @@ fun NoteDetailScreen(
             onToggleEdit = {
                 if (isEditMode) viewModel.flushAutoSave()
                 isEditMode = !isEditMode
+                if (isEditMode) isPreviewMode = false
             },
+            isPreviewMode = isPreviewMode,
+            onTogglePreview = { isPreviewMode = !isPreviewMode },
             onShowDelete = { showDeleteDialog = true },
             onExportPdf = { exportPdfLauncher.launch(pdfFileName(title)) },
             onArchive = {
@@ -207,7 +211,12 @@ fun NoteDetailScreen(
             )
         }
 
-        LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
+        if (isPreviewMode && !isEditMode) {
+            MarkdownPreviewWebView(
+                content = content.text,
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            )
+        } else LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
             if (showExportMessage && exportMessage != null) {
                 item {
                     Text(

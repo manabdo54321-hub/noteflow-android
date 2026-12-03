@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -78,7 +79,9 @@ internal fun NoteDetailTopBar(
     onToggleEdit: () -> Unit,
     onShowDelete: () -> Unit,
     onExportPdf: () -> Unit = {},
-    onArchive: () -> Unit = {}
+    onArchive: () -> Unit = {},
+    isPreviewMode: Boolean = false,
+    onTogglePreview: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp).statusBarsPadding(),
@@ -101,6 +104,18 @@ internal fun NoteDetailTopBar(
                         tint = if (isEditMode) Color(0xFF1C0062) else OnSurfaceVariant, modifier = Modifier.size(14.dp))
                     Text(if (isEditMode) "تم" else "تعديل", fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         color = if (isEditMode) Color(0xFF1C0062) else OnSurfaceVariant)
+                }
+            }
+            if (noteId != 0L && !isEditMode) {
+                IconButton(
+                    onClick = onTogglePreview,
+                    modifier = Modifier.testTag("md_preview_toggle")
+                ) {
+                    Icon(
+                        if (isPreviewMode) Icons.Default.EditNote else Icons.Default.Visibility,
+                        contentDescription = if (isPreviewMode) "وضع التعديل" else "وضع المعاينة",
+                        tint = if (isPreviewMode) PrimaryColor else OnSurfaceVariant
+                    )
                 }
             }
             if (noteId != 0L) {
