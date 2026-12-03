@@ -39,12 +39,11 @@ object AiDeleteResolver {
         val q = query.trim()
         if (q.isEmpty()) return AiDeleteResolution.NotFound("❓ مش واضح تحذف أنهي $label — اكتب اسمها.")
 
-        val exact = items.filter { it.title.trim().equals(q, ignoreCase = true) }
-        val matches = if (exact.isNotEmpty()) exact else items.filter { it.title.contains(q, ignoreCase = true) }
-
-        return when {
-            matches.isEmpty() -> AiDeleteResolution.NotFound("❌ مش لاقي $label دي: «$q»")
-            else -> AiDeleteResolution.Confirmation(targetType, matches)
+        return when (val result = AiItemMatcher.match(query, items, label)) {
+            is AiMatchResult.NotFound -> AiDeleteResolution.NotFound(
+                if (q.isEmpty()) result.message else "❌ مش لاقي $label دي: «$q»"
+            )
+            is AiMatchResult.Matches -> AiDeleteResolution.Confirmation(targetType, result.candidates)
         }
     }
 
