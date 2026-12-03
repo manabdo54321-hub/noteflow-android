@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.RingtoneManager
 import com.noteflow.app.core.sound.SoundManager
 import com.noteflow.app.core.timer.TimerService
+import com.noteflow.app.core.timer.TimerStateStore
 import com.noteflow.app.core.sound.TimerBellType
 import com.noteflow.app.core.sound.WhiteNoiseType
 import android.os.CountDownTimer
@@ -56,6 +57,10 @@ class TimerViewModel @Inject constructor(
     private var sessionStartTime: Long = 0L
     private var currentTaskId: Long? = null
 
+    init {
+        restoreRunningSession()
+    }
+
     fun setTask(taskId: Long?) { currentTaskId = taskId }
 
     private val _bellType = MutableStateFlow(TimerBellType.DEFAULT)
@@ -79,20 +84,11 @@ class TimerViewModel @Inject constructor(
         _isRunning.value = true
         _sessionFinished.value = false
         sessionStartTime = System.currentTimeMillis()
-        countDownTimer = object : CountDownTimer(_timeLeft.value, 1000L) {
-            override fun onTick(millisUntilFinished: Long) {
-                _timeLeft.value = millisUntilFinished
-            }
-            override fun onFinish() {
-                _isRunning.value = false
-                _timeLeft.value = 0
-                _sessionFinished.value = true
-                playAlarmAndVibrate()
-                onSessionFinished()
-            }
-        }.start()
+        val total = _timeLeft.value
+        val endAt = sessionStartTime + total
+        startCountdown(endAt)
         // خدمة أمامية: التايمر يكمّل لو الشاشة قفلت أو التطبيق راح للخلفية
-        TimerService.start(context, System.currentTimeMillis() + _timeLeft.value)
+        TimerService.start(context, endAt, total, _isWorkSession.value)
     }
 
     fun pause() {
@@ -125,6 +121,46 @@ class TimerViewModel @Inject constructor(
 
     fun acknowledgeFinished() {
         _sessionFinished.value = false
+    }
+
+    /**
+     * بترجع الجلسة اللي كانت شغالة قبل ما النظام يقفل التطبيق.
+     * الخدمة هي اللي بتحفظ الحالة، فهنا بنقراها ونكمّل من نفس نقطة الوقت.
+     */
+    private fun restoreRunningSession() {
+        val saved = TimerStateStore.load(context) ?: return
+        val remaining = saved.endAt - System.currentTimeMillis()
+        if (remaining <= 0L) {
+            TimerStateStore.clear(context)
+            return
+        }
+        _isWorkSession.value = saved.isWork
+        if (saved.isWork && saved.totalMs > 0L) _customDuration.value = saved.totalMs
+        _timeLeft.value = remaining
+        _isRunning.value = true
+        sessionStartTime = System.currentTimeMillis() - (saved.totalMs - remaining).coerceAtLeast(0L)
+        startCountdown(saved.endAt)
+        // الخدمة كمان بترجع، عشان الإشعار يظهر تاني لو النظام كان قتلها
+        TimerService.start(context, saved.endAt, saved.totalMs, saved.isWork)
+    }
+
+    private fun startCountdown(endAt: Long) {
+        countDownTimer?.cancel()
+        val millisInFuture = (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
+        if (millisInFuture <= 0L) return
+        countDownTimer = object : CountDownTimer(millisInFuture, 1000L) {
+            override fun onTick(millisUntilFinished: Long) {
+                _timeLeft.value = millisUntilFinished
+            }
+            override fun onFinish() {
+                _isRunning.value = false
+                _timeLeft.value = 0
+                _sessionFinished.value = true
+                playAlarmAndVibrate()
+                TimerService.stop(context)
+                onSessionFinished()
+            }
+        }.start()
     }
 
     private fun playAlarmAndVibrate() {
