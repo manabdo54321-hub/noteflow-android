@@ -378,10 +378,10 @@ internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowL
     Row(modifier = Modifier.fillMaxWidth().background(Color(0xFF1C1B1B)).statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onShowLeftDrawer) { Icon(Icons.Default.Menu, contentDescription = "القائمة", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
-            IconButton(onClick = onNavigateToGraph) { Icon(Icons.Default.ShowChart, contentDescription = "الجراف", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
+            IconButton(onClick = onShowLeftDrawer, modifier = Modifier.testTag("home_menu")) { Icon(Icons.Default.Menu, contentDescription = "القائمة", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
+            IconButton(onClick = onNavigateToGraph, modifier = Modifier.testTag("home_graph")) { Icon(Icons.Default.ShowChart, contentDescription = "الجراف", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
         }
-        Row(modifier = Modifier.clickable { onShowRightDrawer() }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.testTag("home_profile").clickable { onShowRightDrawer() }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.End) {
                 Text("WELCOME BACK", fontSize = 10.sp, letterSpacing = 2.sp, color = OnSurface.copy(alpha = 0.5f))
                 Text(greeting, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
@@ -410,13 +410,13 @@ internal fun HomeLeftDrawer(onClose: () -> Unit, onNavigateToNotes: () -> Unit, 
         DrawerItem(Icons.Default.Flag, "الأهداف") { onClose(); onNavigateToGoals() }
         SimpleDivider(color = OutlineVariant.copy(alpha = 0.3f), verticalPadding = 8)
         Text("إضافات", fontSize = 11.sp, letterSpacing = 2.sp, color = PrimaryColor, fontWeight = FontWeight.Bold)
-    }
         Spacer(modifier = Modifier.height(8.dp))
         DrawerItem(Icons.Default.AccountTree, "خريطة الروابط", comingSoon = true) { onClose() }
         DrawerItem(Icons.Default.Tag, "الوسوم") { onClose(); onNavigateToTags() }
         DrawerItem(Icons.Default.Archive, "الأرشيف") { onClose(); onNavigateToArchive() }
         DrawerItem(Icons.Default.Forest, "عالم البناء") { onClose(); onNavigateToWorld() }
         DrawerItem(Icons.Default.FileDownload, "تصدير", comingSoon = true) { onClose() }
+    }
     }
 }
 
