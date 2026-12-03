@@ -1,7 +1,10 @@
 package com.noteflow.app.features.tasks.data.repository
 
+import com.noteflow.app.features.tasks.data.local.SubtaskDao
+import com.noteflow.app.features.tasks.data.local.SubtaskEntity
 import com.noteflow.app.features.tasks.data.local.TaskDao
 import com.noteflow.app.features.tasks.data.local.TaskEntity
+import com.noteflow.app.features.tasks.domain.model.Subtask
 import com.noteflow.app.features.tasks.domain.model.Task
 import com.noteflow.app.features.tags.domain.TagExtractor
 import com.noteflow.app.features.tags.domain.repository.TagRepository
@@ -13,6 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class TaskRepository @Inject constructor(
     private val taskDao: TaskDao,
+    private val subtaskDao: SubtaskDao,
     private val tagRepository: TagRepository
 ) {
 
@@ -52,4 +56,18 @@ class TaskRepository @Inject constructor(
 
     suspend fun incrementPomodoro(id: Long) =
         taskDao.incrementPomodoro(id)
+
+    fun getSubtasks(): Flow<List<Subtask>> =
+        subtaskDao.getAll().map { list -> list.map { it.toDomain() } }
+
+    suspend fun addSubtask(taskId: Long, title: String): Long {
+        if (title.isBlank() || taskId <= 0L) return 0L
+        return subtaskDao.insert(SubtaskEntity(taskId = taskId, title = title.trim()))
+    }
+
+    suspend fun setSubtaskCompleted(id: Long, done: Boolean) =
+        subtaskDao.setCompleted(id, done)
+
+    suspend fun deleteSubtask(subtask: Subtask) =
+        subtaskDao.delete(SubtaskEntity.fromDomain(subtask))
 }
