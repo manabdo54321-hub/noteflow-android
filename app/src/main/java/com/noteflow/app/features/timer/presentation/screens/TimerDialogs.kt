@@ -14,6 +14,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -33,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -180,15 +183,29 @@ internal fun TimerNoiseBottomSheet(selectedNoise: WhiteNoiseType, onSelect: (Whi
 }
 
 @Composable
-internal fun TimerModeBottomSheet(isCountingUp: Boolean, onSelectMode: (Boolean) -> Unit, onDismiss: () -> Unit) {
+internal fun TimerModeBottomSheet(
+    isCountingUp: Boolean, onSelectMode: (Boolean) -> Unit, onDismiss: () -> Unit,
+    config: com.noteflow.app.features.timer.domain.TimerConfig = com.noteflow.app.features.timer.domain.TimerConfig(),
+    onConfigChange: (com.noteflow.app.features.timer.domain.TimerConfig) -> Unit = {}
+) {
     Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)).clickable { onDismiss() })
-    Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-        .background(SurfaceColor).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+        .background(SurfaceColor).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(modifier = Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(OutlineVariant).align(Alignment.CenterHorizontally))
         Spacer(modifier = Modifier.height(4.dp))
         Text("وضع المؤقت", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
-        TimerModeOption(Icons.Default.HourglassBottom, "عد تنازلي", "25 دقيقة ← 0", !isCountingUp) { onSelectMode(false) }
+        TimerModeOption(Icons.Default.HourglassBottom, "عد تنازلي", "${config.workMin} دقيقة ← 0", !isCountingUp) { onSelectMode(false) }
         TimerModeOption(Icons.Default.HourglassTop, "عد تصاعدي", "0 ← ∞ بلا حد", isCountingUp) { onSelectMode(true) }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text("مدد الجلسات", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        TimerStepperRow("تركيز", "دقيقة", config.workMin, 5, "timer_work") { onConfigChange(config.copy(workMin = it)) }
+        TimerStepperRow("استراحة قصيرة", "دقيقة", config.shortBreakMin, 1, "timer_short") { onConfigChange(config.copy(shortBreakMin = it)) }
+        TimerStepperRow("استراحة طويلة", "دقيقة", config.longBreakMin, 5, "timer_long") { onConfigChange(config.copy(longBreakMin = it)) }
+        TimerStepperRow("استراحة طويلة كل", "جلسات", config.longBreakEvery, 1, "timer_every") { onConfigChange(config.copy(longBreakEvery = it)) }
+        Row(modifier = Modifier.fillMaxWidth().testTag("timer_auto"), verticalAlignment = Alignment.CenterVertically) {
+            Text("ابدأ الجلسة اللي بعدها تلقائيًا", fontSize = 13.sp, color = OnSurface, modifier = Modifier.weight(1f))
+            Switch(checked = config.autoStartNext, onCheckedChange = { onConfigChange(config.copy(autoStartNext = it)) })
+        }
         Spacer(modifier = Modifier.height(8.dp))
     }
 }
@@ -302,4 +319,18 @@ internal fun StrictModeSheet(
             }) { Text("إلغاء الكل", color = Color(0xFFFF6B6B)) }
         }
     )
+}
+
+@Composable
+internal fun TimerStepperRow(label: String, unit: String, value: Int, step: Int, tag: String, onChange: (Int) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().testTag(tag), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, fontSize = 13.sp, color = OnSurface, modifier = Modifier.weight(1f))
+        IconButton(onClick = { onChange((value - step).coerceAtLeast(1)) }) {
+            Icon(Icons.Default.Remove, contentDescription = "أقل", tint = PrimaryColor)
+        }
+        Text("$value $unit", fontSize = 13.sp, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.width(80.dp))
+        IconButton(onClick = { onChange(value + step) }) {
+            Icon(Icons.Default.Add, contentDescription = "أكتر", tint = PrimaryColor)
+        }
+    }
 }
