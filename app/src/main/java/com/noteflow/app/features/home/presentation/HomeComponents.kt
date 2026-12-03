@@ -544,6 +544,38 @@ internal fun HomeHabitsCard(onClick: () -> Unit) {
     }
 }
 
+/** كارت «المصاريف» في الرئيسية (ملحق). نفس شكل كروت العادات واللوحة. */
+@Composable
+internal fun HomeExpensesCard(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(SurfaceHigh)
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            Icons.Default.ShoppingCart,
+            contentDescription = null,
+            tint = PrimaryColor,
+            modifier = Modifier.size(20.dp)
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text("المصاريف", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("سجّل مصروفك وشوف إجمالي الشهر", fontSize = 12.sp, color = OnSurfaceVariant)
+        }
+        Icon(
+            Icons.Default.ChevronLeft,
+            contentDescription = null,
+            tint = OnSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
 /** كارت «اللوحة» في الرئيسية. */
 @Composable
 internal fun HomeCanvasCard(onClick: () -> Unit) {
