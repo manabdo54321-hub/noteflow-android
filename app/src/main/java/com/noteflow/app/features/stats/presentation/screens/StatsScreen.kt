@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noteflow.app.features.notes.presentation.NoteViewModel
+import com.noteflow.app.features.stats.domain.FocusWindow
 import com.noteflow.app.features.stats.presentation.StatsViewModel
 import com.noteflow.app.features.timer.presentation.TimerViewModel
 
@@ -42,6 +43,10 @@ fun StatsScreen(
     val notes by noteViewModel.notes.collectAsState()
     val allTasks by statsViewModel.allTasks.collectAsState()
     val completedSessions by timerViewModel.completedSessions.collectAsState()
+    val todayMinutes by statsViewModel.todayMinutes.collectAsState()
+    val weekMinutes by statsViewModel.weekMinutes.collectAsState()
+    val minutesByTask by statsViewModel.minutesByTask.collectAsState()
+    val weekSessions by statsViewModel.weekSessions.collectAsState()
     val context = LocalContext.current
     val versionName = context.packageManager.getPackageInfo(context.packageName, 0).versionName
     val completedTasks = allTasks.filter { it.isCompleted }
@@ -54,9 +59,10 @@ fun StatsScreen(
         item { StatsHeader() }
         item { StatsTitle() }
         item { StatsCompletionCard(completionRate, completedTasks.size) }
-        item { StatsFocusCard(totalHours) }
+        item { StatsFocusCard(todayMinutes = todayMinutes, weekMinutes = weekMinutes) }
         item { StatsNotesCard(notes.size, linkedNotes) }
-        item { StatsFocusDistributionCard() }
+        item { StatsFocusDistributionCard(daily = statsViewModel.dailyMinutes(weekSessions)) }
+        item { StatsTopTasksCard(minutesByTask = minutesByTask, tasks = allTasks) }
         item { StatsOverviewCard(completionRate, activeTasks.size, completedTasks.size) }
         item { StatsVersionFooter(versionName) }
     }
@@ -106,7 +112,7 @@ private fun StatsCompletionCard(completionRate: Float, completedCount: Int) {
 }
 
 @Composable
-private fun StatsFocusCard(totalHours: Float) {
+private fun StatsFocusCard(todayMinutes: Int, weekMinutes: Int) {
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.Transparent)) {
         Box(modifier = Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(AccentColor.copy(alpha = 0.6f), PrimaryColor.copy(alpha = 0.4f)))).padding(20.dp)) {
@@ -114,12 +120,14 @@ private fun StatsFocusCard(totalHours: Float) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Icon(Icons.Default.Timer, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
                     Box(modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.15f)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                        Text("عالي الكثافة", fontSize = 11.sp, color = Color.White)
+                        Text("آخر ٧ أيام", fontSize = 11.sp, color = Color.White)
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("إجمالي ساعات التركيز", fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f))
-                Text("${"%.1f".format(totalHours)}س", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("تركيز النهارده", fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f))
+                Text(FocusWindow.formatMinutes(todayMinutes), fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("آخر ٧ أيام: ${FocusWindow.formatMinutes(weekMinutes)}", fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
             }
         }
     }
@@ -147,22 +155,54 @@ private fun StatsNotesCard(notesCount: Int, linkedCount: Int) {
 }
 
 @Composable
-private fun StatsFocusDistributionCard() {
+private fun StatsFocusDistributionCard(daily: List<Int>) {
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = SurfaceColor)) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text("توزيع التركيز", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("ساعات العمل اليومية", fontSize = 12.sp, color = OnSurfaceVariant)
+            Text("دقايق التركيز في آخر ٧ أيام", fontSize = 12.sp, color = OnSurfaceVariant)
             Spacer(modifier = Modifier.height(16.dp))
             val days = listOf("إث", "ثل", "أر", "خم", "جم", "سب", "أح")
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
-                days.forEachIndexed { index, day ->
-                    val height = (30 + (index * 15) % 80).dp
-                    val isToday = index == 3
+            val peak = (daily.maxOrNull() ?: 0).coerceAtLeast(1)
+            Row(modifier = Modifier.fillMaxWidth().testTag("stats_week_chart"), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+                daily.forEachIndexed { index, minutes ->
+                    val height = (12 + (minutes.toFloat() / peak.toFloat()) * 84f).dp
+                    val isToday = index == daily.lastIndex
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Box(modifier = Modifier.width(28.dp).height(height).clip(RoundedCornerShape(6.dp))
-                            .background(if (isToday) Brush.verticalGradient(listOf(PrimaryColor, AccentColor)) else Brush.verticalGradient(listOf(SurfaceHigh, SurfaceHigh))))
-                        Text(day, fontSize = 10.sp, color = if (isToday) PrimaryColor else OnSurfaceVariant)
+                            .background(if (isToday) Brush.linearGradient(listOf(PrimaryColor, AccentColor)) else Brush.linearGradient(listOf(SurfaceHigh, SurfaceHigh))))
+                        Text(if (minutes > 0) "${minutes}" else "", fontSize = 10.sp, color = OnSurfaceVariant)
+                        Text(days.getOrElse(index) { "" }, fontSize = 10.sp, color = if (isToday) PrimaryColor else OnSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsTopTasksCard(minutesByTask: List<com.noteflow.app.features.stats.data.TaskMinutes>, tasks: List<com.noteflow.app.features.tasks.domain.model.Task>) {
+    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = SurfaceColor)) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("تركيز حسب المهمة", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("آخر ٧ أيام", fontSize = 12.sp, color = OnSurfaceVariant)
+            if (minutesByTask.isEmpty()) {
+                Text("لسه مفيش جلسات مرتبطة بمهام", fontSize = 12.sp, color = OnSurfaceVariant)
+            } else {
+                val peak = minutesByTask.maxOf { it.minutes }.coerceAtLeast(1)
+                minutesByTask.forEach { row ->
+                    val title = tasks.find { it.id == row.taskId }?.title ?: "مهمة محذوفة"
+                    Column(modifier = Modifier.fillMaxWidth().testTag("stats_task_${row.taskId}")) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(title, fontSize = 13.sp, color = Color.White, modifier = Modifier.weight(1f))
+                            Text(FocusWindow.formatMinutes(row.minutes), fontSize = 12.sp, color = PrimaryColor)
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Box(modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(SurfaceHigh)) {
+                            Box(modifier = Modifier.fillMaxWidth(row.minutes.toFloat() / peak.toFloat()).height(6.dp)
+                                .clip(RoundedCornerShape(3.dp)).background(Brush.linearGradient(listOf(PrimaryColor, AccentColor))))
+                        }
                     }
                 }
             }
