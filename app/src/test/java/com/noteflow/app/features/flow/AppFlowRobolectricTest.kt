@@ -67,7 +67,7 @@ class AppFlowRobolectricTest {
             .allowMainThreadQueries().build()
         tagRepository = TagRepositoryImpl(db.tagDao())
         noteRepository = NoteRepository(db.noteDao(), tagRepository)
-        taskRepository = TaskRepository(db.taskDao(), tagRepository)
+        taskRepository = TaskRepository(db.taskDao(), db.subtaskDao(), tagRepository)
         goalRepository = GoalRepositoryImpl(db.goalDao(), tagRepository)
     }
 
@@ -109,7 +109,7 @@ class AppFlowRobolectricTest {
             .allowMainThreadQueries().build()
         val tag2 = TagRepositoryImpl(db2.tagDao())
         val note2 = NoteRepository(db2.noteDao(), tag2)
-        val manager2 = NotesBackupManager(note2, TaskRepository(db2.taskDao(), tag2), GoalRepositoryImpl(db2.goalDao(), tag2))
+        val manager2 = NotesBackupManager(note2, TaskRepository(db2.taskDao(), db2.subtaskDao(), tag2), GoalRepositoryImpl(db2.goalDao(), tag2))
 
         registerInput(file)
         val imported = manager2.importFromZip(resolver, Uri.fromFile(file))
