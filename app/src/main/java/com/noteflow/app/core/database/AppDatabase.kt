@@ -6,6 +6,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.noteflow.app.features.notes.data.local.NoteDao
 import com.noteflow.app.features.notes.data.local.NoteEntity
+import com.noteflow.app.features.notes.data.local.NoteLinkEntity
+import com.noteflow.app.features.notes.domain.NoteLinkExtractor
 import com.noteflow.app.features.tasks.data.local.TaskDao
 import com.noteflow.app.features.tasks.data.local.TaskEntity
 import com.noteflow.app.features.timer.data.local.SessionDao
@@ -23,6 +25,7 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
 @Database(
     entities = [
         NoteEntity::class,
+        NoteLinkEntity::class,
         TaskEntity::class,
         SessionEntity::class,
         AiChatEntity::class,
@@ -32,7 +35,7 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         GoalTagCrossRef::class,
         GoalEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -45,6 +48,54 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
 
     companion object {
+
+        private const val CREATE_NOTE_LINKS = """
+            CREATE TABLE IF NOT EXISTS note_links (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                sourceNoteId INTEGER NOT NULL,
+                targetTitle TEXT NOT NULL,
+                FOREIGN KEY(sourceNoteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+        """
+
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(CREATE_NOTE_LINKS)
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_note_links_sourceNoteId ON note_links(sourceNoteId)"
+                )
+                database.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_note_links_sourceNoteId_targetTitle " +
+                        "ON note_links(sourceNoteId, targetTitle)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_note_links_targetTitle ON note_links(targetTitle)"
+                )
+                backfillLinks(database)
+            }
+
+            /**
+             * الملاحظات القديمة ملهاش صفوف في note_links، فبنستخرج الروابط من نصها مرة واحدة
+             * وقت الـ migration بنفس المنطق اللي بيستخدمه الحفظ بعد كده.
+             */
+            private fun backfillLinks(database: SupportSQLiteDatabase) {
+                val statement = database.compileStatement(
+                    "INSERT OR IGNORE INTO note_links(sourceNoteId, targetTitle) VALUES (?, ?)"
+                )
+                database.query("SELECT id, content FROM notes").use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val noteId = cursor.getLong(0)
+                        val content = cursor.getString(1) ?: ""
+                        for (title in NoteLinkExtractor.extract(content)) {
+                            statement.bindLong(1, noteId)
+                            statement.bindString(2, title.lowercase())
+                            statement.executeInsert()
+                        }
+                    }
+                }
+            }
+        }
+
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("""
