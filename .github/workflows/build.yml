@@ -18,14 +18,41 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Install Gradle Wrapper
-        run: gradle wrapper --gradle-version 8.4
       - name: Make gradlew executable
         run: chmod +x ./gradlew
+      - name: Decode release keystore (optional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NOTEFLOW_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/noteflow-release.jks"
+            echo "NOTEFLOW_KEYSTORE_PATH=$RUNNER_TEMP/noteflow-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "No keystore secret: release build will be unsigned."
+          fi
+      - name: Unit tests + lint
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
+      - name: Build Release APK (R8 check)
+        env:
+          NOTEFLOW_KEYSTORE_PASSWORD: ${{ secrets.NOTEFLOW_KEYSTORE_PASSWORD }}
+          NOTEFLOW_KEY_ALIAS: ${{ secrets.NOTEFLOW_KEY_ALIAS }}
+          NOTEFLOW_KEY_PASSWORD: ${{ secrets.NOTEFLOW_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: NoteFlow-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteFlow-release
+          path: app/build/outputs/apk/release/*.apk
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html
