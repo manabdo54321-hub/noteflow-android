@@ -3,6 +3,7 @@ package com.noteflow.app.features.notes.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.noteflow.app.features.notes.data.repository.NoteRepository
+import com.noteflow.app.features.notes.domain.NoteTitle
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.domain.usecase.GetNotesUseCase
 import com.noteflow.app.features.notes.domain.usecase.SaveNoteUseCase
@@ -15,6 +16,9 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/** المدة اللي بنستنى فيها بعد آخر حرف قبل الحفظ التلقائي. قصيرة عن قصد: الحفظ لازم يبان فوري. */
+const val AUTO_SAVE_DELAY_MS = 400L
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
@@ -37,7 +41,15 @@ class NoteViewModel @Inject constructor(
     private val _savedNoteId = MutableStateFlow<Long?>(null)
     val savedNoteId: StateFlow<Long?> = _savedNoteId.asStateFlow()
 
+    /** وقت آخر حفظ ناجح، عشان الشاشة تعرض «تم الحفظ» على الحقيقة مش على مؤقت. */
+    private val _lastSavedAt = MutableStateFlow<Long?>(null)
+    val lastSavedAt: StateFlow<Long?> = _lastSavedAt.asStateFlow()
+
     private val _autoSaveContent = MutableStateFlow<Triple<String, String, Long>?>(null)
+
+    /** آخر نص مستني حفظ، عشان نقدر نحفظه فورًا قبل ما الشاشة تقفل. */
+    @Volatile
+    private var pending: Triple<String, String, Long>? = null
 
     init {
         loadNotes()
@@ -55,11 +67,12 @@ class NoteViewModel @Inject constructor(
         viewModelScope.launch {
             _autoSaveContent
                 .drop(1)
-                .debounce(1500)
+                .debounce(AUTO_SAVE_DELAY_MS)
                 .collect { triple ->
                     triple?.let { (title, content, id) ->
-                        if (title.isNotBlank()) {
+                        if (NoteTitle.hasSomethingToSave(title, content)) {
                             doSave(title, content, id)
+                            pending = null
                         }
                     }
                 }
@@ -81,17 +94,30 @@ class NoteViewModel @Inject constructor(
         if (_savedNoteId.value == null && newId != 0L) {
             _savedNoteId.value = newId
         }
+        result.onSuccess { _lastSavedAt.value = now }
         result.onFailure { _error.value = it.message }
         return newId
     }
 
     fun triggerAutoSave(title: String, content: String, id: Long) {
+        pending = Triple(title, content, id)
         _autoSaveContent.value = Triple(title, content, id)
     }
 
-    fun saveNote(title: String, content: String, id: Long = 0) {
+    /** حفظ فوري للنص المستني (بنستخدمه لما الشاشة تقفل أو المستخدم يضغط رجوع). */
+    fun flushAutoSave() {
+        val triple = pending ?: return
+        pending = null
         viewModelScope.launch {
-            if (title.isNotBlank()) doSave(title, content, id)
+            val (title, content, id) = triple
+            if (NoteTitle.hasSomethingToSave(title, content)) doSave(title, content, id)
+        }
+    }
+
+    fun saveNote(title: String, content: String, id: Long = 0) {
+        pending = null
+        viewModelScope.launch {
+            if (NoteTitle.hasSomethingToSave(title, content)) doSave(title, content, id)
         }
     }
 
