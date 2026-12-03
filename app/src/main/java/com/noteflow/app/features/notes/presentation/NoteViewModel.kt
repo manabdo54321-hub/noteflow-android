@@ -1,13 +1,17 @@
 package com.noteflow.app.features.notes.presentation
 
+import android.content.ContentResolver
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.noteflow.app.features.export.NotePdfExporter
 import com.noteflow.app.features.notes.data.repository.NoteRepository
 import com.noteflow.app.features.notes.domain.NoteTitle
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.domain.usecase.GetNotesUseCase
 import com.noteflow.app.features.notes.domain.usecase.SaveNoteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** المدة اللي بنستنى فيها بعد آخر حرف قبل الحفظ التلقائي. قصيرة عن قصد: الحفظ لازم يبان فوري. */
@@ -25,7 +30,8 @@ const val AUTO_SAVE_DELAY_MS = 400L
 class NoteViewModel @Inject constructor(
     private val getNotesUseCase: GetNotesUseCase,
     private val saveNoteUseCase: SaveNoteUseCase,
-    private val repository: NoteRepository
+    private val repository: NoteRepository,
+    private val pdfExporter: NotePdfExporter
 ) : ViewModel() {
 
     private val _notes = MutableStateFlow<List<Note>>(emptyList())
@@ -44,6 +50,10 @@ class NoteViewModel @Inject constructor(
     /** وقت آخر حفظ ناجح، عشان الشاشة تعرض «تم الحفظ» على الحقيقة مش على مؤقت. */
     private val _lastSavedAt = MutableStateFlow<Long?>(null)
     val lastSavedAt: StateFlow<Long?> = _lastSavedAt.asStateFlow()
+
+    /** رسالة تصدير PDF (نجاح أو فشل) عشان الشاشة تعرضها للمستخدم. */
+    private val _exportMessage = MutableStateFlow<String?>(null)
+    val exportMessage: StateFlow<String?> = _exportMessage.asStateFlow()
 
     private val _autoSaveContent = MutableStateFlow<Triple<String, String, Long>?>(null)
 
@@ -136,4 +146,40 @@ class NoteViewModel @Inject constructor(
     }
 
     fun clearError() { _error.value = null }
+
+    /**
+     * تصدير الملاحظة الحالية إلى PDF في المكان اللي المستخدم اختاره (SAF).
+     * العنوان والمحتوى بييجوا من الشاشة نفسها، مش من قاعدة البيانات،
+     * عشان اللي بيتصدّر هو اللي مكتوب قدامه بالظبط.
+     */
+    fun exportPdf(
+        uri: Uri,
+        resolver: ContentResolver,
+        title: String,
+        content: String,
+        createdAt: Long,
+        updatedAt: Long
+    ) {
+        viewModelScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) {
+                    val note = Note(
+                        title = title,
+                        content = content,
+                        createdAt = createdAt,
+                        updatedAt = updatedAt
+                    )
+                    val stream = resolver.openOutputStream(uri)
+                        ?: throw IllegalStateException("مش قادر أفتح مكان الحفظ")
+                    stream.use { out -> pdfExporter.export(note, out) }
+                }
+            }
+            _exportMessage.value = result.fold(
+                onSuccess = { "تم تصدير PDF · ${it.pages} صفحة" },
+                onFailure = { "فشل تصدير PDF: ${it.message ?: "خطأ غير معروف"}" }
+            )
+        }
+    }
+
+    fun clearExportMessage() { _exportMessage.value = null }
 }
