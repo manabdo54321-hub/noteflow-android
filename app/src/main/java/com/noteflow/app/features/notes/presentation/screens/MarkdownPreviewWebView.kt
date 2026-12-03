@@ -20,6 +20,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.noteflow.app.ui.components.MarkdownHtml
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 
 /**
  * وضع المعاينة: يعرض الملاحظة بقالب HTML/CSS/JS جوه WebView.
@@ -47,7 +48,7 @@ fun MarkdownPreviewWebView(
                 setBackgroundColor(AndroidColor.parseColor("#131313"))
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                settings.blockNetworkLoads = true
+                settings.blockNetworkLoads = false
                 settings.allowFileAccess = true
                 settings.allowContentAccess = false
                 settings.loadWithOverviewMode = true
@@ -63,6 +64,13 @@ fun MarkdownPreviewWebView(
                         request: WebResourceRequest?
                     ): WebResourceResponse? {
                         val url = request?.url?.toString().orEmpty()
+                        val lib = libraryName(url)
+                        if (lib != null) {
+                            val bytes = loadChunks(view?.context?.assets, lib)
+                            return WebResourceResponse(
+                                "application/javascript", "utf-8", ByteArrayInputStream(bytes)
+                            )
+                        }
                         return if (url.startsWith("http://") || url.startsWith("https://")) {
                             WebResourceResponse(
                                 "text/plain", "utf-8", ByteArrayInputStream(ByteArray(0))
@@ -93,4 +101,31 @@ fun MarkdownPreviewWebView(
             webView?.evaluateJavascript("window.renderHtml && window.renderHtml($quoted);", null)
         }
     }
+}
+
+private const val LIB_HOST = "https://nf.local/"
+
+/** مكتبتين محلية بس: mermaid وkatex. أي رابط تاني مقفول. */
+internal fun libraryName(url: String): String? {
+    if (!url.startsWith(LIB_HOST)) return null
+    return when (url.removePrefix(LIB_HOST)) {
+        "mermaid.js" -> "mermaid"
+        "katex.js" -> "katex"
+        else -> null
+    }
+}
+
+/** بيجمّع أجزاء `assets/markdown/js/<name>.NN.txt` بالترتيب، وبيشيل سطر النهاية اللي المحرر بيزوّده. */
+internal fun loadChunks(assets: android.content.res.AssetManager?, name: String): ByteArray {
+    if (assets == null) return ByteArray(0)
+    val parts = assets.list("markdown/js").orEmpty()
+        .filter { it.startsWith("$name.") && it.endsWith(".txt") }
+        .sorted()
+    val out = ByteArrayOutputStream()
+    for (part in parts) {
+        val bytes = assets.open("markdown/js/$part").use { it.readBytes() }
+        val end = if (bytes.isNotEmpty() && bytes.last() == '\n'.code.toByte()) bytes.size - 1 else bytes.size
+        out.write(bytes, 0, end)
+    }
+    return out.toByteArray()
 }
