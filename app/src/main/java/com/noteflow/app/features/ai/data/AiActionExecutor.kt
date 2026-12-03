@@ -1,11 +1,18 @@
 package com.noteflow.app.features.ai.data
 
+import com.noteflow.app.features.ai.domain.AiDeleteCandidate
+import com.noteflow.app.features.ai.domain.AiDeleteResolution
+import com.noteflow.app.features.ai.domain.AiDeleteResolver
+import com.noteflow.app.features.ai.domain.AiDeleteTargetType
 import com.noteflow.app.features.notes.data.repository.NoteRepository
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.tasks.data.repository.TaskRepository
 import com.noteflow.app.features.tasks.domain.model.Task
 import com.noteflow.app.features.tasks.domain.model.TaskPriority
 import com.noteflow.app.features.timer.presentation.TimerViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,6 +23,10 @@ class AiActionExecutor @Inject constructor(
     private val noteRepository: NoteRepository
 ) {
     var timerViewModel: TimerViewModel? = null
+
+    /** حذف مستني تأكيد من المستخدم — مفيش أي حذف بيحصل قبل ما يتأكد. */
+    private val _pendingDelete = MutableStateFlow<AiDeleteResolution.Confirmation?>(null)
+    val pendingDelete: StateFlow<AiDeleteResolution.Confirmation?> = _pendingDelete.asStateFlow()
 
     suspend fun execute(action: AiAction): String {
         return when (action) {
@@ -36,26 +47,12 @@ class AiActionExecutor @Inject constructor(
                     "✅ تم إكمال المهمة: ${task.title}"
                 } else "❌ مش لاقي المهمة دي"
             }
-            is AiAction.DeleteTask -> {
-                val tasks = taskRepository.getAllTasks().first()
-                val task = tasks.find { it.title.contains(action.title, ignoreCase = true) }
-                if (task != null) {
-                    taskRepository.deleteTask(task)
-                    "🗑️ تم حذف المهمة: ${task.title}"
-                } else "❌ مش لاقي المهمة دي"
-            }
+            is AiAction.DeleteTask -> requestDelete(AiDeleteTargetType.TASK, action.title)
             is AiAction.AddNote -> {
                 noteRepository.saveNote(Note(title = action.title, content = action.content))
                 "📝 تمت إضافة الملاحظة: ${action.title}"
             }
-            is AiAction.DeleteNote -> {
-                val notes = noteRepository.getAllNotes().first()
-                val note = notes.find { it.title.contains(action.title, ignoreCase = true) }
-                if (note != null) {
-                    noteRepository.deleteNote(note)
-                    "🗑️ تم حذف الملاحظة: ${note.title}"
-                } else "❌ مش لاقي الملاحظة دي"
-            }
+            is AiAction.DeleteNote -> requestDelete(AiDeleteTargetType.NOTE, action.title)
             is AiAction.StartTimer -> {
                 timerViewModel?.setCustomDuration(0, action.minutes)
                 timerViewModel?.start()
@@ -72,5 +69,52 @@ class AiActionExecutor @Inject constructor(
             }
             else -> ""
         }
+    }
+
+    /** بيجهّز قائمة العناصر المطابقة ويسأل المستخدم — مش بيحذف حاجة. */
+    private suspend fun requestDelete(targetType: AiDeleteTargetType, query: String): String {
+        val items = when (targetType) {
+            AiDeleteTargetType.TASK -> taskRepository.getAllTasks().first()
+                .map { AiDeleteCandidate(it.id, it.title) }
+            AiDeleteTargetType.NOTE -> noteRepository.getAllNotes().first()
+                .map { AiDeleteCandidate(it.id, it.title) }
+        }
+        return when (val resolution = AiDeleteResolver.resolve(targetType, query, items)) {
+            is AiDeleteResolution.NotFound -> resolution.message
+            is AiDeleteResolution.Confirmation -> {
+                _pendingDelete.value = resolution
+                AiDeleteResolver.promptMessage(resolution)
+            }
+        }
+    }
+
+    /** الحذف الفعلي — بيحصل بس بعد ما المستخدم يختار ويأكّد. */
+    suspend fun confirmPendingDelete(candidateId: Long): String {
+        val pending = _pendingDelete.value ?: return "مفيش حذف مستني تأكيد"
+        val candidate = pending.candidates.firstOrNull { it.id == candidateId }
+            ?: return "❌ العنصر ده مش من ضمن اللي طلبت تحذفه"
+        _pendingDelete.value = null
+
+        return when (pending.targetType) {
+            AiDeleteTargetType.TASK -> {
+                val task = taskRepository.getAllTasks().first().firstOrNull { it.id == candidateId }
+                if (task == null) "❌ مش لاقي المهمة دي" else {
+                    taskRepository.deleteTask(task)
+                    "🗑️ تم حذف المهمة: ${task.title}"
+                }
+            }
+            AiDeleteTargetType.NOTE -> {
+                val note = noteRepository.getAllNotes().first().firstOrNull { it.id == candidateId }
+                if (note == null) "❌ مش لاقي الملاحظة دي" else {
+                    noteRepository.deleteNote(note)
+                    "🗑️ تم حذف الملاحظة: ${note.title}"
+                }
+            }
+        }
+    }
+
+    /** المستخدم لغى الحذف. */
+    fun cancelPendingDelete() {
+        _pendingDelete.value = null
     }
 }
