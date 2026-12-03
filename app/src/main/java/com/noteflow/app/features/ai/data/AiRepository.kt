@@ -28,14 +28,25 @@ class AiRepository @Inject constructor() {
         .build()
 
     private val gson = Gson()
-    private val apiKey = com.noteflow.app.BuildConfig.GROQ_API_KEY
+
+    /** مفتاح الاختبارات: بيسمح نجرب من غير ما نلمس BuildConfig. */
+    internal var apiKeyOverride: String? = null
+    private val apiKey: String get() = apiKeyOverride ?: com.noteflow.app.BuildConfig.GROQ_API_KEY
+
     private val url = "https://api.groq.com/openai/v1/chat/completions"
+
+    /** الموديل المتاح على الخطة المجانية من Groq (بديل llama-3.3 اللي اتقفل في أغسطس ٢٠٢٦). */
+    private val model = "openai/gpt-oss-120b"
 
     suspend fun sendMessage(
         history: List<AiMessage>,
         userMessage: String,
         systemContext: String
     ): Result<String> = withContext(Dispatchers.IO) {
+        if (apiKey.isBlank()) {
+            // مفيش مفتاح: منبعتش طلب أصلًا عشان ما نعرضش 401 أحمر للمستخدم.
+            return@withContext Result.failure(MissingAiKeyException())
+        }
         try {
             val messages = mutableListOf<GroqMessage>()
 
@@ -53,7 +64,7 @@ class AiRepository @Inject constructor() {
             messages.add(GroqMessage(role = "user", content = userMessage))
 
             val body = gson.toJson(GroqRequest(
-                model = "llama-3.3-70b-versatile",
+                model = model,
                 messages = messages
             )).toRequestBody("application/json".toMediaType())
 
@@ -80,3 +91,12 @@ class AiRepository @Inject constructor() {
         }
     }
 }
+
+/**
+ * المفتاح مش موجود في النسخة اللي بتتوزّع.
+ * الرسالة دي بتتعرض للمستخدم بدل خطأ الشبكة الخام.
+ */
+class MissingAiKeyException : Exception(
+    "الميزة دي محتاجة مفتاح Groq. اعمله مجانًا من console.groq.com/keys " +
+        "وحطه في gradle.properties باسم groq_api_key، أو من إعدادات التطبيق."
+)

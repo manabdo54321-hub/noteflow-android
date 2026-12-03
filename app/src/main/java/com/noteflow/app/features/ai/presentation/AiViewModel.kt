@@ -7,7 +7,9 @@ import com.noteflow.app.features.ai.data.AiAction
 import com.noteflow.app.features.ai.data.AiActionExecutor
 import com.noteflow.app.features.ai.data.AiMessage
 import com.noteflow.app.features.ai.data.AiRepository
+import com.noteflow.app.features.ai.data.MissingAiKeyException
 import com.noteflow.app.features.ai.data.local.AiChatDao
+import com.noteflow.app.features.ai.domain.LocalCommandParser
 import com.noteflow.app.features.ai.data.local.AiChatEntity
 import com.noteflow.app.features.notes.data.repository.NoteRepository
 import com.noteflow.app.features.tasks.data.repository.TaskRepository
@@ -89,7 +91,26 @@ class AiViewModel @Inject constructor(
                     }
                 },
                 onFailure = { e ->
-                    _uiState.update { it.copy(isLoading = false, error = e.message ?: "حصل خطأ") }
+                    if (e is MissingAiKeyException) {
+                        // من غير مفتاح: بنجرّب الأوامر المباشرة محليًا قبل ما نعرض رسالة المفتاح.
+                        val localAction = LocalCommandParser.parse(userText)
+                        if (localAction != null) {
+                            val actionResult = aiActionExecutor.execute(localAction)
+                            val reply = "نفّذت الأمر من غير AI:\n$actionResult"
+                            aiChatDao.insertChat(AiChatEntity(role = "model", text = reply))
+                            _uiState.update {
+                                it.copy(
+                                    messages = currentMessages + AiMessage("model", reply),
+                                    isLoading = false,
+                                    error = null
+                                )
+                            }
+                        } else {
+                            _uiState.update { it.copy(isLoading = false, error = e.message ?: "حصل خطأ") }
+                        }
+                    } else {
+                        _uiState.update { it.copy(isLoading = false, error = e.message ?: "حصل خطأ") }
+                    }
                 }
             )
         }
