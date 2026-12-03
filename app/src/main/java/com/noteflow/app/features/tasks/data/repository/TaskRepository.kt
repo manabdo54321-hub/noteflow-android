@@ -4,6 +4,7 @@ import com.noteflow.app.features.tasks.data.local.SubtaskDao
 import com.noteflow.app.features.tasks.data.local.SubtaskEntity
 import com.noteflow.app.features.tasks.data.local.TaskDao
 import com.noteflow.app.features.tasks.data.local.TaskEntity
+import com.noteflow.app.features.tasks.domain.model.RecurrencePlanner
 import com.noteflow.app.features.tasks.domain.model.Subtask
 import com.noteflow.app.features.tasks.domain.model.Task
 import com.noteflow.app.features.tags.domain.TagExtractor
@@ -51,8 +52,24 @@ class TaskRepository @Inject constructor(
     suspend fun deleteTask(task: Task) =
         taskDao.deleteTask(TaskEntity.fromDomain(task))
 
-    suspend fun setCompleted(id: Long, done: Boolean) =
+    suspend fun setCompleted(id: Long, done: Boolean) {
         taskDao.setCompleted(id, done)
+        if (!done) return
+        val task = taskDao.getTaskById(id)?.toDomain() ?: return
+        val nextDue = RecurrencePlanner.nextDueDate(task.dueDate, task.recurrence) ?: return
+        // المهمة المتكررة بتتأكد، وبتتفتح نسخة جديدة بالميعاد الجاي.
+        taskDao.insertTask(
+            TaskEntity.fromDomain(
+                task.copy(
+                    id = 0,
+                    isCompleted = false,
+                    pomodoroCount = 0,
+                    dueDate = nextDue,
+                    createdAt = System.currentTimeMillis()
+                )
+            )
+        )
+    }
 
     suspend fun incrementPomodoro(id: Long) =
         taskDao.incrementPomodoro(id)
