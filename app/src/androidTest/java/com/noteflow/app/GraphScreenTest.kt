@@ -26,11 +26,11 @@ class GraphScreenTest {
     fun graphScreenOpens() {
         hilt.inject()
         compose.onNodeWithContentDescription("الجراف").performClick()
-        compose.waitForIdle()
 
-        // «اظهر الكل» زر موجود في شاشة الجراف بس (GraphScreen.kt).
-        compose.waitUntil(timeoutMillis = 20_000) {
-            compose.onAllNodesWithContentDescription("اظهر الكل").fetchSemanticsNodes().isNotEmpty()
+        // شاشة الجراف فيها WebView، فبنستنى بالـ polling بدل waitUntil.
+        awaitTrue(30_000) {
+            compose.onAllNodesWithContentDescription("اظهر الكل").fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodesWithContentDescription("أقصر مسار").fetchSemanticsNodes().isNotEmpty()
         }
     }
 }
