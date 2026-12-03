@@ -79,6 +79,13 @@
 - [ ] تحديد: مزامنة محلية عبر SAF/مجلد، ولا حساب سحابي؟
 - [ ] لو سحابي: اختيار الـ backend والتسعير قبل أي سطر كود
 
+### المرحلة ٥ — تنظيم الكود (من غير أي تغيير في السلوك)
+- [x] تقسيم `TimerScreen` (622 سطر) لـ `TimerScreen` + `TimerComponents` + `TimerDialogs`
+- [x] تقسيم `HomeScreen` (935 سطر) لـ `HomeScreen` + `HomeComponents` + `HomeAiSheet`
+- [x] تقسيم `NoteDetailScreen` (478 سطر) لـ `NoteDetailScreen` + `NoteDetailComponents` + `NoteDetailDialogs`
+- [x] الملفات الجديدة كلها بتـ compile، والـ unit tests والـ lint نضيفين
+- [ ] تقسيم شاشات تانية (Settings / Stats) لما نحتاج نعدّل فيها
+
 ## ٤. مؤشرات الجودة المستهدفة
 | المؤشر | الهدف |
 |---|---|
