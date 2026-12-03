@@ -20,6 +20,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import com.noteflow.app.features.timer.data.TimerSettingsStore
+import com.noteflow.app.features.timer.domain.TimerConfig
+import com.noteflow.app.features.timer.domain.TimerPlanner
 import javax.inject.Inject
 
 @HiltViewModel
@@ -35,7 +38,11 @@ class TimerViewModel @Inject constructor(
         const val LONG_BREAK_DURATION = 15 * 60 * 1000L
     }
 
-    private val _timeLeft = MutableStateFlow(WORK_DURATION)
+    private val settingsStore = TimerSettingsStore(context)
+    private val _config = MutableStateFlow(settingsStore.load())
+    val config: StateFlow<TimerConfig> = _config
+
+    private val _timeLeft = MutableStateFlow(_config.value.workMs)
     val timeLeft: StateFlow<Long> = _timeLeft
 
     private val _isRunning = MutableStateFlow(false)
@@ -50,7 +57,7 @@ class TimerViewModel @Inject constructor(
     private val _sessionFinished = MutableStateFlow(false)
     val sessionFinished: StateFlow<Boolean> = _sessionFinished
 
-    private val _customDuration = MutableStateFlow(WORK_DURATION)
+    private val _customDuration = MutableStateFlow(_config.value.workMs)
     val customDuration: StateFlow<Long> = _customDuration
 
     private var countDownTimer: CountDownTimer? = null
@@ -62,6 +69,19 @@ class TimerViewModel @Inject constructor(
     }
 
     fun setTask(taskId: Long?) { currentTaskId = taskId }
+
+    /** بيحفظ الإعدادات، ولو التايمر واقف بيطبّقها على الجلسة الحالية. */
+    fun updateConfig(newConfig: TimerConfig) {
+        val c = newConfig.coerced()
+        _config.value = c
+        settingsStore.save(c)
+        _customDuration.value = c.workMs
+        if (!_isRunning.value) _timeLeft.value = nextDurationMs()
+    }
+
+    private fun nextDurationMs(): Long =
+        TimerPlanner.durationMs(_isWorkSession.value, _completedSessions.value, _config.value)
+        .let { if (_isWorkSession.value) _customDuration.value else it }
 
     private val _bellType = MutableStateFlow(TimerBellType.DEFAULT)
     val bellType: StateFlow<TimerBellType> = _bellType
@@ -76,6 +96,9 @@ class TimerViewModel @Inject constructor(
         if (duration > 0) {
             _customDuration.value = duration
             _timeLeft.value = duration
+            val c = _config.value.copy(workMin = (duration / 60_000L).toInt().coerceAtLeast(1)).coerced()
+            _config.value = c
+            settingsStore.save(c)
         }
     }
 
@@ -102,9 +125,7 @@ class TimerViewModel @Inject constructor(
         _isRunning.value = false
         TimerService.stop(context)
         _sessionFinished.value = false
-        val isLongBreak = _completedSessions.value % 4 == 0 && _completedSessions.value > 0
-        _timeLeft.value = if (_isWorkSession.value) _customDuration.value
-            else if (isLongBreak) LONG_BREAK_DURATION else BREAK_DURATION
+        _timeLeft.value = nextDurationMs()
     }
 
     fun skipSession() {
@@ -114,9 +135,7 @@ class TimerViewModel @Inject constructor(
         _sessionFinished.value = false
         if (_isWorkSession.value) _completedSessions.value++
         _isWorkSession.value = !_isWorkSession.value
-        val isLongBreak = _completedSessions.value % 4 == 0 && _completedSessions.value > 0
-        _timeLeft.value = if (_isWorkSession.value) _customDuration.value
-            else if (isLongBreak) LONG_BREAK_DURATION else BREAK_DURATION
+        _timeLeft.value = nextDurationMs()
     }
 
     fun acknowledgeFinished() {
@@ -179,16 +198,19 @@ class TimerViewModel @Inject constructor(
                     taskId = currentTaskId,
                     startTime = sessionStartTime,
                     endTime = System.currentTimeMillis(),
-                    durationMinutes = if (_isWorkSession.value) (_customDuration.value / 60000).toInt() else 5,
+                    durationMinutes = if (_isWorkSession.value) (_customDuration.value / 60000).toInt()
+                        else TimerPlanner.minutes(false, _completedSessions.value, _config.value),
                     isWorkSession = _isWorkSession.value
                 )
             )
         }
         if (_isWorkSession.value) _completedSessions.value++
         _isWorkSession.value = !_isWorkSession.value
-        val isLongBreak = _completedSessions.value % 4 == 0 && _completedSessions.value > 0
-        _timeLeft.value = if (_isWorkSession.value) _customDuration.value
-            else if (isLongBreak) LONG_BREAK_DURATION else BREAK_DURATION
+        _timeLeft.value = nextDurationMs()
+        if (_config.value.autoStartNext) {
+            _sessionFinished.value = false
+            start()
+        }
     }
 
     override fun onCleared() {

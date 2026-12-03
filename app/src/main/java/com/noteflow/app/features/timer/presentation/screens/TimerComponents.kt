@@ -125,7 +125,7 @@ internal fun TimerTaskSelector(selectedTaskName: String?, isRunning: Boolean, on
 
 @Composable
 internal fun TimerCircleDisplay(minutes: Long, seconds: Long, progress: Float, isWorkSession: Boolean,
-    completedSessions: Int, isRunning: Boolean, isCountingUp: Boolean, onTimePickerClick: () -> Unit) {
+    completedSessions: Int, isRunning: Boolean, isCountingUp: Boolean, longBreakEvery: Int = 4, onTimePickerClick: () -> Unit) {
     val breatheScale by rememberInfiniteTransition(label = "breathe").animateFloat(
         initialValue = 1f, targetValue = if (isRunning) (if (isWorkSession) 1.02f else 1.04f) else 1f,
         animationSpec = infiniteRepeatable(tween(3000, easing = EaseInOut), RepeatMode.Reverse), label = "scale"
@@ -149,16 +149,16 @@ internal fun TimerCircleDisplay(minutes: Long, seconds: Long, progress: Float, i
                     if (displayHours > 0) Text("%02d:%02d:%02d".format(displayHours, minutes % 60, seconds), fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     else Text("%02d:%02d".format(minutes, seconds), fontSize = 52.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
-                Text(if (isWorkSession) "جلسة تركيز" else if (completedSessions % 4 == 0 && completedSessions > 0) "استراحة كبيرة 🌿" else "استراحة قصيرة 🌿",
+                Text(if (isWorkSession) "جلسة تركيز" else if (completedSessions % longBreakEvery == 0 && completedSessions > 0) "استراحة كبيرة 🌿" else "استراحة قصيرة 🌿",
                     fontSize = 11.sp, letterSpacing = 2.sp, color = OnSurfaceVariant)
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    repeat(4) { index ->
-                        Box(modifier = Modifier.size(if (index == completedSessions % 4) 10.dp else 7.dp).clip(CircleShape)
-                            .background(when { index < completedSessions % 4 -> PrimaryColor; index == completedSessions % 4 -> AccentColor; else -> SurfaceHigh }))
+                    repeat(longBreakEvery) { index ->
+                        Box(modifier = Modifier.size(if (index == completedSessions % longBreakEvery) 10.dp else 7.dp).clip(CircleShape)
+                            .background(when { index < completedSessions % longBreakEvery -> PrimaryColor; index == completedSessions % longBreakEvery -> AccentColor; else -> SurfaceHigh }))
                     }
                 }
-                Text("الجلسة ${(completedSessions % 4) + 1} من 4", fontSize = 10.sp, letterSpacing = 1.sp, color = OutlineVariant)
+                Text("الجلسة ${(completedSessions % longBreakEvery) + 1} من $longBreakEvery", fontSize = 10.sp, letterSpacing = 1.sp, color = OutlineVariant)
                 if (!isRunning) Text("اضغط على الوقت لتغييره", fontSize = 10.sp, color = OutlineVariant.copy(alpha = 0.5f))
             }
         }
