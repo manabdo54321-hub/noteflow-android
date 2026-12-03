@@ -41,8 +41,34 @@ object MarkdownHtml {
                     i++
                 }
                 i++ // تخطي علامة الإغلاق
+                if (lang.equals("mermaid", ignoreCase = true)) {
+                    out.append("""<pre class="mermaid">""").append(escape(body.toString())).append("</pre>\n")
+                    continue
+                }
                 val cls = if (lang.isNotBlank()) """ class="language-${escape(lang)}"""" else ""
                 out.append("<pre><code$cls>").append(escape(body.toString())).append("</code></pre>\n")
+                continue
+            }
+            if (line.trim().startsWith("$$")) {
+                val first = line.trim().removePrefix("$$")
+                val tex = StringBuilder()
+                if (first.contains("$$")) {
+                    tex.append(first.substringBefore("$$"))
+                    i++
+                } else {
+                    tex.append(first)
+                    i++
+                    while (i < lines.size && !lines[i].contains("$$")) {
+                        tex.append('\n').append(lines[i])
+                        i++
+                    }
+                    if (i < lines.size) {
+                        tex.append('\n').append(lines[i].substringBefore("$$"))
+                        i++
+                    }
+                }
+                out.append("""<div class="math" data-display="1" data-tex="""")
+                    .append(escape(tex.toString().trim())).append(""""></div>""").append('\n')
                 continue
             }
             if (line.isBlank()) { i++; continue }
@@ -165,6 +191,11 @@ object MarkdownHtml {
     /** العلامات اللي جوه السطر. */
     fun inline(text: String): String {
         var s = escape(text)
+        val maths = ArrayList<String>()
+        s = inlineMath.replace(s) { m ->
+            maths.add("""<span class="math" data-tex="${m.groupValues[1]}"></span>""")
+            "\u0000M${maths.size - 1}\u0000"
+        }
         s = Regex("""`([^`]+)`""").replace(s, "<code>$1</code>")
         s = Regex("""!\[\[([^]]+)]]""").replace(s, "🖼 $1")
         s = Regex("""\[\[([^]|]+)(?:\|([^]]+))?]]""").replace(s) { m ->
@@ -186,8 +217,18 @@ object MarkdownHtml {
             val tag = m.groupValues[1]
             """<span class="tag" data-tag="$tag">#$tag</span>"""
         }
-        return s
+        return Regex("\u0000M(\\d+)\u0000").replace(s) { m -> maths[m.groupValues[1].toInt()] }
     }
+
+    private val inlineMath = Regex("""(?<![\\$\w])\$(?![\s$])([^$\n]+?)(?<![\s\\])\$(?![\d$\w])""")
+
+    /** فيه رسم Mermaid؟ بيُستخدم عشان المكتبة الكبيرة تتحمّل بس لو لازمة. */
+    fun hasDiagram(markdown: String): Boolean =
+        Regex("""(?m)^\s*(```|~~~)\s*mermaid\b""", RegexOption.IGNORE_CASE).containsMatchIn(markdown)
+
+    /** فيه معادلة؟ */
+    fun hasMath(markdown: String): Boolean =
+        markdown.contains("$$") || inlineMath.containsMatchIn(markdown)
 
     private fun escape(text: String): String = buildString(text.length) {
         for (ch in text) when (ch) {
@@ -198,4 +239,4 @@ object MarkdownHtml {
             else -> append(ch)
         }
     }
-}
+                           }

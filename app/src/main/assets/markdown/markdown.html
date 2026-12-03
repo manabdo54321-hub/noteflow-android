@@ -66,9 +66,9 @@
   .tag{display:inline-block;background:rgba(138,112,255,.18);color:var(--accent);
     border-radius:999px;padding:0 8px;font-size:13px;margin:0 2px}
   .mermaid{background:var(--surface);border-radius:10px;padding:8px;text-align:center}
-  .katex{font-size:1.05em;unicode-bidi:isolate;display:inline-block;direction:ltr}
-  .katex-display{direction:ltr}
-  .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+  .math{direction:ltr;unicode-bidi:isolate}
+  .math[data-display]{display:block;overflow-x:auto;text-align:center;padding:4px 0;font-size:1.15em}
+  math{font-size:1.1em}
 </style>
 </head>
 <body>
@@ -84,9 +84,46 @@
     if (el.classList.contains('wiki')) NoteBridge.openWiki(el.getAttribute('data-wiki') || '');
     else NoteBridge.openTag(el.getAttribute('data-tag') || '');
   });
+  var loaded = {};
+  function ensure(name){
+    if (loaded[name]) return loaded[name];
+    var base = window.NF_JS_BASE || 'https://nf.local/';
+    loaded[name] = new Promise(function(ok, fail){
+      var s = document.createElement('script');
+      s.src = base + name + '.js';
+      s.onload = ok;
+      s.onerror = function(){ delete loaded[name]; fail(new Error('load ' + name)); };
+      document.head.appendChild(s);
+    });
+    return loaded[name];
+  }
+  function postRender(root){
+    var nodes = root.querySelectorAll('pre.mermaid');
+    if (nodes.length) {
+      ensure('mermaid').then(function(){
+        mermaid.initialize({startOnLoad:false, theme:'dark', securityLevel:'strict'});
+        return mermaid.run({nodes: nodes});
+      }).catch(function(){
+        nodes.forEach(function(n){ if (!n.querySelector('svg')) n.classList.remove('mermaid'); });
+      });
+    }
+    var maths = root.querySelectorAll('[data-tex]');
+    if (maths.length) {
+      ensure('katex').then(function(){
+        maths.forEach(function(n){
+          try {
+            n.innerHTML = katex.renderToString(n.getAttribute('data-tex'),
+              {output:'mathml', displayMode: n.hasAttribute('data-display'), throwOnError:false});
+          } catch (e) { n.textContent = n.getAttribute('data-tex'); }
+        });
+      }).catch(function(){
+        maths.forEach(function(n){ n.textContent = n.getAttribute('data-tex'); });
+      });
+    }
+  }
   window.renderHtml = function(html){
     var root = document.getElementById('root');
-    try { root.innerHTML = html || ''; }
+    try { root.innerHTML = html || ''; postRender(root); }
     catch (e) { root.innerHTML = '<pre>' + escapeHtml(e && e.message ? e.message : e) + '</pre>'; }
   };
 })();
