@@ -83,29 +83,29 @@ class TagRepositoryImpl @Inject constructor(
 
     // ── Sync Helper ───────────────────────────────────
 
-    private suspend fun upsertTagByName(name: String): Long {
+    /**
+     * بترجع id التاج، وبتنشئه لو مش موجود. العدّ (usageCount) بيتزود بس لما
+     * رابط جديد يتضاف، مش مع كل حفظ — الحفظ التلقائي كان بيضخّم الأرقام.
+     */
+    private suspend fun resolveTagId(name: String): Long {
         val normalized = TagExtractor.normalize(name)
         val existing = tagDao.getTagByNormalizedName(normalized)
-        return if (existing != null) {
-            tagDao.incrementUsage(existing.id)
-            existing.id
-        } else {
-            val colors = listOf(
-                "#8A70FF", "#75D1FF", "#FF7070",
-                "#70FFB0", "#FFB870", "#FF70D1"
+        if (existing != null) return existing.id
+        val colors = listOf(
+            "#8A70FF", "#75D1FF", "#FF7070",
+            "#70FFB0", "#FFB870", "#FF70D1"
+        )
+        val color = colors[(normalized.hashCode() and 0x7FFFFFFF) % colors.size]
+        return tagDao.insertTag(
+            TagEntity(
+                name = name,
+                normalizedName = normalized,
+                color = color,
+                usageCount = 0,
+                lastUsedAt = 0L,
+                createdAt = System.currentTimeMillis()
             )
-            val color = colors[(normalized.hashCode() and 0x7FFFFFFF) % colors.size]
-            tagDao.insertTag(
-                TagEntity(
-                    name = name,
-                    normalizedName = normalized,
-                    color = color,
-                    usageCount = 1,
-                    lastUsedAt = System.currentTimeMillis(),
-                    createdAt = System.currentTimeMillis()
-                )
-            )
-        }
+        )
     }
 
     // ── Note Sync ─────────────────────────────────────
@@ -114,9 +114,12 @@ class TagRepositoryImpl @Inject constructor(
         val oldTagIds = tagDao.getTagIdsForNote(noteId).toSet()
         val newTagIds = mutableSetOf<Long>()
         tagNames.forEach { name ->
-            val id = upsertTagByName(name)
+            val id = resolveTagId(name)
             newTagIds.add(id)
-            tagDao.insertNoteTagCrossRef(NoteTagCrossRef(noteId, id))
+            if (id !in oldTagIds) {
+                tagDao.insertNoteTagCrossRef(NoteTagCrossRef(noteId, id))
+                tagDao.incrementUsage(id)
+            }
         }
         oldTagIds.subtract(newTagIds).forEach { removedId ->
             tagDao.deleteNoteTagCrossRef(noteId, removedId)
@@ -136,9 +139,12 @@ class TagRepositoryImpl @Inject constructor(
         val oldTagIds = tagDao.getTagIdsForTask(taskId).toSet()
         val newTagIds = mutableSetOf<Long>()
         tagNames.forEach { name ->
-            val id = upsertTagByName(name)
+            val id = resolveTagId(name)
             newTagIds.add(id)
-            tagDao.insertTaskTagCrossRef(TaskTagCrossRef(taskId, id))
+            if (id !in oldTagIds) {
+                tagDao.insertTaskTagCrossRef(TaskTagCrossRef(taskId, id))
+                tagDao.incrementUsage(id)
+            }
         }
         oldTagIds.subtract(newTagIds).forEach { removedId ->
             tagDao.deleteTaskTagCrossRef(taskId, removedId)
@@ -158,9 +164,12 @@ class TagRepositoryImpl @Inject constructor(
         val oldTagIds = tagDao.getTagIdsForGoal(goalId).toSet()
         val newTagIds = mutableSetOf<Long>()
         tagNames.forEach { name ->
-            val id = upsertTagByName(name)
+            val id = resolveTagId(name)
             newTagIds.add(id)
-            tagDao.insertGoalTagCrossRef(GoalTagCrossRef(goalId, id))
+            if (id !in oldTagIds) {
+                tagDao.insertGoalTagCrossRef(GoalTagCrossRef(goalId, id))
+                tagDao.incrementUsage(id)
+            }
         }
         oldTagIds.subtract(newTagIds).forEach { removedId ->
             tagDao.deleteGoalTagCrossRef(goalId, removedId)
