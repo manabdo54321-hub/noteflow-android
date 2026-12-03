@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.presentation.NoteViewModel
+import com.noteflow.app.features.notes.presentation.templates.MarkdownTemplates
+import com.noteflow.app.features.notes.presentation.templates.TemplatesSheet
 import com.noteflow.app.ui.components.buildMarkdownAnnotated
 import com.noteflow.app.features.tags.presentation.TagViewModel
 import com.noteflow.app.features.tags.presentation.TagSuggestionDropdown
@@ -94,6 +96,10 @@ fun NoteDetailScreen(
         if (noteId == 0L) initialized = true
     }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showTemplates by remember { mutableStateOf(false) }
+    val todayLabel = remember {
+        java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("ar")).format(java.util.Date())
+    }
     var showSaved by remember { mutableStateOf(false) }
     LaunchedEffect(content.text, title) {
         if (title.isNotBlank()) {
@@ -188,6 +194,28 @@ fun NoteDetailScreen(
         }
 
         if (isEditMode) {
+            Row(
+                modifier = Modifier.fillMaxWidth().background(SurfaceColor)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(SurfaceHigh)
+                        .clickable { showTemplates = true }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.Article,
+                        contentDescription = null,
+                        tint = PrimaryColor,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text("قوالب", fontSize = 12.sp, color = Color.White)
+                }
+            }
             TagSuggestionDropdown(
                 query = content.text,
                 suggestions = suggestions,
@@ -207,6 +235,19 @@ fun NoteDetailScreen(
                 modifier = Modifier.navigationBarsPadding()
             )
         }
+    }
+
+    if (showTemplates) {
+        TemplatesSheet(
+            onDismiss = { showTemplates = false },
+            onSelect = { template ->
+                val rendered = MarkdownTemplates.render(template, todayLabel)
+                val merged = MarkdownTemplates.appendTo(content.text, rendered)
+                content = content.copy(text = merged, selection = TextRange(merged.length))
+                executeCommand?.invoke(REPLACE_COMMAND_PREFIX + merged)
+                showTemplates = false
+            }
+        )
     }
 
     if (showDeleteDialog) {

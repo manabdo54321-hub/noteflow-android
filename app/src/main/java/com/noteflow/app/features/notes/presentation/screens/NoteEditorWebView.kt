@@ -6,6 +6,10 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import com.noteflow.app.features.notes.presentation.templates.escapeForJsString
+
+/** أي أمر بيبدأ بالبادئة دي معناه «استبدل نص المحرر كله» بدل أمر تنسيق. */
+const val REPLACE_COMMAND_PREFIX = "replace:"
 
 class NoteFlowBridge(
     private val onContentChanged: (String) -> Unit
@@ -26,19 +30,19 @@ fun NoteEditorWebView(
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isReady by remember { mutableStateOf(false) }
     val commandExecutor: (String) -> Unit = { cmd ->
-        webViewRef?.evaluateJavascript("executeCommand('$cmd')", null)
+        if (cmd.startsWith(REPLACE_COMMAND_PREFIX)) {
+            val text = cmd.removePrefix(REPLACE_COMMAND_PREFIX)
+            webViewRef?.evaluateJavascript("setContent('${escapeForJsString(text)}')", null)
+        } else {
+            webViewRef?.evaluateJavascript("executeCommand('$cmd')", null)
+        }
     }
 
     LaunchedEffect(isReady) {
         if (isReady) {
             onWebViewReady(commandExecutor)
             if (content.isNotBlank()) {
-                val escaped = content
-                    .replace("\\", "\\\\")
-                    .replace("'", "\\'")
-                    .replace("\n", "\\n")
-                    .replace("\r", "")
-                webViewRef?.evaluateJavascript("setContent('$escaped')", null)
+                webViewRef?.evaluateJavascript("setContent('${escapeForJsString(content)}')", null)
             }
         }
     }
