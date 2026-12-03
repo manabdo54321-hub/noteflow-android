@@ -31,7 +31,7 @@ private val PrimaryColor = Color(0xFFCABEFF)
 private val AccentColor = Color(0xFF8A70FF)
 private val TertiaryColor = Color(0xFF75D1FF)
 private val OnSurfaceVariant = Color(0xFFC8C5CD)
-private val GreenColor = Color(0xFF4CAF50)
+private val GreenColor = com.noteflow.app.ui.theme.NfStatus.Success
 
 @Composable
 fun StatsScreen(
