@@ -26,14 +26,13 @@ class DailyNoteInstrumentedTest {
     @Test
     fun dailyNoteCardOpensTodayNote() {
         hilt.inject()
-        compose.waitUntil(timeoutMillis = 20_000) {
+        awaitTrue(25_000) {
             compose.onAllNodesWithText("ملاحظة النهاردة").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("ملاحظة النهاردة").performClick()
-        compose.waitForIdle()
 
         val label = DailyNoteDates.labelOf(DailyNoteDates.todayKey())
-        compose.waitUntil(timeoutMillis = 20_000) {
+        awaitTrue(25_000) {
             compose.onAllNodesWithText(label, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }

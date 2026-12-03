@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.onFocusChanged
@@ -446,7 +447,7 @@ internal fun HomeRightDrawer(onClose: () -> Unit, onNavigateToSettings: () -> Un
 
 @Composable
 internal fun DrawerItem(icon: ImageVector, label: String, tint: Color = OnSurfaceVariant, onClick: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onClick() }.padding(horizontal = 12.dp, vertical = 12.dp),
+    Row(modifier = Modifier.fillMaxWidth().testTag("drawer_$label").clip(RoundedCornerShape(10.dp)).clickable { onClick() }.padding(horizontal = 12.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Text(label, color = if (tint == OnSurfaceVariant) OnSurface else tint, fontSize = 15.sp)

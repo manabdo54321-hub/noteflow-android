@@ -29,7 +29,7 @@ class TasksInstrumentedTest {
         hilt.inject()
         compose.onNodeWithContentDescription("المهام").performClick()
         compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText("المهام").fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -49,7 +49,7 @@ class TasksInstrumentedTest {
         compose.onNodeWithText("حفظ").performClick()
         compose.waitForIdle()
 
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
     }

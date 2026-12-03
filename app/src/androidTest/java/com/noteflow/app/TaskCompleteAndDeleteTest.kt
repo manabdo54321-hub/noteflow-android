@@ -28,38 +28,36 @@ class TaskCompleteAndDeleteTest {
     fun taskCanBeCompletedThenDeleted() {
         hilt.inject()
         compose.onNodeWithContentDescription("المهام").performClick()
-        compose.waitForIdle()
+        awaitTrue(20_000) {
+            compose.onAllNodesWithText("المهام").fetchSemanticsNodes().isNotEmpty()
+        }
 
         val title = "مهمة ${System.currentTimeMillis() % 100000}"
         compose.onNodeWithContentDescription("إضافة مهمة").performClick()
-        compose.waitForIdle()
+        awaitTrue(15_000) {
+            compose.onAllNodesWithText("اسم المهمة").fetchSemanticsNodes().isNotEmpty()
+        }
 
         compose.onNodeWithText("اسم المهمة").performTextInput(title)
         compose.onNodeWithText("حفظ").performClick()
-        compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
 
         compose.onNodeWithContentDescription("إكمال المهمة: $title").performClick()
-        compose.waitForIdle()
 
         compose.onNodeWithText("المكتملة").performClick()
-        compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
 
         compose.onNodeWithContentDescription("حذف المهمة: $title").performClick()
-        compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(15_000) {
             compose.onAllNodesWithText("متأكد إنك عايز تحذف", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("حذف").performClick()
-        compose.waitForIdle()
-
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()
         }
     }

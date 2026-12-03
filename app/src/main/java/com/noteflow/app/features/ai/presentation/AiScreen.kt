@@ -383,7 +383,7 @@ private fun AiInputBar(
                 .clickable(enabled = text.isNotBlank() && !isLoading) { onSend() },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.Send, contentDescription = null,
+            Icon(Icons.Default.Send, contentDescription = "إرسال",
                 tint = if (text.isNotBlank() && !isLoading) Color.White else OnSurfaceVariant,
                 modifier = Modifier.size(20.dp))
         }

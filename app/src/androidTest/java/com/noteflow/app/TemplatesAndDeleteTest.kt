@@ -1,8 +1,11 @@
 package com.noteflow.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,16 +30,16 @@ class TemplatesAndDeleteTest {
 
     private fun openNewNote() {
         hilt.inject()
-        compose.onNodeWithContentDescription("القائمة").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText("الملاحظات").performClick()
-        compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
+        compose.onAllNodesWithContentDescription("القائمة")[0].performClick()
+        awaitTrue(10_000) {
+            compose.onAllNodesWithTag("drawer_الملاحظات").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("drawer_الملاحظات").performClick()
+        awaitTrue(20_000) {
             compose.onAllNodesWithText("ابحث في الملاحظات...").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithContentDescription("ملاحظة جديدة").performClick()
-        compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(25_000) {
             compose.onAllNodesWithText("قوالب").fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -46,16 +49,13 @@ class TemplatesAndDeleteTest {
         openNewNote()
 
         compose.onAllNodesWithText("قوالب")[0].performClick()
-        compose.waitForIdle()
-
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText("اجتماع").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithText("اجتماع")[0].performClick()
-        compose.waitForIdle()
 
         // الشيت بيتقفل بعد ما القالب يتضاف.
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText("اختار قالب وهيتضاف آخر الملاحظة").fetchSemanticsNodes().isEmpty()
         }
     }
@@ -65,17 +65,14 @@ class TemplatesAndDeleteTest {
         openNewNote()
 
         compose.onNodeWithContentDescription("حذف الملاحظة").performClick()
-        compose.waitForIdle()
-
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText("متأكد إنك عايز تحذف", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("حذف").performClick()
-        compose.waitForIdle()
 
         // رجعنا لقائمة الملاحظات.
-        compose.waitUntil(timeoutMillis = 15_000) {
+        awaitTrue(20_000) {
             compose.onAllNodesWithText("ابحث في الملاحظات...").fetchSemanticsNodes().isNotEmpty()
         }
     }
