@@ -178,7 +178,12 @@ fun NoteDetailScreen(
                 isEditMode = !isEditMode
             },
             onShowDelete = { showDeleteDialog = true },
-            onExportPdf = { exportPdfLauncher.launch(pdfFileName(title)) }
+            onExportPdf = { exportPdfLauncher.launch(pdfFileName(title)) },
+            onArchive = {
+                viewModel.flushAutoSave()
+                existing?.let { viewModel.archiveNote(it) }
+                onBack()
+            }
         )
 
         if (dailyDate != null) {
