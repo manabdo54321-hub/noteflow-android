@@ -7,5 +7,7 @@ data class Note(
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
     /** لو دي ملاحظة يوم، ده مفتاح اليوم (yyyy-MM-dd). */
-    val dailyDate: String? = null
+    val dailyDate: String? = null,
+    /** وقت الأرشفة. null يعني الملاحظة مش مؤرشفة. */
+    val archivedAt: Long? = null
 )
