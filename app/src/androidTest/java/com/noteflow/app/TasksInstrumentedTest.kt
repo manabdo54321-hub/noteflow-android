@@ -2,7 +2,6 @@ package com.noteflow.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -13,41 +12,43 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** شاشة المهام: فتحها، إضافة مهمة من الحوار، والتأكد إنها ظهرت في القائمة. */
+/**
+ * شاشة المهام: بتتفتح على طول براوت "tasks" (مش من الدرج ولا من كارت الرئيسية).
+ * قبل كده الاختبار كان بيدخل من كارت «المهام» في الرئيسية، وده بيفتح شاشة المهام المصغّرة
+ * جوه الرئيسية اللي مفيهاش زرار إضافة — عشان كده «إضافة مهمة» مكانش بيتلاقى.
+ */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class TasksInstrumentedTest {
 
     @get:Rule(order = 0)
-    val hilt = HiltAndroidRule(this)
+    val route = StartRouteRule("tasks")
 
     @get:Rule(order = 1)
+    val hilt = HiltAndroidRule(this)
+
+    @get:Rule(order = 2)
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun tasksScreenOpens() {
         hilt.inject()
-        compose.onNodeWithContentDescription("المهام").performClick()
-        compose.waitForIdle()
-        awaitTrue(20_000) {
-            compose.onAllNodesWithText("المهام").fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTrue(25_000) { compose.tagExists("tasks_add") }
     }
 
     @Test
     fun addedTaskAppearsInTheList() {
         hilt.inject()
-        compose.onNodeWithContentDescription("المهام").performClick()
-        compose.waitForIdle()
+        awaitTrue(25_000) { compose.tagExists("tasks_add") }
 
         val title = "مهمة اختبار ${System.currentTimeMillis() % 100000}"
-        // زر الإضافة في شاشة المهام بقى له وصف وصول ثابت (كان null فالإضافة مكانتش مضمونة).
-        compose.onNodeWithContentDescription("إضافة مهمة").performClick()
-        compose.waitForIdle()
+        compose.clickTag("tasks_add")
+        awaitTrue(15_000) {
+            compose.onAllNodesWithText("اسم المهمة").fetchSemanticsNodes().isNotEmpty()
+        }
 
         compose.onNodeWithText("اسم المهمة").performTextInput(title)
-        compose.onNodeWithText("حفظ").performClick()
-        compose.waitForIdle()
+        compose.onAllNodesWithText("حفظ")[0].performClick()
 
         awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
