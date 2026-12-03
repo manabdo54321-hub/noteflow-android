@@ -1,5 +1,6 @@
 package com.noteflow.app.features.notes.presentation.screens
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -53,7 +54,8 @@ fun NoteListScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgColor),
+            .background(BgColor)
+            .testTag("notes_screen"),
         contentPadding = PaddingValues(bottom = 32.dp)
     ) {
         item {
@@ -70,7 +72,7 @@ fun NoteListScreen(
                     fontSize = 18.sp, color = Color.White)
                 Icon(Icons.Default.Add, contentDescription = "ملاحظة جديدة",
                     tint = PrimaryColor,
-                    modifier = Modifier.clickable { onAddNote() })
+                    modifier = Modifier.testTag("notes_new").clickable { onAddNote() })
             }
         }
 
@@ -98,7 +100,7 @@ fun NoteListScreen(
                         onValueChange = { searchQuery = it },
                         textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
                         cursorBrush = SolidColor(PrimaryColor),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).testTag("notes_search"),
                         decorationBox = { innerTextField ->
                             if (searchQuery.isEmpty()) {
                                 Text("ابحث في الملاحظات...",
