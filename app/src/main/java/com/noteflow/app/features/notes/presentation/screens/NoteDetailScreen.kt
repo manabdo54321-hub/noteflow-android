@@ -50,6 +50,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.noteflow.app.features.notes.domain.DailyNoteDates
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.presentation.NoteViewModel
 import com.noteflow.app.features.notes.presentation.templates.MarkdownTemplates
@@ -74,6 +75,7 @@ fun NoteDetailScreen(
     noteId: Long = 0,
     onBack: () -> Unit,
     onNavigateToNote: (Long) -> Unit,
+    onOpenDailyNoteDate: (String) -> Unit = {},
     viewModel: NoteViewModel = hiltViewModel()
 ) {
     val tagViewModel: TagViewModel = tagHiltViewModel()
@@ -97,6 +99,8 @@ fun NoteDetailScreen(
     }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showTemplates by remember { mutableStateOf(false) }
+    var showDailyDateDialog by remember { mutableStateOf(false) }
+    val dailyDate = existing?.dailyDate
     val todayLabel = remember {
         java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("ar")).format(java.util.Date())
     }
@@ -143,6 +147,27 @@ fun NoteDetailScreen(
             },
             onShowDelete = { showDeleteDialog = true }
         )
+
+        if (dailyDate != null) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                DailyNoteDateBar(
+                    label = DailyNoteDates.labelOf(dailyDate),
+                    onPrevious = { onOpenDailyNoteDate(DailyNoteDates.shift(dailyDate, -1)) },
+                    onNext = { onOpenDailyNoteDate(DailyNoteDates.shift(dailyDate, 1)) },
+                    onPickDate = { showDailyDateDialog = true }
+                )
+            }
+        }
+        if (showDailyDateDialog) {
+            DailyNoteDateDialog(
+                initialValue = dailyDate ?: DailyNoteDates.todayKey(),
+                onConfirm = { key ->
+                    showDailyDateDialog = false
+                    if (key != dailyDate) onOpenDailyNoteDate(key)
+                },
+                onDismiss = { showDailyDateDialog = false }
+            )
+        }
 
         LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
             item { NoteDetailTitle(title, isEditMode) { title = it } }

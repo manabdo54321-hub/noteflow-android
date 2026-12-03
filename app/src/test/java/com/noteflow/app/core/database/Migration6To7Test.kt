@@ -66,13 +66,14 @@ class Migration6To7Test {
             .addMigrations(
                 AppDatabase.MIGRATION_4_5,
                 AppDatabase.MIGRATION_5_6,
-                AppDatabase.MIGRATION_6_7
+                AppDatabase.MIGRATION_6_7,
+                AppDatabase.MIGRATION_7_8
             )
             .allowMainThreadQueries()
             .build()
 
         try {
-            assertEquals(7, room.openHelper.readableDatabase.version)
+            assertEquals(8, room.openHelper.readableDatabase.version)
 
             val notes = room.noteDao().getAllNotes().first()
             assertEquals("الملاحظات لازم تفضل زي ما هي", 2, notes.size)

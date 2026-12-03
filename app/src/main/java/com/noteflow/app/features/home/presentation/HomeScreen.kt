@@ -90,6 +90,7 @@ fun HomeScreen(
     onNavigateToSearch: () -> Unit,
     onNavigateToAi: () -> Unit,
     onNavigateToWorld: () -> Unit = {},
+    onOpenDailyNote: () -> Unit = {},
     noteViewModel: NoteViewModel = hiltViewModel(),
     timerViewModel: TimerViewModel = hiltViewModel(),
     taskViewModel: TaskViewModel = hiltViewModel(),
@@ -189,6 +190,9 @@ fun HomeScreen(
                                     { taskViewModel.toggleComplete(it) },
                                     { if (isRunning) timerViewModel.pause() else timerViewModel.start() },
                                     { onNavigateToTimer() }, { tasksFullScreen = true })
+                            }
+                            Box(modifier = Modifier.graphicsLayer(alpha = cardsAlpha)) {
+                                HomeDailyNoteCard(onClick = onOpenDailyNote)
                             }
                         }
                     }

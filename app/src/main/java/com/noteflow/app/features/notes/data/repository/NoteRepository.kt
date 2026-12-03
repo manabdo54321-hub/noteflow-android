@@ -3,7 +3,9 @@ package com.noteflow.app.features.notes.data.repository
 import com.noteflow.app.features.notes.data.local.NoteDao
 import com.noteflow.app.features.notes.data.local.NoteEntity
 import com.noteflow.app.features.notes.data.local.NoteLinkEntity
+import com.noteflow.app.features.notes.domain.DailyNoteDates
 import com.noteflow.app.features.notes.domain.NoteLinkExtractor
+import com.noteflow.app.features.notes.presentation.templates.MarkdownTemplates
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.tags.domain.TagExtractor
 import com.noteflow.app.features.tags.domain.repository.TagRepository
@@ -48,6 +50,26 @@ class NoteRepository @Inject constructor(
 
     suspend fun deleteNote(note: Note) =
         noteDao.deleteNote(NoteEntity.fromDomain(note))
+
+    /**
+     * بيفتح ملاحظة اليوم لو موجودة، وإلا بينشئها من قالب «يوميات» بتاريخ اليوم.
+     * لو فيه ملاحظة قديمة بنفس العنوان بس مش مربوطة بتاريخ، بيربطها بدل ما يعمل نسخة تانية.
+     */
+    suspend fun getOrCreateDailyNote(dateKey: String): Long {
+        noteDao.getNoteByDailyDate(dateKey)?.let { return it.id }
+        val title = DailyNoteDates.titleOf(dateKey)
+        noteDao.getNoteByTitle(title)?.let { existing ->
+            noteDao.setDailyDate(existing.id, dateKey)
+            return existing.id
+        }
+        val template = MarkdownTemplates.byId(MarkdownTemplates.DAILY_TEMPLATE_ID)
+            ?: return 0L
+        val content = MarkdownTemplates.render(template, DailyNoteDates.labelOf(dateKey))
+        return saveNote(Note(title = title, content = content, dailyDate = dateKey))
+    }
+
+    suspend fun findDailyNote(dateKey: String): Note? =
+        noteDao.getNoteByDailyDate(dateKey)?.toDomain()
 
     /** بيحدّث صفوف الروابط للملاحظة: بيمسح القديم ويكتب اللي في النص الحالي. */
     suspend fun syncLinks(noteId: Long, content: String) {

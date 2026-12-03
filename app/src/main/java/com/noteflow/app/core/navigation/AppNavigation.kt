@@ -13,6 +13,7 @@ import androidx.navigation.navArgument
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noteflow.app.features.home.presentation.HomeScreen
 import com.noteflow.app.features.graph.presentation.GraphScreen
+import com.noteflow.app.features.notes.presentation.DailyNoteViewModel
 import com.noteflow.app.features.notes.presentation.screens.NoteDetailScreen
 import com.noteflow.app.features.notes.presentation.screens.NoteListScreen
 import com.noteflow.app.features.search.presentation.SearchScreen
@@ -37,6 +38,16 @@ fun AppNavigation(
     val navController = rememberNavController()
     val timerViewModel: TimerViewModel = hiltViewModel()
     val aiViewModel: AiViewModel = hiltViewModel()
+    val dailyNoteViewModel: DailyNoteViewModel = hiltViewModel()
+    val dailyNoteId by dailyNoteViewModel.openNoteId.collectAsState()
+
+    LaunchedEffect(dailyNoteId) {
+        val id = dailyNoteId
+        if (id != null) {
+            dailyNoteViewModel.consumeOpenRequest()
+            navController.navigate("note/$id")
+        }
+    }
 
     Scaffold(containerColor = BgColor) { padding ->
         NavHost(
@@ -57,6 +68,7 @@ fun AppNavigation(
                     onNavigateToSearch = { navController.navigate("search") },
                     onNavigateToAi = { navController.navigate("ai") },
                     onNavigateToWorld = { navController.navigate("world") },
+                    onOpenDailyNote = { dailyNoteViewModel.openDailyNote() },
                     timerViewModel = timerViewModel
                 )
             }
@@ -74,7 +86,8 @@ fun AppNavigation(
                 NoteDetailScreen(
                     noteId = id,
                     onBack = { navController.popBackStack() },
-                    onNavigateToNote = { targetId -> navController.navigate("note/$targetId") }
+                    onNavigateToNote = { targetId -> navController.navigate("note/$targetId") },
+                    onOpenDailyNoteDate = { dateKey -> dailyNoteViewModel.openDailyNote(dateKey) }
                 )
             }
             composable("tasks") {

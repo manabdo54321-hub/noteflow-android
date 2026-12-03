@@ -15,6 +15,9 @@ object MarkdownTemplates {
 
     const val DATE_PLACEHOLDER = "{{date}}"
 
+    /** معرّف قالب «يوميات» اللي ملاحظة اليوم بتتبني منه. */
+    const val DAILY_TEMPLATE_ID = "journal"
+
     val all: List<MarkdownTemplate> = listOf(
         MarkdownTemplate(
             id = "quick",
