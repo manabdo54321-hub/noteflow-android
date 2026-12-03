@@ -142,6 +142,16 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                     color = if (aiKeySaved) PrimaryColor else OnSurfaceVariant,
                     fontSize = 13.sp
                 )
+                if (aiKeySaved) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        if (com.noteflow.app.features.ai.data.AiKeyHolder.isEncrypted())
+                            "المفتاح متخزن مشفّر على الجهاز."
+                        else "المفتاح متخزن على الجهاز.",
+                        color = TextSecondary,
+                        fontSize = 12.sp
+                    )
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedTextField(
                     value = aiKeyInput,
