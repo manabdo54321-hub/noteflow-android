@@ -32,7 +32,13 @@ class CanvasViewModel @Inject constructor(
         val viewport: CanvasViewport = CanvasViewport(),
         val connectMode: Boolean = false,
         val pendingFromItemId: Long? = null,
-        val message: String? = null
+        val message: String? = null,
+        /** الكارت المختار (بيتعرض بإطار + مقبض تكبير). */
+        val selectedId: Long? = null,
+        /** ألوان الكروت: itemId -> hex. */
+        val colors: Map<Long, String> = emptyMap(),
+        val canUndo: Boolean = false,
+        val canRedo: Boolean = false
     )
 
     private val _state = MutableStateFlow(CanvasUiState())
@@ -55,6 +61,7 @@ class CanvasViewModel @Inject constructor(
                                 zIndex = it.zIndex
                             )
                         },
+                        colors = items.mapNotNull { item -> item.color?.let { item.id to it } }.toMap(),
                         edges = edges
                     )
                 }
@@ -144,6 +151,83 @@ class CanvasViewModel @Inject constructor(
 
     fun deleteItem(itemId: Long) {
         viewModelScope.launch { repository.deleteItem(itemId) }
+    }
+
+    // ── اختيار + تكبير + تراجع ──────────────────────────────
+    private val undoStack = ArrayDeque<List<CanvasNode>>()
+    private val redoStack = ArrayDeque<List<CanvasNode>>()
+
+    fun selectItem(itemId: Long?) {
+        _state.value = _state.value.copy(selectedId = if (_state.value.selectedId == itemId) null else itemId)
+    }
+
+    /** بناخد صورة من المواضع قبل أي سحب، عشان التراجع يرجّع خطوة كاملة مش حركة بكسل. */
+    fun beginChange() {
+        undoStack.addLast(_state.value.nodes)
+        if (undoStack.size > 30) undoStack.removeFirst()
+        redoStack.clear()
+        _state.value = _state.value.copy(canUndo = true, canRedo = false)
+    }
+
+    fun undo() {
+        val prev = undoStack.removeLastOrNull() ?: return
+        redoStack.addLast(_state.value.nodes)
+        _state.value = _state.value.copy(
+            nodes = prev,
+            canUndo = undoStack.isNotEmpty(),
+            canRedo = true
+        )
+        persistPositions(prev)
+    }
+
+    fun redo() {
+        val next = redoStack.removeLastOrNull() ?: return
+        undoStack.addLast(_state.value.nodes)
+        _state.value = _state.value.copy(
+            nodes = next,
+            canUndo = true,
+            canRedo = redoStack.isNotEmpty()
+        )
+        persistPositions(next)
+    }
+
+    private fun persistPositions(nodes: List<CanvasNode>) {
+        viewModelScope.launch {
+            nodes.forEach { repository.moveItem(it.id, it.rect.x, it.rect.y) }
+        }
+    }
+
+    fun setColor(itemId: Long, color: String?) {
+        beginChange()
+        _state.value = _state.value.copy(
+            colors = if (color == null) _state.value.colors - itemId
+            else _state.value.colors + (itemId to color)
+        )
+        viewModelScope.launch { repository.setItemColor(itemId, color) }
+    }
+
+    fun resizeItem(itemId: Long, width: Float, height: Float, persist: Boolean) {
+        _state.value = _state.value.copy(
+            nodes = _state.value.nodes.map { node ->
+                if (node.id == itemId) node.copy(rect = CanvasGeometry.resized(node.rect, width, height))
+                else node
+            }
+        )
+        if (persist) {
+            val node = _state.value.nodes.firstOrNull { it.id == itemId } ?: return
+            viewModelScope.launch { repository.resizeItem(itemId, node.rect.width, node.rect.height) }
+        }
+    }
+
+    fun zoomByStep(zoomIn: Boolean) {
+        val s = _state.value
+        val focus = CanvasPoint(s.viewport.offsetX + 540f, s.viewport.offsetY + 900f)
+        val factor = if (zoomIn) 1.25f else 0.8f
+        _state.value = s.copy(viewport = s.viewport.zoomedBy(factor, focus))
+    }
+
+    fun resetView() {
+        _state.value = _state.value.copy(viewport = CanvasViewport())
     }
 
     fun clearMessage() {
