@@ -49,6 +49,7 @@ fun AiScreen(
     viewModel: AiViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val pendingDelete by viewModel.pendingDelete.collectAsState()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var inputText by remember { mutableStateOf("") }
@@ -57,6 +58,14 @@ fun AiScreen(
         if (uiState.messages.isNotEmpty()) {
             scope.launch { listState.animateScrollToItem(uiState.messages.size - 1) }
         }
+    }
+
+    pendingDelete?.let { pending ->
+        AiDeleteConfirmSheet(
+            pending = pending,
+            onConfirm = { id -> viewModel.confirmDelete(id) },
+            onDismiss = { viewModel.cancelDelete() }
+        )
     }
 
     Column(
