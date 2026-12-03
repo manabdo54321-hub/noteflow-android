@@ -29,7 +29,7 @@ private val AccentColor = Color(0xFF8A70FF)
 private val OnSurfaceVariant = Color(0xFFC8C5CD)
 private val TertiaryColor = Color(0xFF75D1FF)
 private val HighPriorityColor = Color(0xFFFF6B6B)
-private val GreenColor = Color(0xFF4CAF50)
+private val GreenColor = com.noteflow.app.ui.theme.NfStatus.Success
 
 @Composable
 fun GoalsHeader() {
