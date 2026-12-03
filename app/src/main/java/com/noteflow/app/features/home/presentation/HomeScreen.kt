@@ -174,8 +174,12 @@ fun HomeScreen(
             else -> {
                 val scrollState = rememberScrollState()
                 val coroutineScope = rememberCoroutineScope()
-                LaunchedEffect(noteContent.text.length) {
-                    scrollState.animateScrollTo(scrollState.maxValue)
+                LaunchedEffect(noteContent.text.length, isWriting) {
+                    // قبل كده كان بيسحب الرئيسية لآخر الصفحة أول ما تتفتح (maxValue لسه مش مقاس)،
+                    // فالشريط العلوي — وفيه زرار القائمة — كان بيختفي.
+                    if (isWriting && noteContent.text.isNotEmpty()) {
+                        scrollState.animateScrollTo(scrollState.maxValue)
+                    }
                 }
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(scrollState)) {
                     HomeTopBar(greeting, { showRightDrawer = true }, { showLeftDrawer = true }, onNavigateToStats, onNavigateToGraph)
