@@ -16,7 +16,8 @@ data class NoteEntity(
     val content: String,
     val createdAt: Long,
     val updatedAt: Long,
-    val dailyDate: String? = null
+    val dailyDate: String? = null,
+    val archivedAt: Long? = null
 ) {
     fun toDomain(): Note = Note(
         id = id,
@@ -24,7 +25,8 @@ data class NoteEntity(
         content = content,
         createdAt = createdAt,
         updatedAt = updatedAt,
-        dailyDate = dailyDate
+        dailyDate = dailyDate,
+        archivedAt = archivedAt
     )
 
     companion object {
@@ -34,7 +36,8 @@ data class NoteEntity(
             content = note.content,
             createdAt = if (note.createdAt == 0L) System.currentTimeMillis() else note.createdAt,
             updatedAt = System.currentTimeMillis(),
-            dailyDate = note.dailyDate
+            dailyDate = note.dailyDate,
+            archivedAt = note.archivedAt
         )
     }
 }
