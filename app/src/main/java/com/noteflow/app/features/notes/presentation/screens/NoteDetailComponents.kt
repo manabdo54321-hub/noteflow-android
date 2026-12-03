@@ -50,6 +50,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.noteflow.app.features.notes.domain.DailyNoteDates
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.presentation.NoteViewModel
 import com.noteflow.app.ui.components.buildMarkdownAnnotated
@@ -311,4 +312,83 @@ internal fun ReadModeContent(content: String, notes: List<Note>, onNavigateToNot
             }
         }
     }
+}
+
+/** شريط التنقّل بين أيام ملاحظة اليوم. */
+@Composable
+internal fun DailyNoteDateBar(
+    label: String,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onPickDate: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(SurfaceColor)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            "‹",
+            fontSize = 20.sp,
+            color = PrimaryColor,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onPrevious() }.padding(horizontal = 10.dp, vertical = 2.dp)
+        )
+        Text(
+            label,
+            fontSize = 13.sp,
+            color = Color.White,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable { onPickDate() }.padding(vertical = 4.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+        Text(
+            "›",
+            fontSize = 20.sp,
+            color = PrimaryColor,
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onNext() }.padding(horizontal = 10.dp, vertical = 2.dp)
+        )
+    }
+}
+
+/** حوار كتابة تاريخ للتنقّل — بيقبل 2026-12-03 أو 3/12/2026. */
+@Composable
+internal fun DailyNoteDateDialog(
+    initialValue: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var text by remember { mutableStateOf(initialValue) }
+    val parsed = remember(text) { DailyNoteDates.parseInput(text) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = SurfaceColor,
+        title = { Text("تاريخ اليوم", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    singleLine = true,
+                    label = { Text("مثال: 2026-12-03") },
+                    isError = text.isNotBlank() && parsed == null
+                )
+                if (parsed != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(DailyNoteDates.labelOf(parsed), fontSize = 12.sp, color = PrimaryColor)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = parsed != null,
+                onClick = { parsed?.let(onConfirm) }
+            ) { Text("افتح", color = if (parsed != null) PrimaryColor else OnSurfaceVariant) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("إلغاء", color = OnSurfaceVariant) }
+        }
+    )
 }
