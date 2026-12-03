@@ -3,6 +3,7 @@ package com.noteflow.app.features.tasks.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.noteflow.app.features.tasks.data.repository.TaskRepository
+import com.noteflow.app.features.tasks.domain.model.Recurrence
 import com.noteflow.app.features.tasks.domain.model.Subtask
 import com.noteflow.app.features.tasks.domain.model.Task
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,6 +64,12 @@ class TaskViewModel @Inject constructor(
     fun setEstimate(task: Task, estimate: Int) {
         viewModelScope.launch {
             repository.updateTask(task.copy(estimatedPomodoros = estimate.coerceIn(0, 24)))
+        }
+    }
+
+    fun setRecurrence(task: Task, recurrence: Recurrence) {
+        viewModelScope.launch {
+            repository.updateTask(task.copy(recurrence = recurrence))
         }
     }
 }
