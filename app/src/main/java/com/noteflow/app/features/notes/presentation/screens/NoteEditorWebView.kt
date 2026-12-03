@@ -1,5 +1,7 @@
 package com.noteflow.app.features.notes.presentation.screens
 
+import android.os.Handler
+import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -11,12 +13,21 @@ import com.noteflow.app.features.notes.presentation.templates.escapeForJsString
 /** أي أمر بيبدأ بالبادئة دي معناه «استبدل نص المحرر كله» بدل أمر تنسيق. */
 const val REPLACE_COMMAND_PREFIX = "replace:"
 
+/**
+ * جسر المحرر.
+ *
+ * مهم: الـ WebView بينادي الدالة دي على ثريد الجسر (مش الـ UI thread).
+ * الكتابة في حالة Compose من ثريد تاني كانت سبب كراش متقطع،
+ * فبنمرر النص للـ main thread الأول.
+ */
 class NoteFlowBridge(
     private val onContentChanged: (String) -> Unit
 ) {
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     @JavascriptInterface
     fun onContentChanged(text: String) {
-        onContentChanged(text)
+        mainHandler.post { onContentChanged(text) }
     }
 }
 

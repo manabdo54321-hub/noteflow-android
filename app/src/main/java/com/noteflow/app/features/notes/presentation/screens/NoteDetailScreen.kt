@@ -105,9 +105,10 @@ fun NoteDetailScreen(
         java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("ar")).format(java.util.Date())
     }
     var showSaved by remember { mutableStateOf(false) }
-    LaunchedEffect(content.text, title) {
-        if (title.isNotBlank()) {
-            kotlinx.coroutines.delay(1500)
+    val lastSavedAt by viewModel.lastSavedAt.collectAsState()
+    // «تم الحفظ» بتيجي من الحفظ الحقيقي نفسه، مش من مؤقت.
+    LaunchedEffect(lastSavedAt) {
+        if (lastSavedAt != null) {
             showSaved = true
             kotlinx.coroutines.delay(2000)
             showSaved = false
@@ -116,7 +117,10 @@ fun NoteDetailScreen(
     val error by viewModel.error.collectAsState()
 
     LaunchedEffect(title, content) {
-        if (title.isNotBlank()) viewModel.triggerAutoSave(title, content.text, noteId)
+        viewModel.triggerAutoSave(title, content.text, noteId)
+    }
+    DisposableEffect(Unit) {
+        onDispose { viewModel.flushAutoSave() }
     }
     LaunchedEffect(error) { if (error != null) viewModel.clearError() }
     LaunchedEffect(content.text) {
@@ -132,7 +136,7 @@ fun NoteDetailScreen(
     }
 
     BackHandler(enabled = isEditMode) {
-        if (title.isNotBlank()) viewModel.saveNote(title, content.text, noteId)
+        viewModel.flushAutoSave()
         onBack()
     }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -140,9 +144,9 @@ fun NoteDetailScreen(
         NoteDetailTopBar(
             noteId = noteId,
             isEditMode = isEditMode,
-            onBack = { if (title.isNotBlank()) viewModel.saveNote(title, content.text, noteId); onBack() },
+            onBack = { viewModel.flushAutoSave(); onBack() },
             onToggleEdit = {
-                if (isEditMode && title.isNotBlank()) viewModel.saveNote(title, content.text, noteId)
+                if (isEditMode) viewModel.flushAutoSave()
                 isEditMode = !isEditMode
             },
             onShowDelete = { showDeleteDialog = true }
