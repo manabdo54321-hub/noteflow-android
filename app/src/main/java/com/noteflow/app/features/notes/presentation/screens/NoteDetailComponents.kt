@@ -84,7 +84,7 @@ internal fun NoteDetailTopBar(
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.Default.ArrowBack, contentDescription = null, tint = OnSurfaceVariant)
+            Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = OnSurfaceVariant)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (noteId != 0L) {
@@ -108,7 +108,7 @@ internal fun NoteDetailTopBar(
                 }
             }
             IconButton(onClick = onShowDelete) {
-                Icon(Icons.Default.MoreVert, contentDescription = null, tint = OnSurfaceVariant)
+                Icon(Icons.Default.MoreVert, contentDescription = "حذف الملاحظة", tint = OnSurfaceVariant)
             }
         }
     }
