@@ -15,6 +15,8 @@ import com.noteflow.app.features.canvas.data.local.CanvasDao
 import com.noteflow.app.features.canvas.data.local.CanvasEdgeEntity
 import com.noteflow.app.features.canvas.data.local.CanvasEntity
 import com.noteflow.app.features.canvas.data.local.CanvasItemEntity
+import com.noteflow.app.features.templates.data.local.TemplateDao
+import com.noteflow.app.features.templates.data.local.TemplateEntity
 import com.noteflow.app.features.tasks.data.local.TaskDao
 import com.noteflow.app.features.tasks.data.local.TaskEntity
 import com.noteflow.app.features.timer.data.local.SessionDao
@@ -38,6 +40,7 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         CanvasEntity::class,
         CanvasItemEntity::class,
         CanvasEdgeEntity::class,
+        TemplateEntity::class,
         TaskEntity::class,
         SessionEntity::class,
         AiChatEntity::class,
@@ -47,7 +50,7 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         GoalTagCrossRef::class,
         GoalEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -60,11 +63,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
     abstract fun habitDao(): HabitDao
     abstract fun canvasDao(): CanvasDao
+    abstract fun templateDao(): TemplateDao
 
     companion object {
 
         /** نسخة قاعدة البيانات الحالية — الاختبارات بتقراها من هنا. */
-        const val DB_VERSION = 10
+        const val DB_VERSION = 11
 
 
         private const val CREATE_NOTE_LINKS = """
@@ -75,6 +79,22 @@ abstract class AppDatabase : RoomDatabase() {
                 FOREIGN KEY(sourceNoteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
             )
         """
+
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS templates (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        name TEXT NOT NULL,
+                        body TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                    """
+                )
+            }
+        }
 
         val MIGRATION_9_10 = object : Migration(9, 10) {
             override fun migrate(database: SupportSQLiteDatabase) {
