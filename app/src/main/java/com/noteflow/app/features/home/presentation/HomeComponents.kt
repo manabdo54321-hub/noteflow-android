@@ -377,7 +377,7 @@ internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowL
     Row(modifier = Modifier.fillMaxWidth().background(Color(0xFF1C1B1B)).statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onShowLeftDrawer) { Icon(Icons.Default.Menu, contentDescription = null, tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
+            IconButton(onClick = onShowLeftDrawer) { Icon(Icons.Default.Menu, contentDescription = "القائمة", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
             IconButton(onClick = onNavigateToGraph) { Icon(Icons.Default.ShowChart, contentDescription = "الجراف", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
         }
         Row(modifier = Modifier.clickable { onShowRightDrawer() }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
