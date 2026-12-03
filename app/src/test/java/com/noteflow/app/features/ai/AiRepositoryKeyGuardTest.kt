@@ -25,7 +25,7 @@ class AiRepositoryKeyGuardTest {
         assertTrue("المفروض يفشل", result.isFailure)
         val error = result.exceptionOrNull()
         assertTrue("نوع الخطأ غلط: $error", error is MissingAiKeyException)
-        assertTrue("الرسالة لازم تشرح المطلوب", error!!.message!!.contains("groq"))
+        assertTrue("الرسالة لازم تشرح المطلوب", error!!.message!!.contains("مفتاح"))
     }
 
     @Test
