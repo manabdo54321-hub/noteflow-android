@@ -2,6 +2,7 @@ package com.noteflow.app.features.tasks.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.noteflow.app.features.tasks.domain.model.Recurrence
 import com.noteflow.app.features.tasks.domain.model.Task
 import com.noteflow.app.features.tasks.domain.model.TaskPriority
 
@@ -16,6 +17,7 @@ data class TaskEntity(
     val dueDate: Long?,
     val pomodoroCount: Int,
     val estimatedPomodoros: Int = 0,
+    val recurrence: String = "NONE",
     val createdAt: Long
 ) {
     fun toDomain() = Task(
@@ -27,6 +29,7 @@ data class TaskEntity(
         dueDate = dueDate,
         pomodoroCount = pomodoroCount,
         estimatedPomodoros = estimatedPomodoros,
+        recurrence = Recurrence.valueOf(recurrence),
         createdAt = createdAt
     )
 
@@ -40,6 +43,7 @@ data class TaskEntity(
             dueDate = task.dueDate,
             pomodoroCount = task.pomodoroCount,
             estimatedPomodoros = task.estimatedPomodoros,
+            recurrence = task.recurrence.name,
             createdAt = task.createdAt
         )
     }
