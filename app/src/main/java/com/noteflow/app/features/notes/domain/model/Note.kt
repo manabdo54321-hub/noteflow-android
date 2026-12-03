@@ -5,5 +5,7 @@ data class Note(
     val title: String,
     val content: String,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** لو دي ملاحظة يوم، ده مفتاح اليوم (yyyy-MM-dd). */
+    val dailyDate: String? = null
 )
