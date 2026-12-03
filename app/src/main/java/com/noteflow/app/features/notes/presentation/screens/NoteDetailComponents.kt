@@ -196,7 +196,7 @@ internal fun NoteDetailBacklinksHeader(count: Int) {
     Spacer(modifier = Modifier.height(32.dp))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Default.AccountTree, contentDescription = null, tint = PrimaryColor, modifier = Modifier.size(16.dp))
-        Text("الروابط ($count)", fontSize = 11.sp, letterSpacing = 2.sp, color = PrimaryColor, fontWeight = FontWeight.Bold)
+        Text("بيشاور عليها ($count)", fontSize = 11.sp, letterSpacing = 2.sp, color = PrimaryColor, fontWeight = FontWeight.Bold)
     }
     Spacer(modifier = Modifier.height(12.dp))
 }
