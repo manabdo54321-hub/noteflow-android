@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<style>
+  :root{
+    --bg:#131313; --surface:#1C1B1B; --surface-high:#2A2A2A;
+    --text:#E5E2E1; --muted:#C8C5CD; --accent:#CABEFF; --purple:#8A70FF;
+    --outline:#47464C; --error:#FF6B6B; --ok:#7EC87E; --warn:#FFB347; --info:#75D1FF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic",sans-serif;
+    font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+  #root{padding:12px 16px 96px}
+  #root > *:first-child{margin-top:0}
+  p,li,blockquote,td,th{unicode-bidi:plaintext;text-align:start}
+  h1,h2,h3,h4,h5,h6{color:var(--accent);font-weight:700;line-height:1.35;margin:20px 0 8px}
+  h1{font-size:24px;border-bottom:1px solid var(--outline);padding-bottom:6px}
+  h2{font-size:20px}
+  h3{font-size:17px}
+  h4{font-size:15px}
+  h5{font-size:13px}
+  h6{font-size:12px;color:var(--muted)}
+  p{margin:8px 0}
+  a{color:var(--info);text-decoration:none}
+  strong{color:#fff}
+  em{color:var(--text)}
+  del{color:var(--muted)}
+  mark{background:rgba(202,190,255,.25);color:#fff;border-radius:4px;padding:0 2px}
+  code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px;
+    background:var(--surface-high);color:var(--info);border-radius:6px;padding:1px 5px}
+  pre{background:var(--surface);border:1px solid var(--outline);border-radius:10px;
+    padding:12px;overflow-x:auto;direction:ltr;text-align:left}
+  pre code{background:none;color:var(--text);padding:0;font-size:13px;line-height:1.6}
+  blockquote{margin:10px 0;padding:8px 14px;border-inline-start:3px solid var(--purple);
+    background:var(--surface);border-radius:0 10px 10px 0;color:var(--muted)}
+  ul,ol{margin:8px 0;padding-inline-start:22px}
+  li{margin:4px 0}
+  li.task{list-style:none;margin-inline-start:-18px}
+  li.task .box{display:inline-block;width:16px;height:16px;border:1.5px solid var(--outline);
+    border-radius:4px;margin-inline-end:8px;vertical-align:-3px;text-align:center;line-height:14px;
+    font-size:11px;color:var(--bg)}
+  li.task.done .box{background:var(--purple);border-color:var(--purple);color:#fff}
+  li.task.done{color:var(--muted);text-decoration:line-through}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+  th,td{border:1px solid var(--outline);padding:6px 10px;text-align:start}
+  th{background:var(--surface-high);color:var(--accent)}
+  hr{border:none;border-top:1px solid var(--outline);margin:18px 0}
+  img{max-width:100%;border-radius:10px}
+  .callout{margin:12px 0;border-radius:10px;padding:10px 14px;background:var(--surface);
+    border-inline-start:3px solid var(--purple)}
+  .callout .title{font-weight:700;margin-bottom:4px;display:block}
+  .callout.note,.callout.abstract,.callout.info{border-color:var(--info)}
+  .callout.tip,.callout.success,.callout.todo{border-color:var(--ok)}
+  .callout.warning,.callout.question,.callout.example{border-color:var(--warn)}
+  .callout.danger,.callout.failure,.callout.bug{border-color:var(--error)}
+  .callout.quote{border-color:var(--outline)}
+  .callout.note .title,.callout.abstract .title,.callout.info .title{color:var(--info)}
+  .callout.tip .title,.callout.success .title,.callout.todo .title{color:var(--ok)}
+  .callout.warning .title,.callout.question .title,.callout.example .title{color:var(--warn)}
+  .callout.danger .title,.callout.failure .title,.callout.bug .title{color:var(--error)}
+  .wiki{color:var(--accent);text-decoration:underline}
+  .tag{display:inline-block;background:rgba(138,112,255,.18);color:var(--accent);
+    border-radius:999px;padding:0 8px;font-size:13px;margin:0 2px}
+  .mermaid{background:var(--surface);border-radius:10px;padding:8px;text-align:center}
+  .katex{font-size:1.05em;unicode-bidi:isolate;display:inline-block;direction:ltr}
+  .katex-display{direction:ltr}
+  .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+</style>
+<script src="marked.min.js"></script>
+<script src="dompurify.min.js"></script>
+<script src="highlight.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+  marked.setOptions({gfm:true, breaks:true});
+
+  var CALLOUT_TYPES = {note:1,abstract:1,info:1,todo:1,tip:1,success:1,warning:1,
+    question:1,example:1,failure:1,danger:1,bug:1,quote:1};
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // 0) هايلايت Obsidian: ==نص== (بره بلوكات الكود)
+  function transformHighlight(md){
+    var lines = md.split('\n'), inFence = false;
+    for (var i = 0; i < lines.length; i++){
+      if (/^\s*(```|~~~)/.test(lines[i])){ inFence = !inFence; continue; }
+      if (inFence) continue;
+      lines[i] = lines[i].replace(/==([^=\n]+)==/g, '<mark>$1</mark>');
+    }
+    return lines.join('\n');
+  }
+
+  // 1) كول أوت Obsidian: > [!type] عنوان
+  function transformCallouts(md){
+    var lines = md.split('\n'), out = [], i = 0;
+    while (i < lines.length){
+      var m = lines[i].match(/^\s*>\s*\[!([A-Za-z]+)\][+-]?\s*(.*)$/);
+      if (!m){ out.push(lines[i]); i++; continue; }
+      var type = m[1].toLowerCase(), title = m[2] || m[1], body = [];
+      i++;
+      while (i < lines.length && /^\s*>/.test(lines[i])){
+        body.push(lines[i].replace(/^\s*>\s?/,'')); i++;
+      }
+      var cls = CALLOUT_TYPES[type] ? type : 'note';
+      out.push('<div class="callout '+cls+'"><span class="title">'+escapeHtml(title)+'</span>');
+      out.push(marked.parse(body.join('\n')));
+      out.push('</div>');
+    }
+    return out.join('\n');
+  }
+
+  // 2) مهام GFM: - [ ] / - [x]
+  function transformTasks(html){
+    return html.replace(/<li>\s*<input([^>]*)type="checkbox"([^>]*)>/g, function(_all, a, b){
+      var checked = /checked/.test(a + b);
+      return '<li class="task'+(checked?' done':'')+'"><span class="box">'+(checked?'✓':'')+'</span>';
+    });
+  }
+
+  // 3) روابط wiki ووسوم (العرض بس في المرحلة دي؛ الضغط في المرحلة الجاية)
+  function transformInline(html){
+    html = html.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function(_a, id, label){
+      return '<span class="wiki" data-wiki="'+escapeHtml(id)+'">'+escapeHtml(label||id)+'</span>';
+    });
+    html = html.replace(/(?<![A-Za-z0-9_&])#([\p{L}\p{N}_\-\/]+)/gu, function(_a, tag){
+      return '<span class="tag" data-tag="'+escapeHtml(tag)+'">#'+escapeHtml(tag)+'</span>';
+    });
+    return html;
+  }
+
+  function loadScript(src){
+    return new Promise(function(res, rej){
+      var s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  function loadStyle(href){
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
+  }
+
+  var katexReady = false, mermaidReady = false;
+
+  function renderMath(){
+    var walker = document.createTreeWalker(document.getElementById('root'), NodeFilter.SHOW_TEXT);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) if (/\$[^$]+\$/.test(n.nodeValue)) nodes.push(n);
+    nodes.forEach(function(node){
+      var parts = node.nodeValue.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
+      if (parts.length < 2) return;
+      var frag = document.createDocumentFragment();
+      parts.forEach(function(part){
+        var display = /^\$\$[\s\S]+\$\$$/.test(part);
+        var inline = !display && /^\$[^$]+\$$/.test(part);
+        if (!display && !inline){ frag.appendChild(document.createTextNode(part)); return; }
+        var tex = part.slice(display ? 2 : 1, part.length - (display ? 2 : 1));
+        var span = document.createElement(display ? 'div' : 'span');
+        try {
+          katex.render(tex, span, {displayMode: display, throwOnError: false});
+        } catch (e) {
+          span.textContent = part;
+        }
+        frag.appendChild(span);
+      });
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function renderMermaid(){
+    var blocks = document.querySelectorAll('#root pre > code.language-mermaid');
+    if (!blocks.length) return;
+    blocks.forEach(function(code){
+      var holder = document.createElement('div');
+      holder.className = 'mermaid';
+      holder.setAttribute('data-src', code.textContent);
+      code.parentNode.replaceWith(holder);
+    });
+    if (!mermaidReady){
+      mermaidReady = true;
+      loadScript('mermaid.min.js').then(function(){
+        mermaid.initialize({startOnLoad:false, theme:'dark', securityLevel:'strict'});
+        runMermaid();
+      });
+    } else {
+      runMermaid();
+    }
+  }
+
+  function runMermaid(){
+    var nodes = document.querySelectorAll('#root .mermaid[data-src]');
+    if (!nodes.length) return;
+    nodes.forEach(function(node){
+      var src = node.getAttribute('data-src');
+      node.removeAttribute('data-src');
+      try { node.textContent = src; } catch (e) {}
+    });
+    try { mermaid.run({nodes: document.querySelectorAll('#root .mermaid')}); } catch (e) {}
+  }
+
+  window.render = function(md){
+    var root = document.getElementById('root');
+    try {
+      var withCallouts = transformCallouts(transformHighlight(md || ''));
+      var html = marked.parse(withCallouts);
+      html = transformTasks(html);
+      html = transformInline(html);
+      root.innerHTML = DOMPurify.sanitize(html, {ADD_ATTR:['data-wiki','data-tag','data-src']});
+      root.querySelectorAll('pre code').forEach(function(el){
+        try { hljs.highlightElement(el); } catch (e) {}
+      });
+      var text = md || '';
+      if (/\$[^$]+\$/.test(text)){
+        if (!katexReady){
+          katexReady = true;
+          loadStyle('katex.min.css');
+          loadScript('katex.min.js').then(renderMath).catch(function(){});
+        } else {
+          renderMath();
+        }
+      }
+      if (/```mermaid/.test(text) && window.__mermaidAvailable === true) renderMermaid();
+    } catch (e) {
+      root.innerHTML = '<pre>' + escapeHtml(String(e && e.message ? e.message : e)) + '</pre>';
+    }
+  };
+
+  window.render('');
+})();
+</script>
+</body>
+</html>
