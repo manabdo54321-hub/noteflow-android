@@ -11,6 +11,10 @@ import com.noteflow.app.features.notes.domain.NoteLinkExtractor
 import com.noteflow.app.features.habits.data.local.HabitDao
 import com.noteflow.app.features.habits.data.local.HabitEntity
 import com.noteflow.app.features.habits.data.local.HabitLogEntity
+import com.noteflow.app.features.canvas.data.local.CanvasDao
+import com.noteflow.app.features.canvas.data.local.CanvasEdgeEntity
+import com.noteflow.app.features.canvas.data.local.CanvasEntity
+import com.noteflow.app.features.canvas.data.local.CanvasItemEntity
 import com.noteflow.app.features.tasks.data.local.TaskDao
 import com.noteflow.app.features.tasks.data.local.TaskEntity
 import com.noteflow.app.features.timer.data.local.SessionDao
@@ -31,6 +35,9 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         NoteLinkEntity::class,
         HabitEntity::class,
         HabitLogEntity::class,
+        CanvasEntity::class,
+        CanvasItemEntity::class,
+        CanvasEdgeEntity::class,
         TaskEntity::class,
         SessionEntity::class,
         AiChatEntity::class,
@@ -40,7 +47,7 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         GoalTagCrossRef::class,
         GoalEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -52,11 +59,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
     abstract fun goalDao(): GoalDao
     abstract fun habitDao(): HabitDao
+    abstract fun canvasDao(): CanvasDao
 
     companion object {
 
         /** نسخة قاعدة البيانات الحالية — الاختبارات بتقراها من هنا. */
-        const val DB_VERSION = 9
+        const val DB_VERSION = 10
 
 
         private const val CREATE_NOTE_LINKS = """
@@ -67,6 +75,71 @@ abstract class AppDatabase : RoomDatabase() {
                 FOREIGN KEY(sourceNoteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
             )
         """
+
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS canvases (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        title TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                    """
+                )
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS canvas_items (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        canvasId INTEGER NOT NULL,
+                        noteId INTEGER NOT NULL,
+                        x REAL NOT NULL,
+                        y REAL NOT NULL,
+                        width REAL NOT NULL,
+                        height REAL NOT NULL,
+                        color TEXT,
+                        zIndex INTEGER NOT NULL,
+                        FOREIGN KEY(canvasId) REFERENCES canvases(id) ON UPDATE NO ACTION ON DELETE CASCADE,
+                        FOREIGN KEY(noteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_canvas_items_canvasId ON canvas_items(canvasId)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_canvas_items_noteId ON canvas_items(noteId)"
+                )
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS canvas_edges (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        canvasId INTEGER NOT NULL,
+                        fromItemId INTEGER NOT NULL,
+                        toItemId INTEGER NOT NULL,
+                        color TEXT,
+                        FOREIGN KEY(canvasId) REFERENCES canvases(id) ON UPDATE NO ACTION ON DELETE CASCADE,
+                        FOREIGN KEY(fromItemId) REFERENCES canvas_items(id) ON UPDATE NO ACTION ON DELETE CASCADE,
+                        FOREIGN KEY(toItemId) REFERENCES canvas_items(id) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_canvas_edges_canvasId ON canvas_edges(canvasId)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_canvas_edges_fromItemId ON canvas_edges(fromItemId)"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_canvas_edges_toItemId ON canvas_edges(toItemId)"
+                )
+                database.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_canvas_edges_fromItemId_toItemId " +
+                        "ON canvas_edges(fromItemId, toItemId)"
+                )
+            }
+        }
 
         val MIGRATION_8_9 = object : Migration(8, 9) {
             override fun migrate(database: SupportSQLiteDatabase) {
