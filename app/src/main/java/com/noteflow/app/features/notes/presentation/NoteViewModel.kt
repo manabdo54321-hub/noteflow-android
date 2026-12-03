@@ -37,6 +37,9 @@ class NoteViewModel @Inject constructor(
     private val _notes = MutableStateFlow<List<Note>>(emptyList())
     val notes: StateFlow<List<Note>> = _notes.asStateFlow()
 
+    private val _archivedNotes = MutableStateFlow<List<Note>>(emptyList())
+    val archivedNotes: StateFlow<List<Note>> = _archivedNotes.asStateFlow()
+
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
@@ -70,6 +73,9 @@ class NoteViewModel @Inject constructor(
         viewModelScope.launch {
             getNotesUseCase().collect { _notes.value = it }
         }
+        viewModelScope.launch {
+            repository.getArchivedNotes().collect { _archivedNotes.value = it }
+        }
     }
 
     @OptIn(FlowPreview::class)
@@ -97,7 +103,8 @@ class NoteViewModel @Inject constructor(
             title = title,
             content = content,
             createdAt = existingNote?.createdAt ?: now,
-            updatedAt = now
+            updatedAt = now,
+            archivedAt = existingNote?.archivedAt
         )
         val result = saveNoteUseCase(note)
         val newId = result.getOrNull() ?: id
@@ -137,6 +144,14 @@ class NoteViewModel @Inject constructor(
                 _backlinks.value = it
             }
         }
+    }
+
+    fun archiveNote(note: Note) {
+        viewModelScope.launch { repository.archiveNote(note.id) }
+    }
+
+    fun restoreNote(note: Note) {
+        viewModelScope.launch { repository.restoreNote(note.id) }
     }
 
     fun deleteNote(note: Note) {

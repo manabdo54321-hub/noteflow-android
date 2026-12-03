@@ -20,10 +20,20 @@ class NoteRepository @Inject constructor(
     private val noteDao: NoteDao,
     private val tagRepository: TagRepository
 ) {
+    /** كل الملاحظات غير المؤرشفة — الأرشيف له شاشته لوحده. */
     fun getAllNotes(): Flow<List<Note>> =
         noteDao.getAllNotes().map { entities ->
+            entities.filter { it.archivedAt == null }.map { it.toDomain() }
+        }
+
+    fun getArchivedNotes(): Flow<List<Note>> =
+        noteDao.getArchivedNotes().map { entities ->
             entities.map { it.toDomain() }
         }
+
+    suspend fun archiveNote(id: Long) = noteDao.setArchived(id, System.currentTimeMillis())
+
+    suspend fun restoreNote(id: Long) = noteDao.setArchived(id, null)
 
     fun searchNotes(query: String): Flow<List<Note>> =
         noteDao.searchNotes(query).map { entities ->

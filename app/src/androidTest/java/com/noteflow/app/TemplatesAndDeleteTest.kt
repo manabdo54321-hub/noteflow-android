@@ -64,7 +64,12 @@ class TemplatesAndDeleteTest {
     fun deleteAsksThenReturnsToTheList() {
         openNewNote()
 
-        compose.onNodeWithContentDescription("حذف الملاحظة").performClick()
+        // الحذف بقى من قائمة ⋮
+        compose.onNodeWithContentDescription("خيارات الملاحظة").performClick()
+        awaitTrue(15_000) {
+            compose.onAllNodesWithText("حذف الملاحظة").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("حذف الملاحظة").performClick()
         awaitTrue(20_000) {
             compose.onAllNodesWithText("متأكد إنك عايز تحذف", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()

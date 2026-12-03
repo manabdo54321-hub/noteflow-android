@@ -27,6 +27,7 @@ import com.noteflow.app.features.timer.presentation.screens.TimerScreen
 import com.noteflow.app.features.world.presentation.WorldScreen
 import com.noteflow.app.features.tags.presentation.TagDashboardScreen
 import com.noteflow.app.features.goals.presentation.GoalsScreen
+import com.noteflow.app.features.notes.presentation.screens.ArchiveScreen
 import com.noteflow.app.features.habits.presentation.HabitsScreen
 import com.noteflow.app.features.canvas.presentation.CanvasScreen
 
@@ -67,6 +68,9 @@ fun AppNavigation(
                     onNavigateToStats = { navController.navigate("stats") },
                     onNavigateToGraph = { navController.navigate("graph") },
                     onNavigateToSettings = { navController.navigate("settings") },
+                    onNavigateToGoals = { navController.navigate("goals") },
+                    onNavigateToTags = { navController.navigate("tags") },
+                    onNavigateToArchive = { navController.navigate("archive") },
                     onNavigateToSearch = { navController.navigate("search") },
                     onNavigateToAi = { navController.navigate("ai") },
                     onNavigateToWorld = { navController.navigate("world") },
@@ -133,6 +137,9 @@ fun AppNavigation(
             }
             composable("goals") {
                 GoalsScreen()
+            }
+            composable("archive") {
+                ArchiveScreen(onNoteClick = { id -> navController.navigate("note/$id") })
             }
         }
     }

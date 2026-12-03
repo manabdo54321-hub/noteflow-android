@@ -77,7 +77,8 @@ internal fun NoteDetailTopBar(
     onBack: () -> Unit,
     onToggleEdit: () -> Unit,
     onShowDelete: () -> Unit,
-    onExportPdf: () -> Unit = {}
+    onExportPdf: () -> Unit = {},
+    onArchive: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp).statusBarsPadding(),
@@ -107,8 +108,29 @@ internal fun NoteDetailTopBar(
                     Icon(Icons.Default.Share, contentDescription = "تصدير PDF", tint = OnSurfaceVariant)
                 }
             }
-            IconButton(onClick = onShowDelete) {
-                Icon(Icons.Default.MoreVert, contentDescription = "حذف الملاحظة", tint = OnSurfaceVariant)
+            // ⋮ بقى قائمة خيارات حقيقية بدل ما يفتح حوار الحذف على طول.
+            Box {
+                var menuOpen by remember { mutableStateOf(false) }
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = "خيارات الملاحظة", tint = OnSurfaceVariant)
+                }
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("تصدير PDF", color = Color.White) },
+                        onClick = { menuOpen = false; onExportPdf() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("أرشفة الملاحظة", color = Color.White) },
+                        onClick = { menuOpen = false; onArchive() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("حذف الملاحظة", color = ErrorColor) },
+                        onClick = { menuOpen = false; onShowDelete() }
+                    )
+                }
             }
         }
     }
