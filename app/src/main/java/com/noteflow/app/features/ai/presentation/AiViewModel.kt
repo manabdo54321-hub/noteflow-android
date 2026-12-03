@@ -36,6 +36,9 @@ class AiViewModel @Inject constructor(
     val uiState: StateFlow<AiUiState> = _uiState.asStateFlow()
     private val gson = Gson()
 
+    /** حذف مستني تأكيد المستخدم (مهمة أو ملاحظة). */
+    val pendingDelete = aiActionExecutor.pendingDelete
+
     private val _notes = noteRepository.getAllNotes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     private val _tasks = taskRepository.getAllTasks()
@@ -170,6 +173,24 @@ class AiViewModel @Inject constructor(
 
 9. لو مش في أمر محدد — رد عادي بدون JSON.
         """.trimIndent()
+    }
+
+    /** المستخدم أكّد حذف عنصر معيّن من القائمة. */
+    fun confirmDelete(candidateId: Long) {
+        viewModelScope.launch {
+            appendModelMessage(aiActionExecutor.confirmPendingDelete(candidateId))
+        }
+    }
+
+    /** المستخدم لغى الحذف. */
+    fun cancelDelete() {
+        aiActionExecutor.cancelPendingDelete()
+        viewModelScope.launch { appendModelMessage("تمام، مفيش حذف.") }
+    }
+
+    private suspend fun appendModelMessage(text: String) {
+        aiChatDao.insertChat(AiChatEntity(role = "model", text = text))
+        _uiState.update { it.copy(messages = it.messages + AiMessage("model", text)) }
     }
 
     fun clearError() = _uiState.update { it.copy(error = null) }
