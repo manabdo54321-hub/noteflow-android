@@ -127,6 +127,9 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation("androidx.activity:activity-compose:1.8.2")
 
+    // تخزين آمن لمفتاح المساعد
+    implementation("androidx.security:security-crypto:1.0.0")
+
     // Splash Screen
     implementation("androidx.core:core-splashscreen:1.0.1")
 
