@@ -58,7 +58,7 @@ fun GoalsScreen(
             }
 
             if (completedGoals.isNotEmpty()) {
-                item { GoalsSectionLabel("مكتملة", Color(0xFF4CAF50)) }
+                item { GoalsSectionLabel("مكتملة", com.noteflow.app.ui.theme.NfStatus.Success) }
                 items(completedGoals, key = { it.id }) { goal ->
                     GoalCard(
                         goal = goal,
