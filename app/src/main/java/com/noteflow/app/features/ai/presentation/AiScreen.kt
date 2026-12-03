@@ -50,6 +50,7 @@ fun AiScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val pendingDelete by viewModel.pendingDelete.collectAsState()
+    val pendingComplete by viewModel.pendingComplete.collectAsState()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var inputText by remember { mutableStateOf("") }
@@ -65,6 +66,19 @@ fun AiScreen(
             pending = pending,
             onConfirm = { id -> viewModel.confirmDelete(id) },
             onDismiss = { viewModel.cancelDelete() }
+        )
+    }
+
+    pendingComplete?.let { candidates ->
+        AiConfirmSheet(
+            candidates = candidates,
+            title = "تأكيد إكمال المهمة",
+            subtitle = if (candidates.size > 1) "فيه ${candidates.size} مهام مطابقة — اختار اللي خلّصتها"
+            else "هتتعلّم المهمة دي كمكتملة",
+            confirmLabel = "أكّد الإكمال",
+            destructive = false,
+            onConfirm = { id -> viewModel.confirmComplete(id) },
+            onDismiss = { viewModel.cancelComplete() }
         )
     }
 
