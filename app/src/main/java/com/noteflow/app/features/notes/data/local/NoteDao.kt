@@ -21,6 +21,19 @@ interface NoteDao {
     @Delete
     suspend fun deleteNote(note: NoteEntity)
 
-    @Query("SELECT * FROM notes WHERE content LIKE '%[[' || :noteTitle || ']]%' AND id != :noteId")
-    fun getBacklinks(noteTitle: String, noteId: Long): Flow<List<NoteEntity>>
+    @Query(
+        "SELECT * FROM notes WHERE id IN " +
+            "(SELECT sourceNoteId FROM note_links WHERE targetTitle = :normalizedTitle) " +
+            "AND id != :noteId ORDER BY updatedAt DESC"
+    )
+    fun getBacklinks(normalizedTitle: String, noteId: Long): Flow<List<NoteEntity>>
+
+    @Query("DELETE FROM note_links WHERE sourceNoteId = :noteId")
+    suspend fun deleteLinksFor(noteId: Long)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertLinks(links: List<NoteLinkEntity>)
+
+    @Query("SELECT targetTitle FROM note_links WHERE sourceNoteId = :noteId ORDER BY targetTitle")
+    suspend fun getLinkTargets(noteId: Long): List<String>
 }
