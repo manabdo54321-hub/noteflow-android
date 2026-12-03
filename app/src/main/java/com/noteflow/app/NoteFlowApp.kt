@@ -10,5 +10,7 @@ class NoteFlowApp : Application() {
         super.onCreate()
         // بيكتب الملف الدائم ويسيب النظام يكمل بعده.
         CrashReporter.install(this)
+        // مفتاح المساعد الذكي (لو المستخدم حطه من الإعدادات).
+        com.noteflow.app.features.ai.data.AiKeyHolder.install(this)
     }
 }
