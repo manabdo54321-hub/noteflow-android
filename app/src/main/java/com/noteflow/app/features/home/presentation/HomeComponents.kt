@@ -383,7 +383,7 @@ internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowL
         }
         Row(modifier = Modifier.testTag("home_profile").clickable { onShowRightDrawer() }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.End) {
-                Text("WELCOME BACK", fontSize = 10.sp, letterSpacing = 2.sp, color = OnSurface.copy(alpha = 0.5f))
+                Text("أهلاً بيك تاني", fontSize = 10.sp, letterSpacing = 2.sp, color = OnSurface.copy(alpha = 0.5f))
                 Text(greeting, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
             }
             Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Brush.linearGradient(listOf(PrimaryColor, AccentColor))), contentAlignment = Alignment.Center) {
@@ -430,8 +430,8 @@ internal fun HomeRightDrawer(onClose: () -> Unit, onNavigateToSettings: () -> Un
                 Text("م", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1C0062))
             }
             Column {
-                Text("مستخدم NoteFlow", fontWeight = FontWeight.Bold, color = OnSurface, fontSize = 15.sp)
-                Text("noteflow@app.io", fontSize = 12.sp, color = OnSurfaceVariant)
+                Text("بدون حساب", fontWeight = FontWeight.Bold, color = OnSurface, fontSize = 15.sp)
+                Text("كل بياناتك على الجهاز", fontSize = 12.sp, color = OnSurfaceVariant)
             }
         }
         SimpleDivider(color = OutlineVariant.copy(alpha = 0.3f), verticalPadding = 4)
