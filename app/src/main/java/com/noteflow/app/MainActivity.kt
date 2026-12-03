@@ -18,6 +18,15 @@ import java.io.File
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        /** اسم الـextra اللي بيحدد شاشة البداية (بيستخدم في اختبارات الـinstrumentation). */
+        const val EXTRA_START_ROUTE = "noteflow.start"
+
+        /** بيتحدد من StartRouteRule في الاختبارات قبل ما الـActivity تتفتح. */
+        @Volatile
+        var startRouteOverride: String? = null
+    }
+
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -31,7 +40,12 @@ class MainActivity : ComponentActivity() {
             if (hasCrash) {
                 CrashLogScreen()
             } else {
-                AppNavigation(isFirstTime = false, onOnboardingFinished = {})
+                // الاختبارات بتفتح الشاشة المستهدفة على طول من غير ما تعدّي على الدرج.
+                // الاستخدام العادي: مفيش extra، فبيبدأ من "home" زي الأول.
+                val startRoute = intent?.getStringExtra(EXTRA_START_ROUTE)
+                    ?: startRouteOverride
+                    ?: "home"
+                AppNavigation(isFirstTime = false, onOnboardingFinished = {}, startRoute = startRoute)
             }
         }
     }
