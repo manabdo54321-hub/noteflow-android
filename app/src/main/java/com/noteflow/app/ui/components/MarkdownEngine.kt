@@ -16,7 +16,7 @@ val MdWhite     = Color(0xFFE5E2E1)
 val MdGray      = Color(0xFFC8C5CD)
 
 val MdCalloutInfo     = Color(0xFF75D1FF)
-val MdCalloutWarning  = Color(0xFFFFB347)
+val MdCalloutWarning  = com.noteflow.app.ui.theme.NfStatus.Warning
 val MdCalloutTip      = Color(0xFF7EC87E)
 val MdCalloutDanger   = Color(0xFFFF6B6B)
 val MdCalloutQuestion = Color(0xFFCABEFF)
