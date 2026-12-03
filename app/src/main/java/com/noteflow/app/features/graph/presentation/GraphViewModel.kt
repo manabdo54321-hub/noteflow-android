@@ -25,6 +25,8 @@ class GraphViewModel @Inject constructor(
     private val _graphJson = MutableStateFlow("")
     val graphJson: StateFlow<String> = _graphJson
 
+    private var links: List<GraphLink> = emptyList()
+
     private val _graphState = MutableStateFlow(GraphState())
     val graphState: StateFlow<GraphState> = _graphState
 
@@ -38,6 +40,7 @@ class GraphViewModel @Inject constructor(
                 goalRepository.getAllGoals(),
                 tagRepository.getAllTags()
             ) { notes, tasks, goals, tags ->
+                links = emptyList()
                 val nodesArray = JSONArray()
                 val edgesArray = JSONArray()
 
@@ -53,6 +56,7 @@ class GraphViewModel @Inject constructor(
                             val toId   = "note_" + linked.id
                             linkCountMap[fromId] = (linkCountMap[fromId] ?: 0) + 1
                             linkCountMap[toId]   = (linkCountMap[toId]   ?: 0) + 1
+                            links = links + GraphLink(fromId, toId)
                             edgesArray.put(JSONObject().apply {
                                 put("source", fromId)
                                 put("target", toId)
@@ -71,6 +75,7 @@ class GraphViewModel @Inject constructor(
                         put("type", "NOTE")
                         put("group", 1)
                         put("linkCount", linkCountMap[id] ?: 0)
+                        put("radius", GraphLayout.nodeRadius(linkCountMap[id] ?: 0).toDouble())
                     })
                 }
                 tasks.forEach { task ->
@@ -81,6 +86,7 @@ class GraphViewModel @Inject constructor(
                         put("type", "TASK")
                         put("group", 2)
                         put("linkCount", 0)
+                        put("radius", GraphLayout.nodeRadius(0).toDouble())
                     })
                 }
                 goals.forEach { goal ->
@@ -91,6 +97,7 @@ class GraphViewModel @Inject constructor(
                         put("type", "GOAL")
                         put("group", 3)
                         put("linkCount", 0)
+                        put("radius", GraphLayout.nodeRadius(0).toDouble())
                     })
                 }
                 tags.forEach { tag ->
@@ -101,6 +108,7 @@ class GraphViewModel @Inject constructor(
                         put("type", "TAG")
                         put("group", 4)
                         put("linkCount", 0)
+                        put("radius", GraphLayout.nodeRadius(0).toDouble())
                     })
                 }
 
@@ -113,6 +121,10 @@ class GraphViewModel @Inject constructor(
             }
         }
     }
+
+    /** أقصر مسار بين نقطتين — بيرجّع قائمة معرّفات (فاضية لو مفيش مسار). */
+    fun pathBetween(from: String, to: String): List<String> =
+        GraphLayout.shortestPath(links, from, to)
 
     fun setMode(mode: GraphMode) {
         _graphState.value = _graphState.value.copy(currentMode = mode)
