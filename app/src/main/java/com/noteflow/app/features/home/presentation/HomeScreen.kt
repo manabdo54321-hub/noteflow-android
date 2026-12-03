@@ -89,6 +89,9 @@ fun HomeScreen(
     onNavigateToStats: () -> Unit,
     onNavigateToGraph: () -> Unit = {},
     onNavigateToSettings: () -> Unit,
+    onNavigateToGoals: () -> Unit = {},
+    onNavigateToTags: () -> Unit = {},
+    onNavigateToArchive: () -> Unit = {},
     onNavigateToSearch: () -> Unit,
     onNavigateToAi: () -> Unit,
     onNavigateToWorld: () -> Unit = {},
@@ -297,7 +300,18 @@ fun HomeScreen(
             )
         }
 
-        if (showLeftDrawer) HomeLeftDrawer({ showLeftDrawer = false }, onNavigateToNotes, onNavigateToTasks, onNavigateToTimer, onNavigateToStats, onNavigateToGraph, onNavigateToWorld)
+        if (showLeftDrawer) HomeLeftDrawer(
+            onClose = { showLeftDrawer = false },
+            onNavigateToNotes = onNavigateToNotes,
+            onNavigateToTasks = onNavigateToTasks,
+            onNavigateToTimer = onNavigateToTimer,
+            onNavigateToStats = onNavigateToStats,
+            onNavigateToGraph = onNavigateToGraph,
+            onNavigateToWorld = onNavigateToWorld,
+            onNavigateToGoals = onNavigateToGoals,
+            onNavigateToTags = onNavigateToTags,
+            onNavigateToArchive = onNavigateToArchive
+        )
         if (showRightDrawer) HomeRightDrawer({ showRightDrawer = false }, onNavigateToSettings)
     }
     } // end CompositionLocalProvider
