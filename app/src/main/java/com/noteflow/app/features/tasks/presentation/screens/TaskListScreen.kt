@@ -1,5 +1,6 @@
 package com.noteflow.app.features.tasks.presentation.screens
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -161,6 +162,7 @@ fun TaskListScreen(
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 16.dp)
                 .size(56.dp).clip(RoundedCornerShape(16.dp))
                 .background(Brush.linearGradient(listOf(PrimaryColor, AccentColor)))
+                .testTag("tasks_add")
                 .clickable { editingTask = null; newTitle = ""; selectedNoteId = null; showDialog = true },
             contentAlignment = Alignment.Center
         ) {
