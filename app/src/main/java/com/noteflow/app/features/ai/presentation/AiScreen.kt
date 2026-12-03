@@ -155,7 +155,7 @@ private fun AiTopBar(onBack: () -> Unit, onClear: () -> Unit) {
                 modifier = Modifier
                     .size(8.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(Color(0xFF4CAF50))
+                    .background(com.noteflow.app.ui.theme.NfStatus.Success)
             )
             Text("مساعد NoteFlow", fontSize = 16.sp,
                 fontWeight = FontWeight.Bold, color = OnSurface)
