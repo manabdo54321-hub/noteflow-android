@@ -50,7 +50,7 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         GoalTagCrossRef::class,
         GoalEntity::class
     ],
-    version = 11,
+    version = 12,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -68,7 +68,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
 
         /** نسخة قاعدة البيانات الحالية — الاختبارات بتقراها من هنا. */
-        const val DB_VERSION = 11
+        const val DB_VERSION = 12
 
 
         private const val CREATE_NOTE_LINKS = """
@@ -79,6 +79,13 @@ abstract class AppDatabase : RoomDatabase() {
                 FOREIGN KEY(sourceNoteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
             )
         """
+
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // الأرشفة: عمود وقت الأرشفة، null = مش مؤرشفة.
+                database.execSQL("ALTER TABLE notes ADD COLUMN archivedAt INTEGER")
+            }
+        }
 
         val MIGRATION_10_11 = object : Migration(10, 11) {
             override fun migrate(database: SupportSQLiteDatabase) {
