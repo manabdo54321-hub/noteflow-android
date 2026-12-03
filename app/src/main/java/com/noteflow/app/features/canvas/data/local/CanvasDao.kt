@@ -47,6 +47,8 @@ interface CanvasDao {
 
     @Query("UPDATE canvas_items SET width = :width, height = :height WHERE id = :id")
     suspend fun resizeItem(id: Long, width: Float, height: Float)
+    @Query("UPDATE canvas_items SET color = :color WHERE id = :id")
+    suspend fun setItemColor(id: Long, color: String?)
 
     @Query("UPDATE canvas_items SET zIndex = :zIndex WHERE id = :id")
     suspend fun setItemZ(id: Long, zIndex: Int)
