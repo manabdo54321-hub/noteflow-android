@@ -1,5 +1,6 @@
 package com.noteflow.app.features.settings.presentation.screens
 
+import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -71,6 +72,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         modifier = Modifier
             .fillMaxSize()
             .background(BgColor)
+            .testTag("settings_screen")
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {

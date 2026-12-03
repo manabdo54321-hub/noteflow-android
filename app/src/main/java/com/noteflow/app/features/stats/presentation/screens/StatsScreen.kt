@@ -1,5 +1,6 @@
 package com.noteflow.app.features.stats.presentation.screens
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -73,7 +74,7 @@ private fun StatsHeader() {
 
 @Composable
 private fun StatsTitle() {
-    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("stats_screen")) {
         Text("إحصائيات", fontSize = 11.sp, letterSpacing = 2.sp, color = OnSurfaceVariant)
         Text("الأداء والإنتاجية", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
         Spacer(modifier = Modifier.height(8.dp))

@@ -1,10 +1,8 @@
 package com.noteflow.app
 
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -14,28 +12,29 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * من غير مفتاح AI: أمر «أضف مهمة …» بيتنفّذ محليًا بدل ما يظهر خطأ 401 أحمر.
+ * من غير مفتاح AI: الأمر «أضف مهمة …» بيتنفّذ محليًا (LocalCommandParser) والرد بيظهر.
+ * الشاشة بتتفتح براوت "ai"، والإدخال والزرار ليهم testTag (ai_input / ai_send).
  */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class AiOfflineCommandInstrumentedTest {
 
     @get:Rule(order = 0)
-    val hilt = HiltAndroidRule(this)
+    val route = StartRouteRule("ai")
 
     @get:Rule(order = 1)
+    val hilt = HiltAndroidRule(this)
+
+    @get:Rule(order = 2)
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun addTaskCommandRunsOfflineWithoutKey() {
         hilt.inject()
-        compose.onNodeWithContentDescription("المساعد").performClick()
-        awaitTrue(25_000) {
-            compose.onAllNodesWithText("مساعد NoteFlow").fetchSemanticsNodes().isNotEmpty()
-        }
+        awaitTrue(25_000) { compose.tagExists("ai_input") }
 
-        compose.onNode(hasSetTextAction()).performTextInput("أضف مهمة من الاختبار")
-        compose.onNodeWithContentDescription("إرسال").performClick()
+        compose.onNodeWithTag("ai_input").performTextInput("أضف مهمة من الاختبار")
+        compose.clickTag("ai_send")
 
         awaitTrue(25_000) {
             compose.onAllNodesWithText("نفّذت الأمر من غير AI", substring = true)

@@ -1,5 +1,6 @@
 package com.noteflow.app.features.ai.presentation
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -366,7 +367,7 @@ private fun AiInputBar(
                 onValueChange = onTextChange,
                 textStyle = TextStyle(color = OnSurface, fontSize = 15.sp),
                 cursorBrush = SolidColor(PrimaryColor),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("ai_input"),
                 decorationBox = { inner ->
                     if (text.isEmpty()) {
                         Text("اكتب رسالتك...", color = OnSurfaceVariant, fontSize = 15.sp)
@@ -380,6 +381,7 @@ private fun AiInputBar(
                 .size(44.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(if (text.isNotBlank() && !isLoading) AccentColor else SurfaceHigh)
+                .testTag("ai_send")
                 .clickable(enabled = text.isNotBlank() && !isLoading) { onSend() },
             contentAlignment = Alignment.Center
         ) {
