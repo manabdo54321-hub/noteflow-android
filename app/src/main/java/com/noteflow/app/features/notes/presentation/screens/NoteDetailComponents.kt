@@ -71,7 +71,14 @@ private val ErrorColor = Color(0xFFFF6B6B)
 @OptIn(ExperimentalMaterial3Api::class)
 // مكونات شاشة تفاصيل الملاحظة — اتفصلت من NoteDetailScreen
 @Composable
-internal fun NoteDetailTopBar(noteId: Long, isEditMode: Boolean, onBack: () -> Unit, onToggleEdit: () -> Unit, onShowDelete: () -> Unit) {
+internal fun NoteDetailTopBar(
+    noteId: Long,
+    isEditMode: Boolean,
+    onBack: () -> Unit,
+    onToggleEdit: () -> Unit,
+    onShowDelete: () -> Unit,
+    onExportPdf: () -> Unit = {}
+) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp).statusBarsPadding(),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
@@ -93,6 +100,11 @@ internal fun NoteDetailTopBar(noteId: Long, isEditMode: Boolean, onBack: () -> U
                         tint = if (isEditMode) Color(0xFF1C0062) else OnSurfaceVariant, modifier = Modifier.size(14.dp))
                     Text(if (isEditMode) "تم" else "تعديل", fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         color = if (isEditMode) Color(0xFF1C0062) else OnSurfaceVariant)
+                }
+            }
+            if (noteId != 0L) {
+                IconButton(onClick = onExportPdf) {
+                    Icon(Icons.Default.Share, contentDescription = "تصدير PDF", tint = OnSurfaceVariant)
                 }
             }
             IconButton(onClick = onShowDelete) {
