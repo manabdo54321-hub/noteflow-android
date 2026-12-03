@@ -17,6 +17,8 @@ import com.noteflow.app.features.canvas.data.local.CanvasEntity
 import com.noteflow.app.features.canvas.data.local.CanvasItemEntity
 import com.noteflow.app.features.templates.data.local.TemplateDao
 import com.noteflow.app.features.templates.data.local.TemplateEntity
+import com.noteflow.app.features.tasks.data.local.SubtaskDao
+import com.noteflow.app.features.tasks.data.local.SubtaskEntity
 import com.noteflow.app.features.tasks.data.local.TaskDao
 import com.noteflow.app.features.tasks.data.local.TaskEntity
 import com.noteflow.app.features.timer.data.local.SessionDao
@@ -42,6 +44,7 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         CanvasEdgeEntity::class,
         TemplateEntity::class,
         TaskEntity::class,
+        SubtaskEntity::class,
         SessionEntity::class,
         AiChatEntity::class,
         TagEntity::class,
@@ -50,13 +53,14 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         GoalTagCrossRef::class,
         GoalEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun noteDao(): NoteDao
     abstract fun taskDao(): TaskDao
+    abstract fun subtaskDao(): SubtaskDao
     abstract fun sessionDao(): SessionDao
     abstract fun aiChatDao(): AiChatDao
     abstract fun tagDao(): TagDao
@@ -68,7 +72,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
 
         /** نسخة قاعدة البيانات الحالية — الاختبارات بتقراها من هنا. */
-        const val DB_VERSION = 12
+        const val DB_VERSION = 13
 
 
         private const val CREATE_NOTE_LINKS = """
@@ -79,6 +83,27 @@ abstract class AppDatabase : RoomDatabase() {
                 FOREIGN KEY(sourceNoteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
             )
         """
+
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // تقدير البومودورو على المهمة: 0 = من غير تقدير.
+                database.execSQL("ALTER TABLE tasks ADD COLUMN estimatedPomodoros INTEGER NOT NULL DEFAULT 0")
+                // الخطوات الفرعية، وبتتمسح مع المهمة.
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS subtasks (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        taskId INTEGER NOT NULL,
+                        title TEXT NOT NULL,
+                        isCompleted INTEGER NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        FOREIGN KEY(taskId) REFERENCES tasks(id) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_subtasks_taskId ON subtasks (taskId)")
+            }
+        }
 
         val MIGRATION_11_12 = object : Migration(11, 12) {
             override fun migrate(database: SupportSQLiteDatabase) {

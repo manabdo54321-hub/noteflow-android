@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +29,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.presentation.NoteViewModel
+import com.noteflow.app.features.tasks.domain.model.Subtask
+import com.noteflow.app.features.tasks.domain.model.SubtaskProgress
 import com.noteflow.app.features.tasks.domain.model.Task
 import com.noteflow.app.features.tasks.domain.model.TaskPriority
 import com.noteflow.app.features.tasks.presentation.TaskViewModel
@@ -51,6 +55,7 @@ fun TaskListScreen(
     tagViewModel: TagViewModel = hiltViewModel()
 ) {
     val tasks by taskViewModel.tasks.collectAsState()
+    val subtasks by taskViewModel.subtasks.collectAsState()
     val notes by noteViewModel.notes.collectAsState()
     val allTags by tagViewModel.allTags.collectAsState()
     val selectedTagId by tagViewModel.selectedTagId.collectAsState()
@@ -63,7 +68,9 @@ fun TaskListScreen(
     var selectedNoteId by remember { mutableStateOf<Long?>(null) }
     var showNotePicker by remember { mutableStateOf(false) }
     var taskToDelete by remember { mutableStateOf<Task?>(null) }
+    var newSubtaskTitle by remember { mutableStateOf("") }
 
+    val subtasksByTask = subtasks.groupBy { it.taskId }
     val allActiveTasks = tasks.filter { !it.isCompleted }
     val activeTasks = if (selectedTagId == null) allActiveTasks
                       else allActiveTasks.filter { task -> taskIdsByTag.contains(task.id) }
@@ -91,6 +98,7 @@ fun TaskListScreen(
                             TaskCard(
                                 task = task,
                                 linkedNoteName = notes.find { it.id == task.noteId }?.title,
+                                subtaskLabel = SubtaskProgress.label(subtasksByTask[task.id].orEmpty()),
                                 badge = "وقت محدود", badgeColor = HighPriorityColor, isHighPriority = true,
                                 onToggle = { taskViewModel.toggleComplete(task) },
                                 onDelete = { taskToDelete = task },
@@ -107,6 +115,7 @@ fun TaskListScreen(
                             TaskCard(
                                 task = task,
                                 linkedNoteName = notes.find { it.id == task.noteId }?.title,
+                                subtaskLabel = SubtaskProgress.label(subtasksByTask[task.id].orEmpty()),
                                 badge = badge, badgeColor = badgeColor, isHighPriority = false,
                                 onToggle = { taskViewModel.toggleComplete(task) },
                                 onDelete = { taskToDelete = task },
@@ -146,6 +155,7 @@ fun TaskListScreen(
                             TaskCard(
                                 task = task,
                                 linkedNoteName = notes.find { it.id == task.noteId }?.title,
+                                subtaskLabel = SubtaskProgress.label(subtasksByTask[task.id].orEmpty()),
                                 badge = null, badgeColor = Color.Transparent, isHighPriority = false,
                                 onToggle = { taskViewModel.toggleComplete(task) },
                                 onDelete = { taskToDelete = task },
@@ -173,6 +183,16 @@ fun TaskListScreen(
     if (showDialog) {
         TaskAddEditDialog(
             editingTask = editingTask, newTitle = newTitle, notes = notes, selectedNoteId = selectedNoteId,
+            subtasks = editingTask?.let { subtasksByTask[it.id].orEmpty() } ?: emptyList(),
+            newSubtaskTitle = newSubtaskTitle,
+            onNewSubtaskChange = { newSubtaskTitle = it },
+            onAddSubtask = { title ->
+                editingTask?.let { taskViewModel.addSubtask(it.id, title) }
+                newSubtaskTitle = ""
+            },
+            onToggleSubtask = { taskViewModel.toggleSubtask(it) },
+            onDeleteSubtask = { taskViewModel.deleteSubtask(it) },
+            onEstimateChange = { value -> editingTask?.let { taskViewModel.setEstimate(it, value) } },
             onTitleChange = { newTitle = it },
             onShowNotePicker = { showNotePicker = true },
             onConfirm = {
@@ -180,7 +200,7 @@ fun TaskListScreen(
                 else taskViewModel.saveTask(newTitle, selectedNoteId)
                 showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null
             },
-            onDismiss = { showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null }
+            onDismiss = { showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null; newSubtaskTitle = "" }
         )
     }
     if (showNotePicker) {
@@ -249,12 +269,17 @@ private fun TaskSectionLabel(label: String, color: Color) {
 @Composable
 private fun TaskAddEditDialog(
     editingTask: Task?, newTitle: String, notes: List<Note>, selectedNoteId: Long?,
+    subtasks: List<Subtask>, newSubtaskTitle: String,
+    onNewSubtaskChange: (String) -> Unit, onAddSubtask: (String) -> Unit,
+    onToggleSubtask: (Subtask) -> Unit, onDeleteSubtask: (Subtask) -> Unit,
+    onEstimateChange: (Int) -> Unit,
     onTitleChange: (String) -> Unit, onShowNotePicker: () -> Unit, onConfirm: () -> Unit, onDismiss: () -> Unit
 ) {
     AlertDialog(onDismissRequest = onDismiss, containerColor = SurfaceColor,
         title = { Text(if (editingTask != null) "تعديل المهمة" else "مهمة جديدة", color = Color.White) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(value = newTitle, onValueChange = onTitleChange,
                     label = { Text("اسم المهمة") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White,
@@ -265,11 +290,53 @@ private fun TaskAddEditDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(notes.find { it.id == selectedNoteId }?.title ?: "ربط بملاحظة")
                 }
+                if (editingTask != null) {
+                    TaskEstimateRow(estimate = editingTask.estimatedPomodoros, onChange = onEstimateChange)
+                    Text("الخطوات الفرعية", fontSize = 13.sp, color = OnSurfaceVariant)
+                    subtasks.forEach { step ->
+                        Row(modifier = Modifier.fillMaxWidth().testTag("subtask_${step.id}"), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(if (step.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                contentDescription = if (step.isCompleted) "إلغاء إكمال الخطوة: ${step.title}" else "إكمال الخطوة: ${step.title}",
+                                tint = if (step.isCompleted) PrimaryColor else OnSurfaceVariant,
+                                modifier = Modifier.size(18.dp).clickable { onToggleSubtask(step) })
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(step.title, fontSize = 13.sp, color = if (step.isCompleted) Color(0xFF929097) else Color.White,
+                                textDecoration = if (step.isCompleted) TextDecoration.LineThrough else null,
+                                modifier = Modifier.weight(1f))
+                            Icon(Icons.Default.Close, contentDescription = "حذف الخطوة: ${step.title}",
+                                tint = OnSurfaceVariant, modifier = Modifier.size(16.dp).clickable { onDeleteSubtask(step) })
+                        }
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(value = newSubtaskTitle, onValueChange = onNewSubtaskChange,
+                            label = { Text("خطوة جديدة") }, singleLine = true, modifier = Modifier.weight(1f),
+                            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                                focusedBorderColor = PrimaryColor, unfocusedBorderColor = OnSurfaceVariant))
+                        IconButton(onClick = { if (newSubtaskTitle.isNotBlank()) onAddSubtask(newSubtaskTitle) },
+                            modifier = Modifier.testTag("subtask_add")) {
+                            Icon(Icons.Default.Add, contentDescription = "إضافة خطوة", tint = PrimaryColor)
+                        }
+                    }
+                }
             }
         },
         confirmButton = { TextButton(onClick = onConfirm) { Text("حفظ", color = PrimaryColor) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء", color = OnSurfaceVariant) } }
     )
+}
+
+@Composable
+private fun TaskEstimateRow(estimate: Int, onChange: (Int) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().testTag("task_estimate"), verticalAlignment = Alignment.CenterVertically) {
+        Text("تقدير البومودورو", fontSize = 13.sp, color = OnSurfaceVariant, modifier = Modifier.weight(1f))
+        IconButton(onClick = { onChange((estimate - 1).coerceAtLeast(0)) }, modifier = Modifier.size(32.dp)) {
+            Icon(Icons.Default.Remove, contentDescription = "أقل", tint = PrimaryColor, modifier = Modifier.size(16.dp))
+        }
+        Text(if (estimate == 0) "من غير تقدير" else "$estimate 🍅", fontSize = 13.sp, color = Color.White)
+        IconButton(onClick = { onChange((estimate + 1).coerceAtMost(24)) }, modifier = Modifier.size(32.dp)) {
+            Icon(Icons.Default.Add, contentDescription = "أكتر", tint = PrimaryColor, modifier = Modifier.size(16.dp))
+        }
+    }
 }
 
 @Composable
@@ -302,7 +369,7 @@ private fun TaskDeleteDialog(task: Task, onConfirm: () -> Unit, onDismiss: () ->
 
 @Composable
 fun TaskCard(
-    task: Task, linkedNoteName: String?, badge: String?, badgeColor: Color, isHighPriority: Boolean,
+    task: Task, linkedNoteName: String?, subtaskLabel: String? = null, badge: String?, badgeColor: Color, isHighPriority: Boolean,
     onToggle: () -> Unit, onDelete: () -> Unit, onEdit: () -> Unit, onNoteClick: () -> Unit
 ) {
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
@@ -334,7 +401,13 @@ fun TaskCard(
                     Text(linkedNoteName, fontSize = 11.sp, color = TertiaryColor)
                 }
             }
-            if (task.pomodoroCount > 0) Text("🍅 ${task.pomodoroCount}", fontSize = 11.sp, color = Color(0xFF929097))
+            if (task.pomodoroCount > 0 || task.estimatedPomodoros > 0 || subtaskLabel != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (task.estimatedPomodoros > 0) Text("🍅 ${task.pomodoroCount}/${task.estimatedPomodoros}", fontSize = 11.sp, color = Color(0xFF929097))
+                    else if (task.pomodoroCount > 0) Text("🍅 ${task.pomodoroCount}", fontSize = 11.sp, color = Color(0xFF929097))
+                    if (subtaskLabel != null) Text("الخطوات $subtaskLabel", fontSize = 11.sp, color = Color(0xFF929097))
+                }
+            }
         }
         if (badge != null) {
             Box(modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(badgeColor.copy(alpha = 0.15f))
