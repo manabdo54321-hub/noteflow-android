@@ -41,14 +41,9 @@ class TasksInstrumentedTest {
         compose.waitForIdle()
 
         val title = "مهمة اختبار ${System.currentTimeMillis() % 100000}"
-        val addButtons = compose.onAllNodesWithText("إضافة مهمة")
-        if (addButtons.fetchSemanticsNodes().isNotEmpty()) {
-            addButtons[0].performClick()
-            compose.waitForIdle()
-        } else {
-            compose.onNodeWithContentDescription("إضافة").performClick()
-            compose.waitForIdle()
-        }
+        // زر الإضافة في شاشة المهام بقى له وصف وصول ثابت (كان null فالإضافة مكانتش مضمونة).
+        compose.onNodeWithContentDescription("إضافة مهمة").performClick()
+        compose.waitForIdle()
 
         compose.onNodeWithText("اسم المهمة").performTextInput(title)
         compose.onNodeWithText("حفظ").performClick()

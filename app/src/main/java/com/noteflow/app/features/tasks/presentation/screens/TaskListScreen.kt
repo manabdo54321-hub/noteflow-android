@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -162,7 +164,7 @@ fun TaskListScreen(
                 .clickable { editingTask = null; newTitle = ""; selectedNoteId = null; showDialog = true },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.Add, contentDescription = null, tint = Color(0xFF1C0062), modifier = Modifier.size(28.dp))
+            Icon(Icons.Default.Add, contentDescription = "إضافة مهمة", tint = Color(0xFF1C0062), modifier = Modifier.size(28.dp))
         }
     }
 
@@ -312,7 +314,11 @@ fun TaskCard(
         Box(modifier = Modifier.size(22.dp).clip(CircleShape)
             .background(if (task.isCompleted) Brush.linearGradient(listOf(PrimaryColor, AccentColor)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
             .border(1.5.dp, if (task.isCompleted) Color.Transparent else Color(0xFF47464C), CircleShape)
-            .clickable { onToggle() }, contentAlignment = Alignment.Center) {
+            .clickable { onToggle() }
+            .semantics {
+                contentDescription = if (task.isCompleted) "إلغاء إكمال المهمة: ${task.title}"
+                else "إكمال المهمة: ${task.title}"
+            }, contentAlignment = Alignment.Center) {
             if (task.isCompleted) Icon(Icons.Default.Check, contentDescription = null, tint = Color(0xFF1C0062), modifier = Modifier.size(14.dp))
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -337,11 +343,11 @@ fun TaskCard(
         }
         if (!task.isCompleted) {
             IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Default.Edit, contentDescription = null, tint = Color(0xFF929097), modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Edit, contentDescription = "تعديل المهمة: ${task.title}", tint = Color(0xFF929097), modifier = Modifier.size(16.dp))
             }
         }
         IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Default.Delete, contentDescription = null, tint = HighPriorityColor.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
+            Icon(Icons.Default.Delete, contentDescription = "حذف المهمة: ${task.title}", tint = HighPriorityColor.copy(alpha = 0.7f), modifier = Modifier.size(16.dp))
         }
     }
 }

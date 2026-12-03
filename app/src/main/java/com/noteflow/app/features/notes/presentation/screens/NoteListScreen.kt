@@ -68,7 +68,7 @@ fun NoteListScreen(
                 Icon(Icons.Default.Menu, contentDescription = null, tint = OnSurfaceVariant)
                 Text("ملاحظات", fontWeight = FontWeight.Bold,
                     fontSize = 18.sp, color = Color.White)
-                Icon(Icons.Default.Add, contentDescription = null,
+                Icon(Icons.Default.Add, contentDescription = "ملاحظة جديدة",
                     tint = PrimaryColor,
                     modifier = Modifier.clickable { onAddNote() })
             }
