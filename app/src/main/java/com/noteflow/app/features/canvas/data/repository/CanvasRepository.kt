@@ -16,8 +16,8 @@ class CanvasRepository @Inject constructor(
 ) {
 
     companion object {
-        const val DEFAULT_ITEM_WIDTH = 240f
-        const val DEFAULT_ITEM_HEIGHT = 120f
+        const val DEFAULT_ITEM_WIDTH = 168f
+        const val DEFAULT_ITEM_HEIGHT = 88f
         const val FIRST_ITEM_X = 96f
         const val FIRST_ITEM_Y = 96f
         const val CASCADE_STEP = 40f
@@ -65,14 +65,17 @@ class CanvasRepository @Inject constructor(
     ): Boolean {
         if (dao.itemCountForNote(canvasId, noteId) > 0) return false
         val z = (dao.maxZ(canvasId) ?: -1) + 1
+        // مسافات مضغوطة: كل كارت جديد بيتزحف خطوة صغيرة، ومش بيركب على اللي قبله.
+        val step = z.coerceAtLeast(0) * CASCADE_STEP
         dao.insertItem(
             CanvasItemEntity(
                 canvasId = canvasId,
                 noteId = noteId,
-                x = x,
-                y = y,
+                x = x + step,
+                y = y + step,
                 width = DEFAULT_ITEM_WIDTH,
                 height = DEFAULT_ITEM_HEIGHT,
+                color = com.noteflow.app.features.canvas.domain.CanvasPalette.keyForIndex(z),
                 zIndex = z
             )
         )
@@ -84,6 +87,9 @@ class CanvasRepository @Inject constructor(
 
     suspend fun resizeItem(itemId: Long, width: Float, height: Float) =
         dao.resizeItem(itemId, width, height)
+
+    /** لون الكارت (واحد من ألوان اللوحة الجاهزة، أو null للون الافتراضي). */
+    suspend fun setItemColor(itemId: Long, color: String?) = dao.setItemColor(itemId, color)
 
     suspend fun bringToFront(canvasId: Long, itemId: Long) {
         val z = (dao.maxZ(canvasId) ?: 0) + 1

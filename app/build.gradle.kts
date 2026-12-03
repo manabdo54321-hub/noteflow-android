@@ -52,6 +52,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
+        testInstrumentationRunner = "com.noteflow.app.HiltTestRunner"
         applicationId = "com.noteflow.app"
         minSdk = 26
         targetSdk = 34
@@ -146,6 +147,15 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
     // Tests
+    // ── اختبارات على جهاز/محاكي (Firebase Test Lab) ──
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+    androidTestImplementation("com.google.dagger:hilt-android-testing:2.50")
+    androidTestImplementation(platform("androidx.compose:compose-bom:2023.08.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    kspAndroidTest("com.google.dagger:hilt-compiler:2.50")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.11.1")
     testImplementation("androidx.test:core:1.5.0")

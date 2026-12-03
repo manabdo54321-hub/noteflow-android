@@ -169,7 +169,7 @@ internal fun HomeBottomNav(onWrite: () -> Unit, onShowAddSheet: () -> Unit, onNa
                 Icon(Icons.Default.Bolt, contentDescription = null, tint = OnSurface.copy(alpha = 0.5f), modifier = Modifier.size(26.dp))
             }
             Box(modifier = Modifier.size(52.dp).clip(CircleShape).clickable { onWrite() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.EditNote, contentDescription = null, tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(26.dp))
+                Icon(Icons.Default.EditNote, contentDescription = "اكتب", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(26.dp))
             }
         }
     }
@@ -378,7 +378,7 @@ internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowL
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onShowLeftDrawer) { Icon(Icons.Default.Menu, contentDescription = null, tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
-            IconButton(onClick = onNavigateToGraph) { Icon(Icons.Default.ShowChart, contentDescription = null, tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
+            IconButton(onClick = onNavigateToGraph) { Icon(Icons.Default.ShowChart, contentDescription = "الجراف", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
         }
         Row(modifier = Modifier.clickable { onShowRightDrawer() }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.End) {
