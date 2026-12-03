@@ -486,3 +486,35 @@ internal fun HomeDailyNoteCard(onClick: () -> Unit) {
         )
     }
 }
+
+/** كارت «العادات» في الرئيسية. */
+@Composable
+internal fun HomeHabitsCard(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(SurfaceHigh)
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            Icons.Default.CheckCircle,
+            contentDescription = null,
+            tint = PrimaryColor,
+            modifier = Modifier.size(20.dp)
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text("العادات", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("علّم النهاردة وشوف السلسلة", fontSize = 12.sp, color = OnSurfaceVariant)
+        }
+        Icon(
+            Icons.Default.ChevronLeft,
+            contentDescription = null,
+            tint = OnSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
