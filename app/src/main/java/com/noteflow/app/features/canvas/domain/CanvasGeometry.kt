@@ -96,16 +96,29 @@ object CanvasGeometry {
         }
     }
 
-    /** نقطة تحكم بسيطة بتخلي الخط منحني شوية. */
+    /**
+     * نقطة تحكم للخط المنحني (Bezier).
+     * بندفع النقطة في اتجاه المحور الأطول بنسبة من المسافة، فالخط يبان «خرطوم» ناعم
+     * زي خرائط الروابط، مش خط مستقيم جاف.
+     */
     fun controlPoint(a: CanvasPoint, b: CanvasPoint): CanvasPoint {
         val midX = (a.x + b.x) / 2f
         val midY = (a.y + b.y) / 2f
+        val bend = 0.35f
         return if (abs(b.x - a.x) >= abs(b.y - a.y)) {
-            CanvasPoint(midX, midY)
+            CanvasPoint(midX, midY + (b.y - a.y) * bend * 0.2f)
         } else {
-            CanvasPoint(midX, midY)
+            CanvasPoint(midX + (b.x - a.x) * bend * 0.2f, midY)
         }
     }
+
+    /** خطوط المساعدة اللي بتظهر وقت السحب عند موضع الالتقاط. */
+    fun snapGuides(rect: CanvasRect, grid: Float = GRID): Pair<Float, Float> =
+        snap(rect.x, grid) to snap(rect.y, grid)
+
+    /** هل الكارت ملتصق بالشبكة فعلًا؟ (بنعرض مؤشر الالتقاط لما يكون لأ). */
+    fun isSnapped(rect: CanvasRect, grid: Float = GRID): Boolean =
+        abs(rect.x - snap(rect.x, grid)) < 0.5f && abs(rect.y - snap(rect.y, grid)) < 0.5f
 
     /** بيزح الكارت، مع snap اختياري على الشبكة. */
     fun movedBy(rect: CanvasRect, dx: Float, dy: Float, snapToGrid: Boolean = true): CanvasRect {
