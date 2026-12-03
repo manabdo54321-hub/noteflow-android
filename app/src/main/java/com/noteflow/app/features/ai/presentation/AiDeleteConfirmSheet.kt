@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noteflow.app.features.ai.domain.AiDeleteCandidate
 import com.noteflow.app.features.ai.domain.AiDeleteResolution
 import com.noteflow.app.features.ai.domain.AiDeleteResolver
 
@@ -34,19 +36,22 @@ private val ErrorColor = Color(0xFFFF6B6B)
 private val OnSurfaceVariant = Color(0xFFC8C5CD)
 
 /**
- * شيت تأكيد الحذف: بيعرض اسم العنصر (أو العناصر) اللي هتتحذف،
- * ومفيش حذف بيحصل غير لما المستخدم يدوس «احذف».
+ * شيت تأكيد عام: بيعرض أسماء العناصر اللي هيتعمل عليها حاجة (حذف أو إكمال)،
+ * ومفيش تنفيذ غير لما المستخدم يدوس الزرار.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AiDeleteConfirmSheet(
-    pending: AiDeleteResolution.Confirmation,
+fun AiConfirmSheet(
+    candidates: List<AiDeleteCandidate>,
+    title: String,
+    subtitle: String,
+    confirmLabel: String,
+    destructive: Boolean,
     onConfirm: (Long) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedId by remember(pending) { mutableStateOf(pending.candidates.firstOrNull()?.id) }
-    val label = AiDeleteResolver.labelOf(pending.targetType)
-    val multiple = pending.candidates.size > 1
+    var selectedId by remember(candidates) { mutableStateOf(candidates.firstOrNull()?.id) }
+    val accent = if (destructive) ErrorColor else PrimaryColor
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -56,17 +61,12 @@ fun AiDeleteConfirmSheet(
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 28.dp)
         ) {
-            Text("تأكيد الحذف", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(Modifier.height(4.dp))
-            Text(
-                if (multiple) "فيه ${pending.candidates.size} $label مطابقين — اختار اللي عايز تحذفه"
-                else "هيتم حذف $label دي نهائياً",
-                fontSize = 12.sp,
-                color = OnSurfaceVariant
-            )
+            Text(subtitle, fontSize = 12.sp, color = OnSurfaceVariant)
             Spacer(Modifier.height(14.dp))
 
-            pending.candidates.forEach { candidate ->
+            candidates.forEach { candidate ->
                 val selected = candidate.id == selectedId
                 Row(
                     modifier = Modifier
@@ -95,15 +95,20 @@ fun AiDeleteConfirmSheet(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(ErrorColor.copy(alpha = 0.18f))
+                        .background(accent.copy(alpha = 0.18f))
                         .clickable(enabled = selectedId != null) { selectedId?.let(onConfirm) }
                         .padding(vertical = 12.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, tint = ErrorColor, modifier = Modifier.size(16.dp))
+                    Icon(
+                        if (destructive) Icons.Default.Delete else Icons.Default.Check,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(16.dp)
+                    )
                     Spacer(Modifier.width(6.dp))
-                    Text("احذف", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ErrorColor)
+                    Text(confirmLabel, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = accent)
                 }
                 Row(
                     modifier = Modifier
@@ -119,4 +124,25 @@ fun AiDeleteConfirmSheet(
             }
         }
     }
+}
+
+/** شيت تأكيد الحذف (غلاف حوالين AiConfirmSheet). */
+@Composable
+fun AiDeleteConfirmSheet(
+    pending: AiDeleteResolution.Confirmation,
+    onConfirm: (Long) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val label = AiDeleteResolver.labelOf(pending.targetType)
+    val multiple = pending.candidates.size > 1
+    AiConfirmSheet(
+        candidates = pending.candidates,
+        title = "تأكيد الحذف",
+        subtitle = if (multiple) "فيه ${pending.candidates.size} $label مطابقين — اختار اللي عايز تحذفه"
+        else "هيتم حذف $label دي نهائياً",
+        confirmLabel = "احذف",
+        destructive = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
+    )
 }
