@@ -13,6 +13,7 @@ import com.noteflow.app.features.ai.data.local.AiChatDao
 import com.noteflow.app.features.ai.data.AiActionExecutor
 import com.noteflow.app.core.sound.SoundManager
 import com.noteflow.app.features.tags.data.local.TagDao
+import com.noteflow.app.features.tags.domain.repository.TagRepository
 import com.noteflow.app.features.goals.data.local.GoalDao
 import com.noteflow.app.features.goals.data.repository.GoalRepositoryImpl
 import com.noteflow.app.features.goals.domain.repository.GoalRepository
@@ -45,8 +46,10 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideNoteRepository(noteDao: NoteDao): NoteRepository =
-        NoteRepository(noteDao)
+    fun provideNoteRepository(
+        noteDao: NoteDao,
+        tagRepository: TagRepository
+    ): NoteRepository = NoteRepository(noteDao, tagRepository)
 
     @Provides
     @Singleton
@@ -55,8 +58,10 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideTaskRepository(taskDao: TaskDao): TaskRepository =
-        TaskRepository(taskDao)
+    fun provideTaskRepository(
+        taskDao: TaskDao,
+        tagRepository: TagRepository
+    ): TaskRepository = TaskRepository(taskDao, tagRepository)
 
     @Provides
     @Singleton
@@ -85,8 +90,10 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideGoalRepository(goalDao: GoalDao): GoalRepository =
-        GoalRepositoryImpl(goalDao)
+    fun provideGoalRepository(
+        goalDao: GoalDao,
+        tagRepository: TagRepository
+    ): GoalRepository = GoalRepositoryImpl(goalDao, tagRepository)
 
     @Provides
     @Singleton
