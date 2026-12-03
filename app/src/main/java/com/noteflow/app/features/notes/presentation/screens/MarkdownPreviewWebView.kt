@@ -2,6 +2,7 @@ package com.noteflow.app.features.notes.presentation.screens
 
 import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
+import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -11,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -22,16 +24,19 @@ import java.io.ByteArrayInputStream
 /**
  * وضع المعاينة: يعرض الملاحظة بقالب HTML/CSS/JS جوه WebView.
  *
- * القالب في `assets/markdown/markdown.html` وبيحمّل marked + DOMPurify + highlight.js،
- * وبيحمّل KaTeX وMermaid بشكل كسول بس لو المحتوى فيh معادلات أو رسمة.
+ * القالب في `assets/markdown/markdown.html` والتحويل بيتم في Kotlin (MarkdownHtml)،
  * كل حاجة محلية (مفيش شبكة): التحميل من الشبكة مقفول، وأي طلب خارجي بيرجع فاضي.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun MarkdownPreviewWebView(
     content: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onWikiClick: (String) -> Unit = {},
+    onTagClick: (String) -> Unit = {}
 ) {
+    val wikiCb by rememberUpdatedState(onWikiClick)
+    val tagCb by rememberUpdatedState(onTagClick)
     var pageReady by remember { mutableStateOf(false) }
     var webView by remember { mutableStateOf<WebView?>(null) }
 
@@ -67,6 +72,13 @@ fun MarkdownPreviewWebView(
                         }
                     }
                 }
+                addJavascriptInterface(object {
+                    @JavascriptInterface
+                    fun openWiki(name: String) { post { wikiCb(name) } }
+
+                    @JavascriptInterface
+                    fun openTag(name: String) { post { tagCb(name) } }
+                }, "NoteBridge")
                 loadUrl("file:///android_asset/markdown/markdown.html")
                 webView = this
             }
