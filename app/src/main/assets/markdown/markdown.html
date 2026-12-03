@@ -69,170 +69,19 @@
   .katex-display{direction:ltr}
   .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
 </style>
-<script src="marked.min.js"></script>
-<script src="dompurify.min.js"></script>
-<script src="highlight.min.js"></script>
 </head>
 <body>
 <div id="root"></div>
 <script>
 (function(){
-  marked.setOptions({gfm:true, breaks:true});
-
-  var CALLOUT_TYPES = {note:1,abstract:1,info:1,todo:1,tip:1,success:1,warning:1,
-    question:1,example:1,failure:1,danger:1,bug:1,quote:1};
-
-  function escapeHtml(s){
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function escapeHtml(t){
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
-
-  // 0) هايلايت Obsidian: ==نص== (بره بلوكات الكود)
-  function transformHighlight(md){
-    var lines = md.split('\n'), inFence = false;
-    for (var i = 0; i < lines.length; i++){
-      if (/^\s*(```|~~~)/.test(lines[i])){ inFence = !inFence; continue; }
-      if (inFence) continue;
-      lines[i] = lines[i].replace(/==([^=\n]+)==/g, '<mark>$1</mark>');
-    }
-    return lines.join('\n');
-  }
-
-  // 1) كول أوت Obsidian: > [!type] عنوان
-  function transformCallouts(md){
-    var lines = md.split('\n'), out = [], i = 0;
-    while (i < lines.length){
-      var m = lines[i].match(/^\s*>\s*\[!([A-Za-z]+)\][+-]?\s*(.*)$/);
-      if (!m){ out.push(lines[i]); i++; continue; }
-      var type = m[1].toLowerCase(), title = m[2] || m[1], body = [];
-      i++;
-      while (i < lines.length && /^\s*>/.test(lines[i])){
-        body.push(lines[i].replace(/^\s*>\s?/,'')); i++;
-      }
-      var cls = CALLOUT_TYPES[type] ? type : 'note';
-      out.push('<div class="callout '+cls+'"><span class="title">'+escapeHtml(title)+'</span>');
-      out.push(marked.parse(body.join('\n')));
-      out.push('</div>');
-    }
-    return out.join('\n');
-  }
-
-  // 2) مهام GFM: - [ ] / - [x]
-  function transformTasks(html){
-    return html.replace(/<li>\s*<input([^>]*)type="checkbox"([^>]*)>/g, function(_all, a, b){
-      var checked = /checked/.test(a + b);
-      return '<li class="task'+(checked?' done':'')+'"><span class="box">'+(checked?'✓':'')+'</span>';
-    });
-  }
-
-  // 3) روابط wiki ووسوم (العرض بس في المرحلة دي؛ الضغط في المرحلة الجاية)
-  function transformInline(html){
-    html = html.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function(_a, id, label){
-      return '<span class="wiki" data-wiki="'+escapeHtml(id)+'">'+escapeHtml(label||id)+'</span>';
-    });
-    html = html.replace(/(?<![A-Za-z0-9_&])#([\p{L}\p{N}_\-\/]+)/gu, function(_a, tag){
-      return '<span class="tag" data-tag="'+escapeHtml(tag)+'">#'+escapeHtml(tag)+'</span>';
-    });
-    return html;
-  }
-
-  function loadScript(src){
-    return new Promise(function(res, rej){
-      var s = document.createElement('script');
-      s.src = src; s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-  }
-  function loadStyle(href){
-    var l = document.createElement('link');
-    l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
-  }
-
-  var katexReady = false, mermaidReady = false;
-
-  function renderMath(){
-    var walker = document.createTreeWalker(document.getElementById('root'), NodeFilter.SHOW_TEXT);
-    var nodes = [], n;
-    while ((n = walker.nextNode())) if (/\$[^$]+\$/.test(n.nodeValue)) nodes.push(n);
-    nodes.forEach(function(node){
-      var parts = node.nodeValue.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
-      if (parts.length < 2) return;
-      var frag = document.createDocumentFragment();
-      parts.forEach(function(part){
-        var display = /^\$\$[\s\S]+\$\$$/.test(part);
-        var inline = !display && /^\$[^$]+\$$/.test(part);
-        if (!display && !inline){ frag.appendChild(document.createTextNode(part)); return; }
-        var tex = part.slice(display ? 2 : 1, part.length - (display ? 2 : 1));
-        var span = document.createElement(display ? 'div' : 'span');
-        try {
-          katex.render(tex, span, {displayMode: display, throwOnError: false});
-        } catch (e) {
-          span.textContent = part;
-        }
-        frag.appendChild(span);
-      });
-      node.parentNode.replaceChild(frag, node);
-    });
-  }
-
-  function renderMermaid(){
-    var blocks = document.querySelectorAll('#root pre > code.language-mermaid');
-    if (!blocks.length) return;
-    blocks.forEach(function(code){
-      var holder = document.createElement('div');
-      holder.className = 'mermaid';
-      holder.setAttribute('data-src', code.textContent);
-      code.parentNode.replaceWith(holder);
-    });
-    if (!mermaidReady){
-      mermaidReady = true;
-      loadScript('mermaid.min.js').then(function(){
-        mermaid.initialize({startOnLoad:false, theme:'dark', securityLevel:'strict'});
-        runMermaid();
-      });
-    } else {
-      runMermaid();
-    }
-  }
-
-  function runMermaid(){
-    var nodes = document.querySelectorAll('#root .mermaid[data-src]');
-    if (!nodes.length) return;
-    nodes.forEach(function(node){
-      var src = node.getAttribute('data-src');
-      node.removeAttribute('data-src');
-      try { node.textContent = src; } catch (e) {}
-    });
-    try { mermaid.run({nodes: document.querySelectorAll('#root .mermaid')}); } catch (e) {}
-  }
-
-  window.render = function(md){
+  window.renderHtml = function(html){
     var root = document.getElementById('root');
-    try {
-      var withCallouts = transformCallouts(transformHighlight(md || ''));
-      var html = marked.parse(withCallouts);
-      html = transformTasks(html);
-      html = transformInline(html);
-      root.innerHTML = DOMPurify.sanitize(html, {ADD_ATTR:['data-wiki','data-tag','data-src']});
-      root.querySelectorAll('pre code').forEach(function(el){
-        try { hljs.highlightElement(el); } catch (e) {}
-      });
-      var text = md || '';
-      if (/\$[^$]+\$/.test(text)){
-        if (!katexReady){
-          katexReady = true;
-          loadStyle('katex.min.css');
-          loadScript('katex.min.js').then(renderMath).catch(function(){});
-        } else {
-          renderMath();
-        }
-      }
-      if (/```mermaid/.test(text) && window.__mermaidAvailable === true) renderMermaid();
-    } catch (e) {
-      root.innerHTML = '<pre>' + escapeHtml(String(e && e.message ? e.message : e)) + '</pre>';
-    }
+    try { root.innerHTML = html || ''; }
+    catch (e) { root.innerHTML = '<pre>' + escapeHtml(e && e.message ? e.message : e) + '</pre>'; }
   };
-
-  window.render('');
 })();
 </script>
 </body>
