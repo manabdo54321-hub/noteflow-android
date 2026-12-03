@@ -24,7 +24,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import com.noteflow.app.core.crash.CrashReporter
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.animation.AnimatedVisibility
@@ -128,21 +130,26 @@ fun HomeScreen(
 
     var currentNoteId by remember { mutableStateOf(0L) }
     var showSavedBanner by remember { mutableStateOf(false) }
+    val lastSavedAt by noteViewModel.lastSavedAt.collectAsState()
+    val savedId by noteViewModel.savedNoteId.collectAsState()
+    // الحفظ بيتطلب فورًا مع كل تغيير، والتأخير البسيط نفسه جوه الـ ViewModel.
     LaunchedEffect(noteTitle, noteContent.text) {
-        if (noteTitle.isNotBlank()) {
-            kotlinx.coroutines.delay(1500)
-            noteViewModel.triggerAutoSave(noteTitle, noteContent.text, currentNoteId)
+        noteViewModel.triggerAutoSave(noteTitle, noteContent.text, currentNoteId)
+    }
+    // «تم الحفظ» بتظهر لما الحفظ يحصل فعلًا، مش بعد مؤقت.
+    LaunchedEffect(lastSavedAt) {
+        if (lastSavedAt != null) {
             showSavedBanner = true
-            kotlinx.coroutines.delay(3000)
+            kotlinx.coroutines.delay(2500)
             showSavedBanner = false
         }
     }
-    LaunchedEffect(noteTitle) {
-        if (noteTitle.isNotBlank() && currentNoteId == 0L) {
-            kotlinx.coroutines.delay(1600)
-            val saved = noteViewModel.notes.value.find { it.title == noteTitle }
-            if (saved != null) currentNoteId = saved.id
-        }
+    LaunchedEffect(savedId) {
+        if (savedId != null && currentNoteId == 0L) currentNoteId = savedId ?: 0L
+    }
+    // لو خرج من الصفحة بسرعة قبل التأخير، بنحفظ اللي مكتوب فورًا.
+    DisposableEffect(Unit) {
+        onDispose { noteViewModel.flushAutoSave() }
     }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -170,6 +177,7 @@ fun HomeScreen(
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(scrollState)) {
                     HomeTopBar(greeting, { showRightDrawer = true }, { showLeftDrawer = true }, onNavigateToStats, onNavigateToGraph)
                     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        CrashReportBanner()
                         Box(modifier = Modifier.graphicsLayer(alpha = writeAlpha)) {
                             HomeQuickWrite(
                                 noteTitle = noteTitle,
@@ -293,4 +301,49 @@ fun HomeScreen(
         if (showRightDrawer) HomeRightDrawer({ showRightDrawer = false }, onNavigateToSettings)
     }
     } // end CompositionLocalProvider
+}
+
+/**
+ * بيظهر بس لو فيه تقرير كراش محفوظ من مرة سابقة.
+ * الهدف: أي عيب يحصل، المستخدم يبقى معاه زرار يبعت بيه الـ stack trace بدل التخمين.
+ */
+@Composable
+private fun CrashReportBanner() {
+    val context = LocalContext.current
+    var report by remember { mutableStateOf(CrashReporter.read(context)) }
+    val current = report ?: return
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFFFF6B6B).copy(alpha = 0.12f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            "التطبيق وقع آخر مرة. التفاصيل محفوظة — ابعتها؟",
+            fontSize = 12.sp,
+            color = Color(0xFFFFB4B4),
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            "ابعت",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFFCABEFF),
+            modifier = Modifier.clickable {
+                runCatching { context.startActivity(CrashReporter.shareIntent(context, current)) }
+            }
+        )
+        Text(
+            "×",
+            fontSize = 14.sp,
+            color = Color(0xFFC8C5CD),
+            modifier = Modifier.clickable {
+                CrashReporter.clear(context)
+                report = null
+            }
+        )
+    }
 }
