@@ -9,6 +9,7 @@ data class Task(
     val dueDate: Long? = null,
     val pomodoroCount: Int = 0,
     val estimatedPomodoros: Int = 0,
+    val recurrence: Recurrence = Recurrence.NONE,
     val createdAt: Long = System.currentTimeMillis()
 )
 
