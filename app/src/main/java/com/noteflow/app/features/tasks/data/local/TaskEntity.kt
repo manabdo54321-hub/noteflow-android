@@ -15,6 +15,7 @@ data class TaskEntity(
     val priority: String,
     val dueDate: Long?,
     val pomodoroCount: Int,
+    val estimatedPomodoros: Int = 0,
     val createdAt: Long
 ) {
     fun toDomain() = Task(
@@ -25,6 +26,7 @@ data class TaskEntity(
         priority = TaskPriority.valueOf(priority),
         dueDate = dueDate,
         pomodoroCount = pomodoroCount,
+        estimatedPomodoros = estimatedPomodoros,
         createdAt = createdAt
     )
 
@@ -37,6 +39,7 @@ data class TaskEntity(
             priority = task.priority.name,
             dueDate = task.dueDate,
             pomodoroCount = task.pomodoroCount,
+            estimatedPomodoros = task.estimatedPomodoros,
             createdAt = task.createdAt
         )
     }
