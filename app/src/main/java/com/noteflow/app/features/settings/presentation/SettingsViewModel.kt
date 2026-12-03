@@ -69,6 +69,24 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun importVault(resolver: ContentResolver, treeUri: Uri) {
+        if (_busy.value) return
+        viewModelScope.launch {
+            _busy.value = true
+            _message.value = try {
+                val result = backupManager.importFromVault(resolver, treeUri)
+                if (result.notes == 0) {
+                    "مفيش ملاحظات جديدة اتضافت · يمكن كلها موجودة عندك بالفعل"
+                } else {
+                    "تم استيراد ${result.notes} ملاحظة من Obsidian"
+                }
+            } catch (e: Exception) {
+                "الاستيراد فشل: " + (e.message ?: "خطأ غير معروف")
+            }
+            _busy.value = false
+        }
+    }
+
     fun clearMessage() {
         _message.value = null
     }
