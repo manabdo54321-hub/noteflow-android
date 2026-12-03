@@ -42,6 +42,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val busy by viewModel.busy.collectAsState()
     val message by viewModel.message.collectAsState()
     var showImportConfirm by remember { mutableStateOf(false) }
+    var showVaultConfirm by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip")
@@ -53,6 +54,12 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) viewModel.import(context.contentResolver, uri)
+    }
+
+    val vaultLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) viewModel.importVault(context.contentResolver, uri)
     }
 
     val suggestedName = remember {
@@ -110,6 +117,14 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 enabled = !busy,
                 onClick = { showImportConfirm = true }
             )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Default.CreateNewFolder,
+                title = "استيراد مجلد Obsidian",
+                subtitle = "كل ملفات .md في المجلد، مع التاجات",
+                enabled = !busy,
+                onClick = { showVaultConfirm = true }
+            )
         }
 
         if (message != null) {
@@ -155,6 +170,32 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             color = TextSecondary.copy(alpha = 0.7f)
         )
         Spacer(modifier = Modifier.height(40.dp))
+    }
+
+    if (showVaultConfirm) {
+        AlertDialog(
+            onDismissRequest = { showVaultConfirm = false },
+            containerColor = SurfaceHigh,
+            title = { Text("استيراد مجلد Obsidian؟", color = Color.White) },
+            text = {
+                Text(
+                    "اختار مجلد الـ vault. هيتقرا كل ملف .md جواه (والمجلدات اللي تحته)، " +
+                        "والتاجات اللي في أول الملف بتتحول لـ #tag. مفيش ملاحظة موجودة هتتغير.",
+                    color = OnSurfaceVariant
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showVaultConfirm = false
+                    vaultLauncher.launch(null)
+                }) { Text("اختار المجلد", color = PrimaryColor) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showVaultConfirm = false }) {
+                    Text("إلغاء", color = TextSecondary)
+                }
+            }
+        )
     }
 
     if (showImportConfirm) {

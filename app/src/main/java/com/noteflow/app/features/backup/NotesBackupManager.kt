@@ -124,6 +124,37 @@ class NotesBackupManager @Inject constructor(
         return BackupCounts(importedNotes, importedTasks, importedGoals)
     }
 
+    /**
+     * استيراد مجلد Obsidian كامل: بيلف على كل ملفات .md ويحوّلها لملاحظات،
+     * وبيحوّل تاجات الـ front matter لـ #tag عشان نظام التاجات يلقطها.
+     * الاستيراد بيضيف بس — مفيش حذف ولا تعديل لأي ملاحظة موجودة.
+     */
+    suspend fun importFromVault(resolver: ContentResolver, treeUri: Uri): BackupCounts {
+        val existingTitles = noteRepository.getAllNotes().first()
+            .map { it.title.trim().lowercase(Locale.US) }
+            .toMutableSet()
+        var importedNotes = 0
+
+        val files = ObsidianVaultReader.read(resolver, treeUri)
+        files.forEach { file ->
+            val fallbackTitle = file.path.substringAfterLast('/').substringBeforeLast('.')
+            val parsed = ObsidianImportFormat.parse(file.text, fallbackTitle) ?: return@forEach
+            if (!existingTitles.add(parsed.title.trim().lowercase(Locale.US))) return@forEach
+            noteRepository.saveNote(
+                Note(
+                    id = 0,
+                    title = parsed.title,
+                    content = parsed.content,
+                    createdAt = parsed.createdAt,
+                    updatedAt = parsed.updatedAt
+                )
+            )
+            importedNotes++
+        }
+
+        return BackupCounts(notes = importedNotes)
+    }
+
     private fun tasksJson(tasks: List<Task>): String {
         val array = JSONArray()
         tasks.forEach { task ->
