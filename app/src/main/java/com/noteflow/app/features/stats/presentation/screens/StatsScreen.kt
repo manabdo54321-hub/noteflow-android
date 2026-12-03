@@ -76,7 +76,7 @@ private fun StatsHeader() {
 private fun StatsTitle() {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("stats_screen")) {
         Text("إحصائيات", fontSize = 11.sp, letterSpacing = 2.sp, color = OnSurfaceVariant)
-        Text("الأداء والإنتاجية", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Text("الأداء والإنتاجية", fontSize = com.noteflow.app.ui.theme.NfHeading.H1, fontWeight = FontWeight.Bold, color = Color.White)
         Spacer(modifier = Modifier.height(8.dp))
         Box(modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(SurfaceColor).padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text("آخر 7 أيام", fontSize = 13.sp, color = OnSurfaceVariant)

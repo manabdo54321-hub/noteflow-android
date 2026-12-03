@@ -80,7 +80,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
             .padding(horizontal = 20.dp)
     ) {
         Spacer(modifier = Modifier.height(24.dp))
-        Text("الإعدادات", fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Color.White)
+        Text("الإعدادات", fontWeight = FontWeight.Bold, fontSize = com.noteflow.app.ui.theme.NfHeading.H1, color = Color.White)
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             "بياناتك على الجهاز. خُد نسخة احتياطية بانتظام.",

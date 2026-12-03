@@ -341,7 +341,7 @@ internal fun TasksFullScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onClos
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             Spacer(modifier = Modifier.statusBarsPadding())
             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("المهام", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
+                Text("المهام", fontSize = com.noteflow.app.ui.theme.NfHeading.H1, fontWeight = FontWeight.Bold, color = PrimaryColor)
                 IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = null, tint = OnSurfaceVariant) }
             }
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
