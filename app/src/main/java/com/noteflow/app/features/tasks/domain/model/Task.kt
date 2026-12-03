@@ -8,6 +8,7 @@ data class Task(
     val priority: TaskPriority = TaskPriority.MEDIUM,
     val dueDate: Long? = null,
     val pomodoroCount: Int = 0,
+    val estimatedPomodoros: Int = 0,
     val createdAt: Long = System.currentTimeMillis()
 )
 
