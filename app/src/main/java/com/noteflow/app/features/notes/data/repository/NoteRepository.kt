@@ -3,6 +3,7 @@ package com.noteflow.app.features.notes.data.repository
 import com.noteflow.app.features.notes.data.local.NoteDao
 import com.noteflow.app.features.notes.data.local.NoteEntity
 import com.noteflow.app.features.notes.data.local.NoteLinkEntity
+import com.noteflow.app.features.habits.domain.HabitNoteBlock
 import com.noteflow.app.features.notes.domain.DailyNoteDates
 import com.noteflow.app.features.notes.domain.NoteLinkExtractor
 import com.noteflow.app.features.notes.presentation.templates.MarkdownTemplates
@@ -66,6 +67,15 @@ class NoteRepository @Inject constructor(
             ?: return 0L
         val content = MarkdownTemplates.render(template, DailyNoteDates.labelOf(dateKey))
         return saveNote(Note(title = title, content = content, dailyDate = dateKey))
+    }
+
+    /**
+     * بيحدّث سطر العادات جوه ملاحظة اليوم لو موجودة، من غير ما يلمس باقي النص.
+     */
+    suspend fun applyHabitSummary(dateKey: String, completedNames: List<String>) {
+        val note = noteDao.getNoteByDailyDate(dateKey)?.toDomain() ?: return
+        val updated = HabitNoteBlock.render(note.content, completedNames, DailyNoteDates.labelOf(dateKey))
+        if (updated != note.content) saveNote(note.copy(content = updated))
     }
 
     suspend fun findDailyNote(dateKey: String): Note? =
