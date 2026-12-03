@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.noteflow.app.core.database.AppDatabase
 import com.noteflow.app.features.notes.data.local.NoteDao
 import com.noteflow.app.features.notes.data.repository.NoteRepository
+import com.noteflow.app.features.tasks.data.local.SubtaskDao
 import com.noteflow.app.features.tasks.data.local.TaskDao
 import com.noteflow.app.features.tasks.data.repository.TaskRepository
 import com.noteflow.app.features.timer.data.local.SessionDao
@@ -47,7 +48,8 @@ object AppModule {
             AppDatabase.MIGRATION_8_9,
             AppDatabase.MIGRATION_9_10,
             AppDatabase.MIGRATION_10_11,
-            AppDatabase.MIGRATION_11_12
+            AppDatabase.MIGRATION_11_12,
+            AppDatabase.MIGRATION_12_13
         )
         .build()
 
@@ -86,8 +88,14 @@ object AppModule {
     @Singleton
     fun provideTaskRepository(
         taskDao: TaskDao,
+        subtaskDao: SubtaskDao,
         tagRepository: TagRepository
-    ): TaskRepository = TaskRepository(taskDao, tagRepository)
+    ): TaskRepository = TaskRepository(taskDao, subtaskDao, tagRepository)
+
+    @Provides
+    @Singleton
+    fun provideSubtaskDao(database: AppDatabase): SubtaskDao =
+        database.subtaskDao()
 
     @Provides
     @Singleton
