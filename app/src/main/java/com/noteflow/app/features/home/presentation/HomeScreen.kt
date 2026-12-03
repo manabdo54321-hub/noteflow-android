@@ -219,7 +219,8 @@ fun HomeScreen(
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(140.dp))
+                    // مساحة تحت آخر كارت عشان الشريط السفلي ما يغطيهوش (كانت 140 وبتسيب فراغ كبير).
+                    Spacer(modifier = Modifier.height(96.dp))
                 }
 
                 Column(modifier = Modifier.align(Alignment.BottomCenter)) {
