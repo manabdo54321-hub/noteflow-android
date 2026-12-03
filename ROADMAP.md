@@ -28,7 +28,8 @@
 - مزامنة سحابية أو حساب مستخدم (الشاشة القديمة كانت بتوهم بوجودها، اتشالت).
 - Export PDF، استيراد من Obsidian/Notion، Daily Notes، قوالب، Slash Commands، Canvas، تتبع عادات، Widgets.
 - شاشة «عالم البناء» ما زالت placeholder.
-- صفر اختبارات آلية (unit/UI)، ومفيش release build موقّع ولا `minifyEnabled`.
+- اختبارات وحدة موجودة لمنطق النسخ الاحتياطي بس (6 اختبارات)، مفيش UI tests.
+- release build بقى بيعمل R8، لكن لسه غير موقّع لأن مفتاح التوقيع مش موجود.
 - جدول `note_links` مش موجود؛ الروابط بتتحسب باستعلام LIKE.
 
 ## ٢. قواعد ثابتة (من تجربة أخطاء حقيقية)
@@ -45,15 +46,20 @@
 - [x] migrations حقيقية بدل المسح التلقائي
 - [x] تصدير/استيراد Markdown zip
 - [x] إشعار وخدمة أمامية للتايمر
-- [x] شيل الكود الميت (`GraphEngine`, `MarkdownEngine`, `ObsidianTextEngine`) و`noteflow_src.zip`
+- [x] شيل الكود الميت (`GraphEngine` + ملفات الـ Canvas Graph) و`noteflow_src.zip`
+  (`MarkdownEngine` و`ObsidianTextEngine` فضلوا لأنهم مستخدمين فعلاً في شاشة الملاحظة والـ Toolbar)
 - [x] شاشة إعدادات حقيقية
 - [ ] تجربة يدوية على Android 11 و 13 (ملاحظة عربي/إنجليزي، autosave، بحث، تايمر في الخلفية، استيراد)
 
-### المرحلة ٢ — جاهزية الإطلاق
-- [ ] release build موقّع + `minifyEnabled` + `shrinkResources`
-- [ ] مفتاح Groq من GitHub Secrets في الـ workflow
-- [ ] `versionCode` صحيح (fetch-depth: 0 أو رقم يدوي)
-- [ ] اختبارات unit للـ backup والـ tags، وlint نضيف
+### المرحلة ٢ — جاهزية الإطلاق (خلاص شغل الكود، ناقصها مفتاح وقرار من المستخدم)
+- [x] release build بـ `minifyEnabled` + `shrinkResources` + `proguard-rules.pro`
+- [x] `signingConfig` بيقرا من `keystore.properties` أو من env (تفاصيل في `RELEASE.md`)
+- [x] مفتاح Groq من GitHub Secrets في الـ workflow
+- [x] `versionCode` من عدد الكوميتات مع fallback (و`fetch-depth: 0` موجود)
+- [x] اختبارات unit للـ backup + lint في CI على كل push/PR
+- [x] إشعار التايمر: قناة إشعار عالية الأهمية للإنهاء + منبه دقيق (Doze) + الجلسة بتترجع بعد قتل التطبيق
+- [ ] **قرار المستخدم**: توليد مفتاح التوقيع (`keytool`) وحفظه — الخطوات في `RELEASE.md`
+- [ ] تجربة APK الـ release على جهاز حقيقي (R8 بيشيل كود، فلازم تجربة)
 - [ ] أيقونة ٥١٢×٥١٢ + لقطات شاشة + سياسة خصوصية
 
 ### المرحلة ٣ — قيمة المستخدم

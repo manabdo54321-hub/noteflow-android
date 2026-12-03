@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,12 +7,42 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-val commitCount = try {
-    val process = Runtime.getRuntime().exec(arrayOf("git", "rev-list", "--count", "HEAD"))
-    process.inputStream.bufferedReader().readText().trim().toInt()
+// رقم الإصدار = عدد الكوميتات، فبيزيد لوحده مع كل بناء.
+// لو git مش متاح (بناء من zip مثلاً) بنرجع لرقم من gradle.properties،
+// لأن رقم الإصدار ممنوع ينزل عن اللي قبله وإلا Google Play بيرفض الرفع.
+val fallbackVersionCode = providers.gradleProperty("noteflow.versionCodeFallback")
+    .orNull?.toIntOrNull() ?: 1000
+
+val commitCount: Int = try {
+    val process = ProcessBuilder("git", "rev-list", "--count", "HEAD")
+        .directory(rootDir)
+        .redirectErrorStream(true)
+        .start()
+    val out = process.inputStream.bufferedReader().readText().trim()
+    if (process.waitFor() == 0) out.toIntOrNull() ?: fallbackVersionCode else fallbackVersionCode
 } catch (e: Exception) {
-    1
+    fallbackVersionCode
 }
+
+// مفاتيح التوقيع بتتقري من keystore.properties (مش مرفوع على git)
+// أو من متغيرات البيئة في GitHub Actions. مفيش مفتاح = release غير موقّع،
+// والبناء بيكمل عادي (مفيد في CI للتأكد إن R8 شغال).
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+fun signingValue(prop: String, env: String): String? =
+    keystoreProps.getProperty(prop)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+
+val releaseStorePath = signingValue("storeFile", "NOTEFLOW_KEYSTORE_PATH")
+val releaseStorePassword = signingValue("storePassword", "NOTEFLOW_KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingValue("keyAlias", "NOTEFLOW_KEY_ALIAS")
+val releaseKeyPassword = signingValue("keyPassword", "NOTEFLOW_KEY_PASSWORD")
+val hasReleaseSigning = releaseStorePath != null && releaseStorePassword != null &&
+    releaseKeyAlias != null && releaseKeyPassword != null &&
+    rootProject.file(releaseStorePath).exists()
 
 val groqKey = providers.gradleProperty("groq_api_key").orElse("").get()
 
@@ -24,10 +56,36 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = commitCount
-        versionName = "1.${commitCount}"
+        versionName = "1.$commitCount"
         buildConfigField("String", "GROQ_API_KEY", "\"$groqKey\"")
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStorePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.findByName("release")
+        }
+        debug {
+            isMinifyEnabled = false
+        }
+    }
 
     buildFeatures {
         compose = true
