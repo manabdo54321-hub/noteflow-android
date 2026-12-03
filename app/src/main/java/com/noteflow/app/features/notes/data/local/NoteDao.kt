@@ -12,6 +12,15 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :id")
     suspend fun getNoteById(id: Long): NoteEntity?
 
+    @Query("SELECT * FROM notes WHERE dailyDate = :dailyDate LIMIT 1")
+    suspend fun getNoteByDailyDate(dailyDate: String): NoteEntity?
+
+    @Query("SELECT * FROM notes WHERE title = :title LIMIT 1")
+    suspend fun getNoteByTitle(title: String): NoteEntity?
+
+    @Query("UPDATE notes SET dailyDate = :dailyDate WHERE id = :id")
+    suspend fun setDailyDate(id: Long, dailyDate: String)
+
     @Query("SELECT * FROM notes WHERE title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%'")
     fun searchNotes(query: String): Flow<List<NoteEntity>>
 
