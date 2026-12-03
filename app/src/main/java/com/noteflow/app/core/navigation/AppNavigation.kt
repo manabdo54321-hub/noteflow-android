@@ -88,7 +88,8 @@ fun AppNavigation(
                     noteId = 0L,
                     onBack = { navController.popBackStack() },
                     onNavigateToNote = { targetId -> navController.navigate("note/$targetId") },
-                    onOpenDailyNoteDate = { dateKey -> dailyNoteViewModel.openDailyNote(dateKey) }
+                    onOpenDailyNoteDate = { dateKey -> dailyNoteViewModel.openDailyNote(dateKey) },
+                    onOpenTags = { navController.navigate("tags") }
                 )
             }
             composable("notes") {
@@ -106,7 +107,8 @@ fun AppNavigation(
                     noteId = id,
                     onBack = { navController.popBackStack() },
                     onNavigateToNote = { targetId -> navController.navigate("note/$targetId") },
-                    onOpenDailyNoteDate = { dateKey -> dailyNoteViewModel.openDailyNote(dateKey) }
+                    onOpenDailyNoteDate = { dateKey -> dailyNoteViewModel.openDailyNote(dateKey) },
+                    onOpenTags = { navController.navigate("tags") }
                 )
             }
             composable("tasks") {
