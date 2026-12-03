@@ -395,7 +395,8 @@ internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowL
 
 @Composable
 internal fun HomeLeftDrawer(onClose: () -> Unit, onNavigateToNotes: () -> Unit, onNavigateToTasks: () -> Unit, onNavigateToTimer: () -> Unit, onNavigateToStats: () -> Unit,
-    onNavigateToGraph: () -> Unit = {}, onNavigateToWorld: () -> Unit) {
+    onNavigateToGraph: () -> Unit = {}, onNavigateToWorld: () -> Unit,
+    onNavigateToGoals: () -> Unit = {}, onNavigateToTags: () -> Unit = {}, onNavigateToArchive: () -> Unit = {}) {
     Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)).clickable { onClose() })
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
     Column(modifier = Modifier.fillMaxHeight().width(280.dp).background(Color(0xFF1C1B1B)).statusBarsPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -406,15 +407,16 @@ internal fun HomeLeftDrawer(onClose: () -> Unit, onNavigateToNotes: () -> Unit, 
         DrawerItem(Icons.Default.CheckCircle, "المهام") { onClose(); onNavigateToTasks() }
         DrawerItem(Icons.Default.Timer, "التايمر") { onClose(); onNavigateToTimer() }
         DrawerItem(Icons.Default.BarChart, "الإحصائيات") { onClose(); onNavigateToStats() }
+        DrawerItem(Icons.Default.Flag, "الأهداف") { onClose(); onNavigateToGoals() }
         SimpleDivider(color = OutlineVariant.copy(alpha = 0.3f), verticalPadding = 8)
         Text("إضافات", fontSize = 11.sp, letterSpacing = 2.sp, color = PrimaryColor, fontWeight = FontWeight.Bold)
     }
         Spacer(modifier = Modifier.height(8.dp))
-        DrawerItem(Icons.Default.AccountTree, "خريطة الروابط") { onClose() }
-        DrawerItem(Icons.Default.Tag, "الوسوم") { onClose() }
-        DrawerItem(Icons.Default.Archive, "الأرشيف") { onClose() }
+        DrawerItem(Icons.Default.AccountTree, "خريطة الروابط", comingSoon = true) { onClose() }
+        DrawerItem(Icons.Default.Tag, "الوسوم") { onClose(); onNavigateToTags() }
+        DrawerItem(Icons.Default.Archive, "الأرشيف") { onClose(); onNavigateToArchive() }
         DrawerItem(Icons.Default.Forest, "عالم البناء") { onClose(); onNavigateToWorld() }
-        DrawerItem(Icons.Default.FileDownload, "تصدير") { onClose() }
+        DrawerItem(Icons.Default.FileDownload, "تصدير", comingSoon = true) { onClose() }
     }
 }
 
@@ -435,22 +437,44 @@ internal fun HomeRightDrawer(onClose: () -> Unit, onNavigateToSettings: () -> Un
         SimpleDivider(color = OutlineVariant.copy(alpha = 0.3f), verticalPadding = 4)
         Text("الإعدادات", fontSize = 11.sp, letterSpacing = 2.sp, color = PrimaryColor, fontWeight = FontWeight.Bold)
         DrawerItem(Icons.Default.Settings, "إعدادات التطبيق") { onClose(); onNavigateToSettings() }
-        DrawerItem(Icons.Default.Palette, "المظهر والألوان") { onClose() }
-        DrawerItem(Icons.Default.Notifications, "الإشعارات") { onClose() }
-        DrawerItem(Icons.Default.Security, "الأمان") { onClose() }
-        DrawerItem(Icons.Default.Sync, "المزامنة") { onClose() }
+        DrawerItem(Icons.Default.Palette, "المظهر والألوان", comingSoon = true) { onClose() }
+        DrawerItem(Icons.Default.Notifications, "الإشعارات", comingSoon = true) { onClose() }
+        DrawerItem(Icons.Default.Security, "الأمان", comingSoon = true) { onClose() }
+        DrawerItem(Icons.Default.Sync, "المزامنة", comingSoon = true) { onClose() }
         SimpleDivider(color = OutlineVariant.copy(alpha = 0.3f), verticalPadding = 4)
-        DrawerItem(Icons.Default.Logout, "تسجيل الخروج", tint = Color(0xFFFF6B6B)) { onClose() }
+        DrawerItem(Icons.Default.Logout, "تسجيل الخروج", tint = Color(0xFFFF6B6B), comingSoon = true) { onClose() }
     }
     }
 }
 
 @Composable
-internal fun DrawerItem(icon: ImageVector, label: String, tint: Color = OnSurfaceVariant, onClick: () -> Unit) {
+internal fun DrawerItem(
+    icon: ImageVector,
+    label: String,
+    tint: Color = OnSurfaceVariant,
+    comingSoon: Boolean = false,
+    onClick: () -> Unit
+) {
     Row(modifier = Modifier.fillMaxWidth().testTag("drawer_$label").clip(RoundedCornerShape(10.dp)).clickable { onClick() }.padding(horizontal = 12.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
-        Text(label, color = if (tint == OnSurfaceVariant) OnSurface else tint, fontSize = 15.sp)
+        Text(
+            label,
+            color = if (tint == OnSurfaceVariant) OnSurface else tint,
+            fontSize = 15.sp,
+            modifier = Modifier.weight(1f)
+        )
+        if (comingSoon) {
+            // «قريبًا» بدل no-op صامت: المستخدم يفهم إن الميزة جاية.
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(PrimaryColor.copy(alpha = 0.15f))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            ) {
+                Text("قريبًا", color = PrimaryColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
 
