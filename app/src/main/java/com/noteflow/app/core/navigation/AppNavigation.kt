@@ -36,7 +36,9 @@ private val BgColor = Color(0xFF131313)
 @Composable
 fun AppNavigation(
     isFirstTime: Boolean = false,
-    onOnboardingFinished: () -> Unit = {}
+    onOnboardingFinished: () -> Unit = {},
+    /** شاشة البداية؛ الاختبارات بتحددها من الـintent، والاستخدام العادي "home". */
+    startRoute: String = "home"
 ) {
     val navController = rememberNavController()
     val timerViewModel: TimerViewModel = hiltViewModel()
@@ -55,7 +57,7 @@ fun AppNavigation(
     Scaffold(containerColor = BgColor) { padding ->
         NavHost(
             navController = navController,
-            startDestination = "home",
+            startDestination = startRoute,
             modifier = Modifier.padding(padding)
         ) {
             composable("home") {
@@ -78,6 +80,15 @@ fun AppNavigation(
                     onOpenHabits = { navController.navigate("habits") },
                     onOpenCanvas = { navController.navigate("canvas") },
                     timerViewModel = timerViewModel
+                )
+            }
+            // راوت مباشر لمحرر ملاحظة جديدة — الاختبارات بتفتحه من غير درج ولا قائمة.
+            composable("editor") {
+                NoteDetailScreen(
+                    noteId = 0L,
+                    onBack = { navController.popBackStack() },
+                    onNavigateToNote = { targetId -> navController.navigate("note/$targetId") },
+                    onOpenDailyNoteDate = { dateKey -> dailyNoteViewModel.openDailyNote(dateKey) }
                 )
             }
             composable("notes") {
