@@ -86,7 +86,14 @@ fun AppNavigation(
             composable("editor") {
                 NoteDetailScreen(
                     noteId = 0L,
-                    onBack = { navController.popBackStack() },
+                    onBack = {
+                        // "editor" ممكن يبقى هو البداية (الاختبارات): ساعتها الرجوع للرئيسية بدل شاشة فاضية.
+                        if (navController.previousBackStackEntry == null) {
+                            navController.navigate("home") { popUpTo("editor") { inclusive = true } }
+                        } else {
+                            navController.popBackStack()
+                        }
+                    },
                     onNavigateToNote = { targetId -> navController.navigate("note/$targetId") },
                     onOpenDailyNoteDate = { dateKey -> dailyNoteViewModel.openDailyNote(dateKey) },
                     onOpenTags = { navController.navigate("tags") }
