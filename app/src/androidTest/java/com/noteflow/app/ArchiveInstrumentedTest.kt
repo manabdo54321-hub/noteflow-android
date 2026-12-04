@@ -3,6 +3,7 @@ package com.noteflow.app
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -32,6 +33,12 @@ class ArchiveInstrumentedTest {
     fun archivedNoteAppearsInArchiveAndCanBeRestored() {
         hilt.inject()
         awaitTrue(30_000) { compose.tagExists("tb_bold") }
+
+        // لازم يبقى فيه محتوى عشان الملاحظة تتحفظ وتتأرشف (الملاحظة الفاضية مبتتسجلش).
+        compose.onAllNodesWithText("اكتب أفكارك هنا...")[0].performTextInput("ملاحظة للأرشيف")
+        awaitTrue(15_000) {
+            compose.onAllNodesWithText("✅ تم الحفظ").fetchSemanticsNodes().isNotEmpty()
+        }
 
         compose.clickDesc("خيارات الملاحظة")
         awaitTrue(15_000) {
