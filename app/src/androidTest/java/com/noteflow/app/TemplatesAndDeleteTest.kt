@@ -59,6 +59,6 @@ class TemplatesAndDeleteTest {
         }
         compose.onAllNodesWithText("حذف")[0].performClick()
 
-        awaitTrue(20_000) { compose.tagExists("notes_screen") }
+        awaitTrue(20_000) { compose.tagExists("home_menu") }
     }
 }
