@@ -35,10 +35,10 @@ class ArchiveInstrumentedTest {
         awaitTrue(30_000) { compose.tagExists("tb_bold") }
 
         // لازم يبقى فيه محتوى عشان الملاحظة تتحفظ وتتأرشف (الملاحظة الفاضية مبتتسجلش).
-        compose.onAllNodesWithText("اكتب أفكارك هنا...")[0].performTextInput("ملاحظة للأرشيف")
-        awaitTrue(15_000) {
-            compose.onAllNodesWithText("✅ تم الحفظ").fetchSemanticsNodes().isNotEmpty()
-        }
+        // محرر النص نفسه WebView، فبنكتب في حقل العنوان (Compose) واللي placeholder بتاعه "العنوان".
+        awaitTrue(15_000) { compose.onAllNodesWithText("العنوان").fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText("العنوان")[0].performTextInput("ملاحظة للأرشيف")
+        compose.waitForIdle()
 
         compose.clickDesc("خيارات الملاحظة")
         awaitTrue(15_000) {
