@@ -3,7 +3,11 @@ package com.noteflow.app
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -43,9 +47,28 @@ class TaskCompleteAndDeleteTest {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.clickDesc("إكمال المهمة: $title")
-
-        compose.onAllNodesWithText("المكتملة")[0].performClick()
+        // الضغطة الأولى ممكن تضيع وقت الأنيميشن بعد الحفظ، فبنعيدها لحد ما المهمة تتكمّل فعلًا.
+        // الدليل الوحيد على الإكمال: عنصر "إلغاء إكمال المهمة" ظاهر في تاب المكتملة.
+        // الضغط على الإكمال بيتعاد بس طول ما العنصر لسه "إكمال" (لو قديم، التبديل بيدّي نفس النتيجة).
+        var lastCompleteClick = 0L
+        compose.awaitOrDump("task-complete", 30_000) {
+            val now = System.currentTimeMillis()
+            when {
+                compose.descExists("إلغاء إكمال المهمة: $title") -> true
+                // بنضغط الإكمال مرة، وبعدها نروح لتاب المكتملة (قايمة اليوم ممكن تفضل ظاهرة قديمة).
+                compose.descExists("إكمال المهمة: $title") && now - lastCompleteClick > 6_000 -> {
+                    lastCompleteClick = now
+                    compose.semanticClickDesc("إكمال المهمة: $title")
+                    false
+                }
+                else -> {
+                    runCatching {
+                        compose.onAllNodesWithText("المكتملة")[0].performSemanticsAction(SemanticsActions.OnClick)
+                    }
+                    false
+                }
+            }
+        }
         awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
@@ -55,9 +78,18 @@ class TaskCompleteAndDeleteTest {
             compose.onAllNodesWithText("متأكد إنك عايز تحذف", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onAllNodesWithText("حذف")[0].performClick()
-        awaitTrue(20_000) {
-            compose.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()
+        // زرار التأكيد: عنصر نصه "حذف" وقابل للضغط (مش أي عنصر بنفس النص). بنكرر الضغط طول ما الديالوج ظاهر،
+        // والصف مفروض يختفي بعد ما الديالوج يقفل.
+        compose.awaitOrDump("task-delete", 25_000) {
+            val dialogUp = compose.onAllNodesWithText("متأكد إنك عايز تحذف", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+            if (dialogUp) {
+                runCatching {
+                    compose.onAllNodes(hasText("حذف") and hasClickAction())[0]
+                        .performSemanticsAction(SemanticsActions.OnClick)
+                }
+            }
+            !dialogUp && compose.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()
         }
     }
 }

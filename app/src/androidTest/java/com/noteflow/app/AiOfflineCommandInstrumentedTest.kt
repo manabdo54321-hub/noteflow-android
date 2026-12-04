@@ -6,7 +6,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
+import com.noteflow.app.features.ai.data.AiRepository
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,15 +30,20 @@ class AiOfflineCommandInstrumentedTest {
     @get:Rule(order = 2)
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @Inject lateinit var aiRepository: AiRepository
+
     @Test
     fun addTaskCommandRunsOfflineWithoutKey() {
         hilt.inject()
+        // "من غير مفتاح" بجد: البناء ممكن يكون فيه مفتاح Groq، وساعتها الأمر كان بيروح للشبكة.
+        aiRepository.apiKeyOverride = ""
         awaitTrue(25_000) { compose.tagExists("ai_input") }
 
         compose.onNodeWithTag("ai_input").performTextInput("أضف مهمة من الاختبار")
-        compose.clickTag("ai_send")
+        awaitTrue(10_000) { compose.tagExists("ai_send") }
+        compose.semanticClickTag("ai_send")
 
-        awaitTrue(25_000) {
+        compose.awaitOrDump("ai-offline", 25_000) {
             compose.onAllNodesWithText("نفّذت الأمر من غير AI", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }

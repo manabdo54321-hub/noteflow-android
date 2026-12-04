@@ -45,7 +45,10 @@ class TimerInstrumentedTest {
         compose.clickTag("timer_toggle")
         awaitTrue(10_000) { compose.tagExists("timer_stop") }
 
+        // زرار الإيقاف بيفتح تأكيد؛ الجلسة مبتتوقفش غير بعد الضغط على "إيقاف" في الديالوج.
         compose.clickTag("timer_stop")
+        awaitTrue(10_000) { compose.tagExists("timer_confirm_ok") }
+        compose.clickTag("timer_confirm_ok")
         awaitTrue(15_000) { !compose.tagExists("timer_stop") }
         awaitTrue(10_000) { compose.tagExists("timer_toggle") }
     }

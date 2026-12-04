@@ -98,7 +98,7 @@ class NoteViewModel @Inject constructor(
 
     private val newNoteIds = NewNoteIdTracker()
 
-    private suspend fun doSave(title: String, content: String, requestedId: Long): Long {
+    private suspend fun doSave(title: String, content: String, requestedId: Long, archive: Boolean = false): Long {
         // الملاحظة الجديدة بتيجي هنا بـ id = 0 في كل حفظ تلقائي: بعد أول حفظ بنكمل على نفس الصف.
         val id = newNoteIds.resolve(requestedId)
         val now = System.currentTimeMillis()
@@ -109,7 +109,7 @@ class NoteViewModel @Inject constructor(
             content = content,
             createdAt = existingNote?.createdAt ?: now,
             updatedAt = now,
-            archivedAt = existingNote?.archivedAt
+            archivedAt = if (archive) now else existingNote?.archivedAt
         )
         val result = saveNoteUseCase(note)
         val newId = result.getOrNull() ?: id
@@ -148,6 +148,26 @@ class NoteViewModel @Inject constructor(
         viewModelScope.launch {
             repository.getBacklinks(noteTitle, noteId).collect {
                 _backlinks.value = it
+            }
+        }
+    }
+
+    /**
+     * أرشفة ملاحظة لسه جديدة (المحرر مش لاقيها في القايمة لأن الـ id لسه 0):
+     * بنحفظها الأول (أو نستخدم الـ id اللي اتحفظ بالفعل) وبعدين نأرشفها.
+     */
+    fun saveAndArchive(title: String, content: String) {
+        pending = null
+        viewModelScope.launch {
+            // الشاشة بتقفل فورًا بعد الأرشفة وبتمسح الـViewModel، فالحفظ لازم يكمل حتى لو الـscope اتلغى.
+            // والملاحظة بتتسجل مؤرشفة من أول insert (من غير خطوة تانية ممكن تتقطع).
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                val knownId = _savedNoteId.value ?: 0L
+                if (NoteTitle.hasSomethingToSave(title, content)) {
+                    doSave(title, content, knownId, archive = true)
+                } else if (knownId != 0L) {
+                    repository.archiveNote(knownId)
+                }
             }
         }
     }

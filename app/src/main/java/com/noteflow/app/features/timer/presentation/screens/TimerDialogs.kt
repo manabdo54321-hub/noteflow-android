@@ -152,7 +152,7 @@ internal fun TimerConfirmDialog(title: String, message: String, confirmText: Str
     AlertDialog(onDismissRequest = onDismiss, containerColor = SurfaceColor,
         title = { Text(title, color = Color.White, fontWeight = FontWeight.Bold) },
         text = { Text(message, color = OnSurfaceVariant) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirmText, color = Color(0xFFFF6B6B), fontWeight = FontWeight.Bold) } },
+        confirmButton = { TextButton(onClick = onConfirm, modifier = Modifier.testTag("timer_confirm_ok")) { Text(confirmText, color = Color(0xFFFF6B6B), fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(dismissText, color = PrimaryColor) } }
     )
 }
