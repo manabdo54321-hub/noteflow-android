@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.noteflow.app.features.export.NotePdfExporter
 import com.noteflow.app.features.notes.data.repository.NoteRepository
+import com.noteflow.app.features.notes.domain.NewNoteIdTracker
 import com.noteflow.app.features.notes.domain.NoteTitle
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.domain.usecase.GetNotesUseCase
@@ -95,7 +96,11 @@ class NoteViewModel @Inject constructor(
         }
     }
 
-    private suspend fun doSave(title: String, content: String, id: Long): Long {
+    private val newNoteIds = NewNoteIdTracker()
+
+    private suspend fun doSave(title: String, content: String, requestedId: Long): Long {
+        // الملاحظة الجديدة بتيجي هنا بـ id = 0 في كل حفظ تلقائي: بعد أول حفظ بنكمل على نفس الصف.
+        val id = newNoteIds.resolve(requestedId)
         val now = System.currentTimeMillis()
         val existingNote = if (id != 0L) _notes.value.find { it.id == id } else null
         val note = Note(
@@ -108,6 +113,7 @@ class NoteViewModel @Inject constructor(
         )
         val result = saveNoteUseCase(note)
         val newId = result.getOrNull() ?: id
+        result.getOrNull()?.let { newNoteIds.onSaved(it) }
         if (_savedNoteId.value == null && newId != 0L) {
             _savedNoteId.value = newId
         }
