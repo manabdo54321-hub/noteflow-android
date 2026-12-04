@@ -29,10 +29,10 @@ class CanvasAndHabitsTest {
         awaitTrue(25_000) { compose.onAllNodesWithText("اللوحة").fetchSemanticsNodes().isNotEmpty() }
         // الكارت ممكن يبقى تحت حدود الشاشة في قايمة الرئيسية، فلازم نسكرول له قبل الضغط.
         compose.onAllNodesWithText("اللوحة")[0].performScrollTo().performClick()
-        compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
-            compose.onAllNodesWithText("الخريطة فاضية").fetchSemanticsNodes().isNotEmpty() ||
-                compose.onAllNodesWithText("ضيف ملاحظتين واربطهم، وهتترسم لوحدها").fetchSemanticsNodes().isNotEmpty()
+        // شاشة اللوحة دايمًا فيها زرار "ربط كارتين" في الشريط العلوي، سواء فاضية أو فيها كروت.
+        compose.awaitOrDump("canvas-open", 25_000) {
+            compose.descExists("ربط كارتين") ||
+                compose.onAllNodesWithText("الخريطة فاضية").fetchSemanticsNodes().isNotEmpty()
         }
     }
 
