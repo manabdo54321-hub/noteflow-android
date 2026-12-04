@@ -146,6 +146,19 @@ class NoteViewModel @Inject constructor(
         }
     }
 
+    /**
+     * أرشفة ملاحظة لسه جديدة (المحرر مش لاقيها في القايمة لأن الـ id لسه 0):
+     * بنحفظها الأول (أو نستخدم الـ id اللي اتحفظ بالفعل) وبعدين نأرشفها.
+     */
+    fun saveAndArchive(title: String, content: String) {
+        pending = null
+        viewModelScope.launch {
+            val knownId = _savedNoteId.value ?: 0L
+            val id = if (NoteTitle.hasSomethingToSave(title, content)) doSave(title, content, knownId) else knownId
+            if (id != 0L) repository.archiveNote(id)
+        }
+    }
+
     fun archiveNote(note: Note) {
         viewModelScope.launch { repository.archiveNote(note.id) }
     }
