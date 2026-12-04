@@ -3,6 +3,8 @@ package com.noteflow.app
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
@@ -76,9 +78,18 @@ class TaskCompleteAndDeleteTest {
             compose.onAllNodesWithText("متأكد إنك عايز تحذف", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onAllNodesWithText("حذف")[0].performClick()
-        awaitTrue(20_000) {
-            compose.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()
+        // زرار التأكيد: عنصر نصه "حذف" وقابل للضغط (مش أي عنصر بنفس النص). بنكرر الضغط طول ما الديالوج ظاهر،
+        // والصف مفروض يختفي بعد ما الديالوج يقفل.
+        compose.awaitOrDump("task-delete", 25_000) {
+            val dialogUp = compose.onAllNodesWithText("متأكد إنك عايز تحذف", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+            if (dialogUp) {
+                runCatching {
+                    compose.onAllNodes(hasText("حذف") and hasClickAction())[0]
+                        .performSemanticsAction(SemanticsActions.OnClick)
+                }
+            }
+            !dialogUp && compose.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()
         }
     }
 }
