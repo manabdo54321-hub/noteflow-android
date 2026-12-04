@@ -5,6 +5,8 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.printToLog
@@ -61,4 +63,27 @@ internal fun ComposeTestRule.openDrawer(anchorTag: String = "drawer_الملاح
     }
     dumpTree("openDrawer($anchorTag)")
     return tagExists(anchorTag)
+}
+
+/** ضغط بالـ semantics مباشرة (من غير لمس الشاشة): مش بيتأثر بحاجة فوق العنصر. */
+internal fun ComposeTestRule.semanticClickDesc(desc: String): Boolean {
+    val nodes = onAllNodesWithContentDescription(desc)
+    if (nodes.fetchSemanticsNodes().isEmpty()) return false
+    return runCatching { nodes[0].performSemanticsAction(SemanticsActions.OnClick) }.isSuccess
+}
+
+internal fun ComposeTestRule.semanticClickTag(tag: String): Boolean {
+    val nodes = onAllNodesWithTag(tag)
+    if (nodes.fetchSemanticsNodes().isEmpty()) return false
+    return runCatching { nodes[0].performSemanticsAction(SemanticsActions.OnClick) }.isSuccess
+}
+
+/** زي awaitTrue، بس لو فشل بيطبع الشجرة الحقيقية في اللوج قبل ما يرمي الخطأ. */
+internal fun ComposeTestRule.awaitOrDump(label: String, timeoutMs: Long = 25_000, condition: () -> Boolean) {
+    try {
+        awaitTrue(timeoutMs, condition)
+    } catch (e: AssertionError) {
+        dumpTree(label)
+        throw e
+    }
 }
