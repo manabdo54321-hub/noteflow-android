@@ -95,7 +95,7 @@ class NoteViewModel @Inject constructor(
         }
     }
 
-    private suspend fun doSave(title: String, content: String, id: Long): Long {
+    private suspend fun doSave(title: String, content: String, id: Long, archive: Boolean = false): Long {
         val now = System.currentTimeMillis()
         val existingNote = if (id != 0L) _notes.value.find { it.id == id } else null
         val note = Note(
@@ -104,7 +104,7 @@ class NoteViewModel @Inject constructor(
             content = content,
             createdAt = existingNote?.createdAt ?: now,
             updatedAt = now,
-            archivedAt = existingNote?.archivedAt
+            archivedAt = if (archive) now else existingNote?.archivedAt
         )
         val result = saveNoteUseCase(note)
         val newId = result.getOrNull() ?: id
@@ -153,9 +153,16 @@ class NoteViewModel @Inject constructor(
     fun saveAndArchive(title: String, content: String) {
         pending = null
         viewModelScope.launch {
-            val knownId = _savedNoteId.value ?: 0L
-            val id = if (NoteTitle.hasSomethingToSave(title, content)) doSave(title, content, knownId) else knownId
-            if (id != 0L) repository.archiveNote(id)
+            // الشاشة بتقفل فورًا بعد الأرشفة وبتمسح الـViewModel، فالحفظ لازم يكمل حتى لو الـscope اتلغى.
+            // والملاحظة بتتسجل مؤرشفة من أول insert (من غير خطوة تانية ممكن تتقطع).
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                val knownId = _savedNoteId.value ?: 0L
+                if (NoteTitle.hasSomethingToSave(title, content)) {
+                    doSave(title, content, knownId, archive = true)
+                } else if (knownId != 0L) {
+                    repository.archiveNote(knownId)
+                }
+            }
         }
     }
 
