@@ -185,8 +185,13 @@ fun NoteDetailScreen(
             onShowDelete = { showDeleteDialog = true },
             onExportPdf = { exportPdfLauncher.launch(pdfFileName(title)) },
             onArchive = {
-                viewModel.flushAutoSave()
-                existing?.let { viewModel.archiveNote(it) }
+                if (existing != null) {
+                    viewModel.flushAutoSave()
+                    viewModel.archiveNote(existing)
+                } else {
+                    // ملاحظة جديدة لسه ماتسجلتش في القايمة: احفظ وأرشف بالـ id الحقيقي.
+                    viewModel.saveAndArchive(title, content.text)
+                }
                 onBack()
             }
         )

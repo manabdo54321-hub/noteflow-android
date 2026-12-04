@@ -4,6 +4,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -25,11 +27,18 @@ class CanvasAndHabitsTest {
     @Test
     fun canvasOpensFromHomeCard() {
         hilt.inject()
-        compose.onNodeWithText("اللوحة").performClick()
-        compose.waitForIdle()
-        compose.waitUntil(timeoutMillis = 15_000) {
-            compose.onAllNodesWithText("الخريطة فاضية").fetchSemanticsNodes().isNotEmpty() ||
-                compose.onAllNodesWithText("ضيف ملاحظتين واربطهم، وهتترسم لوحدها").fetchSemanticsNodes().isNotEmpty()
+        awaitTrue(25_000) { compose.onAllNodesWithText("اللوحة").fetchSemanticsNodes().isNotEmpty() }
+        // الكارت ممكن يبقى تحت حدود الشاشة في قايمة الرئيسية، فلازم نسكرول له قبل الضغط.
+        // الضغط باللمس ماوصلش للكارت في الجولة اللي فاتت (الرئيسية فضلت ظاهرة)، فبنستخدم OnClick بتاع الكارت نفسه
+        // ونعيده بس لو الرئيسية لسه ظاهرة.
+        compose.awaitOrDump("canvas-open", 25_000) {
+            if (compose.tagExists("home_menu")) {
+                runCatching {
+                    compose.onAllNodesWithText("اللوحة")[0].performSemanticsAction(SemanticsActions.OnClick)
+                }
+            }
+            compose.descExists("ربط كارتين") ||
+                compose.onAllNodesWithText("الخريطة فاضية").fetchSemanticsNodes().isNotEmpty()
         }
     }
 

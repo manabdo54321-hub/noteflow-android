@@ -3,6 +3,7 @@ package com.noteflow.app
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -33,12 +34,18 @@ class ArchiveInstrumentedTest {
         hilt.inject()
         awaitTrue(30_000) { compose.tagExists("tb_bold") }
 
+        // لازم يبقى فيه محتوى عشان الملاحظة تتحفظ وتتأرشف (الملاحظة الفاضية مبتتسجلش).
+        // محرر النص نفسه WebView، فبنكتب في حقل العنوان (Compose) واللي placeholder بتاعه "العنوان".
+        awaitTrue(15_000) { compose.onAllNodesWithText("العنوان").fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText("العنوان")[0].performTextInput("ملاحظة للأرشيف")
+        compose.waitForIdle()
+
         compose.clickDesc("خيارات الملاحظة")
         awaitTrue(15_000) {
             compose.onAllNodesWithText("أرشفة الملاحظة").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithText("أرشفة الملاحظة")[0].performClick()
-        awaitTrue(20_000) { compose.tagExists("notes_screen") }
+        awaitTrue(20_000) { compose.tagExists("home_menu") }
 
         // شاشة الأرشيف من الدرج.
         assertTrue("الدرج مش اتفتح", compose.openDrawer("drawer_الأرشيف"))
