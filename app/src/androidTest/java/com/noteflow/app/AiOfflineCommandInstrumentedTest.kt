@@ -40,9 +40,10 @@ class AiOfflineCommandInstrumentedTest {
         awaitTrue(25_000) { compose.tagExists("ai_input") }
 
         compose.onNodeWithTag("ai_input").performTextInput("أضف مهمة من الاختبار")
-        compose.clickTag("ai_send")
+        awaitTrue(10_000) { compose.tagExists("ai_send") }
+        compose.semanticClickTag("ai_send")
 
-        awaitTrue(25_000) {
+        compose.awaitOrDump("ai-offline", 25_000) {
             compose.onAllNodesWithText("نفّذت الأمر من غير AI", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
