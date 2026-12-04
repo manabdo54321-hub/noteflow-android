@@ -44,8 +44,8 @@ class TaskCompleteAndDeleteTest {
         }
 
         // الضغطة الأولى ممكن تضيع وقت الأنيميشن بعد الحفظ، فبنعيدها لحد ما المهمة تتكمّل فعلًا.
-        awaitTrue(15_000) {
-            if (compose.descExists("إكمال المهمة: $title")) compose.clickDesc("إكمال المهمة: $title")
+        compose.awaitOrDump("task-complete", 15_000) {
+            if (compose.descExists("إكمال المهمة: $title")) compose.semanticClickDesc("إكمال المهمة: $title")
             compose.descExists("إلغاء إكمال المهمة: $title") || !compose.descExists("إكمال المهمة: $title")
         }
 
