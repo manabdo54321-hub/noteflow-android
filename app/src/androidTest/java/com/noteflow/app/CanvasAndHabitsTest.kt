@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -25,7 +26,9 @@ class CanvasAndHabitsTest {
     @Test
     fun canvasOpensFromHomeCard() {
         hilt.inject()
-        compose.onNodeWithText("اللوحة").performClick()
+        awaitTrue(25_000) { compose.onAllNodesWithText("اللوحة").fetchSemanticsNodes().isNotEmpty() }
+        // الكارت ممكن يبقى تحت حدود الشاشة في قايمة الرئيسية، فلازم نسكرول له قبل الضغط.
+        compose.onAllNodesWithText("اللوحة")[0].performScrollTo().performClick()
         compose.waitForIdle()
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText("الخريطة فاضية").fetchSemanticsNodes().isNotEmpty() ||
