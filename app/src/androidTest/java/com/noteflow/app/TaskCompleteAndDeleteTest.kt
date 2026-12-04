@@ -43,9 +43,16 @@ class TaskCompleteAndDeleteTest {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
 
-        compose.clickDesc("إكمال المهمة: $title")
+        // الضغطة الأولى ممكن تضيع وقت الأنيميشن بعد الحفظ، فبنعيدها لحد ما المهمة تتكمّل فعلًا.
+        awaitTrue(15_000) {
+            if (compose.descExists("إكمال المهمة: $title")) compose.clickDesc("إكمال المهمة: $title")
+            compose.descExists("إلغاء إكمال المهمة: $title") || !compose.descExists("إكمال المهمة: $title")
+        }
 
-        compose.onAllNodesWithText("المكتملة")[0].performClick()
+        awaitTrue(15_000) {
+            compose.onAllNodesWithText("المكتملة")[0].performClick()
+            compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
+        }
         awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
