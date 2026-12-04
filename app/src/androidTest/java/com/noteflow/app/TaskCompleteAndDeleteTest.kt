@@ -44,14 +44,14 @@ class TaskCompleteAndDeleteTest {
         }
 
         // الضغطة الأولى ممكن تضيع وقت الأنيميشن بعد الحفظ، فبنعيدها لحد ما المهمة تتكمّل فعلًا.
-        compose.awaitOrDump("task-complete", 15_000) {
-            if (compose.descExists("إكمال المهمة: $title")) compose.semanticClickDesc("إكمال المهمة: $title")
-            compose.descExists("إلغاء إكمال المهمة: $title") || !compose.descExists("إكمال المهمة: $title")
-        }
-
-        awaitTrue(15_000) {
-            compose.onAllNodesWithText("المكتملة")[0].performClick()
-            compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
+        // الدليل الوحيد على الإكمال: عنصر "إلغاء إكمال المهمة" ظاهر في تاب المكتملة.
+        // الضغط على الإكمال بيتعاد بس طول ما العنصر لسه "إكمال" (لو قديم، التبديل بيدّي نفس النتيجة).
+        compose.awaitOrDump("task-complete", 30_000) {
+            when {
+                compose.descExists("إلغاء إكمال المهمة: $title") -> true
+                compose.descExists("إكمال المهمة: $title") -> { compose.semanticClickDesc("إكمال المهمة: $title"); false }
+                else -> { compose.onAllNodesWithText("المكتملة")[0].performClick(); false }
+            }
         }
         awaitTrue(20_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
