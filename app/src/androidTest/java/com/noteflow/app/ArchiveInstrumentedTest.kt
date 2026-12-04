@@ -38,7 +38,7 @@ class ArchiveInstrumentedTest {
             compose.onAllNodesWithText("أرشفة الملاحظة").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithText("أرشفة الملاحظة")[0].performClick()
-        awaitTrue(20_000) { compose.tagExists("notes_screen") }
+        awaitTrue(20_000) { compose.tagExists("home_menu") }
 
         // شاشة الأرشيف من الدرج.
         assertTrue("الدرج مش اتفتح", compose.openDrawer("drawer_الأرشيف"))
