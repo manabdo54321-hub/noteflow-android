@@ -24,10 +24,18 @@ class TaskViewModel @Inject constructor(
     val subtasks: StateFlow<List<Subtask>> = repository.getSubtasks()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /**
+     * الحفظ من نافذة المهمة كان بيبني Task جديد بالقيم الافتراضية، فالتكرار وتقدير
+     * البومودورو والخطوات اللي المستخدم ظبطها كانت بترجع صفر بعد الحفظ.
+     * دلوقتي بنقرا المهمة الحالية ونعدّل الاسم/الربط بس.
+     */
     fun saveTask(title: String, noteId: Long? = null, id: Long = 0) {
         if (title.isBlank()) return
         viewModelScope.launch {
-            repository.saveTask(Task(id = id, title = title.trim(), noteId = noteId))
+            val existing = if (id > 0L) repository.getTaskById(id) else null
+            val task = existing?.copy(title = title.trim(), noteId = noteId ?: existing.noteId)
+                ?: Task(id = 0, title = title.trim(), noteId = noteId)
+            repository.saveTask(task)
         }
     }
 
