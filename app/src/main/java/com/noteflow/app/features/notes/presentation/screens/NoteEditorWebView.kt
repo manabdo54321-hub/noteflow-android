@@ -2,7 +2,13 @@ package com.noteflow.app.features.notes.presentation.screens
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.*
@@ -12,6 +18,8 @@ import com.noteflow.app.features.notes.presentation.templates.escapeForJsString
 
 /** أي أمر بيبدأ بالبادئة دي معناه «استبدل نص المحرر كله» بدل أمر تنسيق. */
 const val REPLACE_COMMAND_PREFIX = "replace:"
+
+private const val EDITOR_TAG = "NF_EDITOR"
 
 /**
  * جسر المحرر.
@@ -76,6 +84,14 @@ fun NoteEditorWebView(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                // من غير السطور دي الصفحة بتفتح بيضاء: targetSdk 34 بيمنع الوصول
+                // لملفات الـassets والملفات اللي جوه الصفحة افتراضيًا، فـ editor.html
+                // وcm6.bundle.js ما بيوصلوش للـWebView خالص.
+                settings.allowFileAccess = true
+                settings.allowFileAccessFromFileURLs = true
+                settings.allowContentAccess = false
+                settings.blockNetworkLoads = false
+                settings.loadWithExcludedSchemes = true
                 addJavascriptInterface(
                     NoteFlowBridge(
                         onContentChanged = { text ->
@@ -83,16 +99,48 @@ fun NoteEditorWebView(
                             sentContent = text
                             onContentChange(text)
                         },
-                        onReady = { isReady = true }
+                        onReady = {
+                            Log.i(EDITOR_TAG, "onEditorReady")
+                            isReady = true
+                        }
                     ),
                     "NoteFlowBridge"
                 )
+                webChromeClient = object : WebChromeClient() {
+                    override fun onConsoleMessage(msg: ConsoleMessage): Boolean {
+                        Log.e(
+                            EDITOR_TAG,
+                            "console ${msg.messageLevel()} ${msg.message()} @${msg.sourceId()}:${msg.lineNumber()}"
+                        )
+                        return true
+                    }
+                }
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
+                        Log.i(EDITOR_TAG, "onPageFinished $url")
                         // إشارة إضافية: المحرر الجديد بيحفظ النص في طابور لو لسه ما اتهيّأش،
                         // فالتحميل يكفي، وإشارة onEditorReady بتيجي كتأكيد بعد التهيئة الفعلية.
                         isReady = true
                         view?.evaluateJavascript("focusEditor()", null)
+                    }
+
+                    override fun onReceivedError(
+                        view: WebView?,
+                        request: WebResourceRequest?,
+                        error: WebResourceError?
+                    ) {
+                        Log.e(
+                            EDITOR_TAG,
+                            "loadError code=${error?.errorCode} desc=${error?.description} url=${request?.url}"
+                        )
+                    }
+
+                    override fun onRenderProcessGone(
+                        view: WebView?,
+                        detail: RenderProcessGoneDetail?
+                    ): Boolean {
+                        Log.e(EDITOR_TAG, "renderProcessGone didCrash=${detail?.didCrash()}")
+                        return true
                     }
                 }
                 loadUrl("file:///android_asset/editor.html")
