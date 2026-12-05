@@ -110,7 +110,7 @@ class NoteViewModel @Inject constructor(
         val stored = if (id != 0L) repository.getNoteById(id) else null
         val keepOldContent = stored != null && content.isBlank() &&
             stored.content.isNotBlank() && stored.title == title
-        val safeContent = if (keepOldContent) stored.content else content
+        val safeContent = if (keepOldContent) stored?.content ?: content else content
         val note = Note(
             id = id,
             title = title,
