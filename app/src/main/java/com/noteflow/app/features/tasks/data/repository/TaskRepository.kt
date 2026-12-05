@@ -33,6 +33,9 @@ class TaskRepository @Inject constructor(
     fun searchTasks(query: String): Flow<List<Task>> =
         taskDao.searchTasks(query).map { list -> list.map { it.toDomain() } }
 
+    suspend fun getTaskById(id: Long): Task? =
+        taskDao.getTaskById(id)?.toDomain()
+
     suspend fun saveTask(task: Task): Long {
         val insertedId = taskDao.insertTask(TaskEntity.fromDomain(task))
         val effectiveId = if (task.id > 0L) task.id else insertedId
