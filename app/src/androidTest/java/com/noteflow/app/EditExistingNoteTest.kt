@@ -2,6 +2,7 @@ package com.noteflow.app
 
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
@@ -42,7 +43,7 @@ class EditExistingNoteTest {
     val hilt = HiltAndroidRule(this)
 
     @get:Rule(order = 2)
-    val compose = createAndroidComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Inject
     lateinit var repo: NoteRepository
