@@ -1,5 +1,10 @@
 name: Focused Device Test
 on:
+  push:
+    branches: ['fix/editor-blank-and-data-guard']
+    paths:
+      - 'focus-test-trigger.txt'
+      - '.github/workflows/focused-device-test.yml'
   workflow_dispatch:
 
 permissions:
