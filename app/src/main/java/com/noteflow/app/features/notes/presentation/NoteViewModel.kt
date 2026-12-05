@@ -103,13 +103,22 @@ class NoteViewModel @Inject constructor(
         val id = newNoteIds.resolve(requestedId)
         val now = System.currentTimeMillis()
         val existingNote = if (id != 0L) _notes.value.find { it.id == id } else null
+        // حماية من المسح: لو الملاحظة الموجودة ليها محتوى، وجالنا محتوى فاضي (محرر لسه
+        // ما اتهيّأش أو وقع)، ما نكتبش الفاضي فوق الموجود. العنوان هو اللي بيتغيّر بس.
+        // بنقرا الصف الحقيقي من القاعدة: _notes مش فيه الملاحظات المؤرشفة، فالحفظ كان
+        // بيمسح archivedAt (الملاحظة ترجع من الأرشيف لوحدها) وdailyDate بتاعة ملاحظة اليوم.
+        val stored = if (id != 0L) repository.getNoteById(id) else null
+        val keepOldContent = stored != null && content.isBlank() &&
+            stored.content.isNotBlank() && stored.title == title
+        val safeContent = if (keepOldContent) stored.content else content
         val note = Note(
             id = id,
             title = title,
-            content = content,
-            createdAt = existingNote?.createdAt ?: now,
+            content = safeContent,
+            createdAt = stored?.createdAt ?: existingNote?.createdAt ?: now,
             updatedAt = now,
-            archivedAt = if (archive) now else existingNote?.archivedAt
+            dailyDate = stored?.dailyDate ?: existingNote?.dailyDate,
+            archivedAt = if (archive) now else stored?.archivedAt ?: existingNote?.archivedAt
         )
         val result = saveNoteUseCase(note)
         val newId = result.getOrNull() ?: id

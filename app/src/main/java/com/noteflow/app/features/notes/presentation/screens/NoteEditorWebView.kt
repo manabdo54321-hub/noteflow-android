@@ -21,13 +21,20 @@ const val REPLACE_COMMAND_PREFIX = "replace:"
  * فبنمرر النص للـ main thread الأول.
  */
 class NoteFlowBridge(
-    private val onContentChanged: (String) -> Unit
+    private val onContentChanged: (String) -> Unit,
+    private val onReady: () -> Unit = {}
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     @JavascriptInterface
     fun onContentChanged(text: String) {
         mainHandler.post { onContentChanged(text) }
+    }
+
+    /** بينده من جوه الصفحة بعد ما المحرر يتهيّأ فعلاً (مش بعد تحميل الصفحة بس). */
+    @JavascriptInterface
+    fun onEditorReady() {
+        mainHandler.post { onReady() }
     }
 }
 
@@ -40,6 +47,8 @@ fun NoteEditorWebView(
 ) {
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isReady by remember { mutableStateOf(false) }
+    // آخر نص اتبعت للمحرر، عشان ما نعيدوش في كل recomposition.
+    var sentContent by remember { mutableStateOf<String?>(null) }
     val commandExecutor: (String) -> Unit = { cmd ->
         if (cmd.startsWith(REPLACE_COMMAND_PREFIX)) {
             val text = cmd.removePrefix(REPLACE_COMMAND_PREFIX)
@@ -50,11 +59,15 @@ fun NoteEditorWebView(
     }
 
     LaunchedEffect(isReady) {
-        if (isReady) {
-            onWebViewReady(commandExecutor)
-            if (content.isNotBlank()) {
-                webViewRef?.evaluateJavascript("setContent('${escapeForJsString(content)}')", null)
-            }
+        if (isReady) onWebViewReady(commandExecutor)
+    }
+
+    // المحرر هو مصدر الحقيقة بعد ما يفتح: بنبعت النص لما الصفحة تجهز، ولما المحرر يبعت
+    // إشارة إنه جاهز (شبكة أمان لو التحميل سبق تهيئة CodeMirror)، ولو النص اتغيّر من برّه (قوالب مثلاً).
+    LaunchedEffect(content, isReady) {
+        if (isReady && sentContent != content) {
+            sentContent = content
+            webViewRef?.evaluateJavascript("setContent('${escapeForJsString(content)}')", null)
         }
     }
 
@@ -63,9 +76,21 @@ fun NoteEditorWebView(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                addJavascriptInterface(NoteFlowBridge(onContentChange), "NoteFlowBridge")
+                addJavascriptInterface(
+                    NoteFlowBridge(
+                        onContentChanged = { text ->
+                            // اللي جاي من المحرر نفسه مش محتاج يتبعت له تاني (وإلا الكيرسور بيقفز).
+                            sentContent = text
+                            onContentChange(text)
+                        },
+                        onReady = { isReady = true }
+                    ),
+                    "NoteFlowBridge"
+                )
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
+                        // إشارة إضافية: المحرر الجديد بيحفظ النص في طابور لو لسه ما اتهيّأش،
+                        // فالتحميل يكفي، وإشارة onEditorReady بتيجي كتأكيد بعد التهيئة الفعلية.
                         isReady = true
                         view?.evaluateJavascript("focusEditor()", null)
                     }
