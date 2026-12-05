@@ -265,7 +265,7 @@ fun NoteDetailScreen(
                             content = content.copy(text = newText)
                         },
                         onWebViewReady = { cmd -> executeCommand = cmd },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 300.dp)
+                        modifier = Modifier.fillMaxWidth().height(320.dp)
                     )
                 } else {
                     ReadModeContent(content.text, notes, onNavigateToNote, onContentChange = { content = it })
