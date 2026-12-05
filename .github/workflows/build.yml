@@ -103,7 +103,19 @@ jobs:
         with:
           name: lint-report
           path: app/build/reports/lint-results-debug.html
+      - name: Publish APKs to apk-drop branch (direct raw download)
+        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard' && inputs.publish == true
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/drop" && cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/drop/NoteFlow-fix-debug.apk" && cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/drop/NoteFlow-fix-androidTest.apk"
+          cd "$RUNNER_TEMP/drop"
+          git init -q && git checkout -q -b apk-drop
+          git config user.name noteflow-ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "APKs from ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-drop
+          echo "https://raw.githubusercontent.com/${{ github.repository }}/apk-drop/NoteFlow-fix-debug.apk"
       - name: Publish prerelease APK (fix branch only)
+        continue-on-error: true
         if: success() && github.ref_name == 'fix/editor-blank-and-data-guard' && inputs.publish == true
         env:
           GH_TOKEN: ${{ github.token }}
