@@ -1,9 +1,12 @@
 package com.noteflow.app
 
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.noteflow.app.features.notes.data.repository.NoteRepository
 import com.noteflow.app.features.notes.domain.model.Note
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -20,12 +23,13 @@ import javax.inject.Inject
  * العيب الأخطر في فيديو عبدو: فتح ملاحظة موجودة للتعديل بيطلع المحرر فاضي،
  * وأي حفظ بعدها كان بيمسح المحتوى.
  *
- * السيناريو الحقيقي اللي عبدو بيعمله: قائمة الملاحظات ← افتح الملاحظة ← دوس «تعديل» ←
- * غيّر العنوان ← سيب الحفظ التلقائي يشتغل ← اتأكد إن النص لسه في القاعدة.
+ * السيناريو: قائمة الملاحظات ← افتح الملاحظة ← دوس «تعديل» ← اتأكد إن النص
+ * ظاهر على الشاشة جوه المحرر (مش في القاعدة بس) ← واتأكد إن القاعدة ما اتغيّرتش.
  *
- * الشاشة الرئيسية في NoteFlow هي شاشة الكتابة السريعة ومفيش فيها قائمة ملاحظات،
- * فالتست بيبدأ من راوت "notes" (نفس الراوت اللي الدرج بيفتحه) زي باقي الاختبارات.
- * والملاحظة الموجودة بتتفتح في وضع القراءة، فمحتاج ندوس «تعديل» قبل ما شريط الأدوات يظهر.
+ * مهم: بعد ما المحرر (WebView) يظهر، أي نداء على Compose بيستنى التطبيق يبقى idle
+ * والـWebView ما بيوصلش للحالة دي، فالاختبار كان بيفضل معلّق. عشان كده بعد فتح
+ * المحرر بنستخدم UiAutomation (إطار أندرويد نفسه، مش Compose) عشان نقرأ اللي
+ * على الشاشة فعلًا.
  */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -38,7 +42,7 @@ class EditExistingNoteTest {
     val hilt = HiltAndroidRule(this)
 
     @get:Rule(order = 2)
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = createAndroidComposeRule()
 
     @Inject
     lateinit var repo: NoteRepository
@@ -50,28 +54,54 @@ class EditExistingNoteTest {
         val title = "ملاحظة التجربة"
         val id = runBlocking { repo.saveNote(Note(title = title, content = body)) }
 
-        // القائمة بتقرأ من الـFlow، فالمفروض الملاحظة تظهر من غير أي تحديث يدوي.
         compose.awaitOrDump("قائمة الملاحظات", 30_000) {
             compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
         Thread.sleep(2_000)
         compose.onAllNodesWithText(title)[0].performClick()
 
-        // الملاحظة الموجودة بتتفتح للقراءة الأول؛ زرار «تعديل» هو مدخل وضع التحرير.
         compose.awaitOrDump("شاشة الملاحظة", 25_000) {
             compose.onAllNodesWithText("تعديل").fetchSemanticsNodes().isNotEmpty()
         }
         Thread.sleep(3_000)
         compose.onAllNodesWithText("تعديل")[0].performClick()
 
-        // مهم: بعد ما المحرر (WebView) يظهر، أي نداء على Compose بيستنى التطبيق يبقى idle
-        // والـWebView ما بيوصلش للحالة دي، فالاختبار كان بيفضل معلّق. بنستنى وقت ثابت
-        // وبعدها بنتأكد من القاعدة مباشرة — ده اللي بيثبت إن المحتوى ما اتمسحش.
+        // نستنى المحرر يفتح ونحمّل الـWebView (بدون أي نداء Compose).
         Thread.sleep(12_000)
+
+        val screenText = runCatching { collectScreenText() }.getOrDefault("")
+        Log.e(TAG, "SCREEN_TEXT_BEGIN\n$screenText\nSCREEN_TEXT_END")
+
+        assertTrue(
+            "المحرر فتح لكن نص الملاحظة مش ظاهر على الشاشة. اللي على الشاشة: " +
+                screenText.replace('\n', '|').take(800),
+            screenText.contains("عنوان فرعي") || screenText.contains("سطر أول")
+        )
 
         val saved = runBlocking { repo.getNoteById(id) }
         assertTrue("الملاحظة اختفت بعد فتح المحرر", saved != null)
         assertEquals("المحتوى اتمسح بعد فتح المحرر", body, saved!!.content)
         assertEquals("العنوان اتغيّر لوحده", title, saved.title)
+    }
+
+    /** يقرأ كل النصوص الظاهرة على الشاشة عبر UiAutomation (بيغطي محتوى الـWebView). */
+    private fun collectScreenText(): String {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val root = automation.rootInActiveWindow ?: return ""
+        val sb = StringBuilder()
+        fun walk(node: AccessibilityNodeInfo?) {
+            if (node == null) return
+            node.text?.let { if (it.isNotBlank()) sb.append(it).append('\n') }
+            node.contentDescription?.let { if (it.isNotBlank()) sb.append(it).append('\n') }
+            for (i in 0 until node.childCount) {
+                runCatching { walk(node.getChild(i)) }
+            }
+        }
+        runCatching { walk(root) }
+        return sb.toString()
+    }
+
+    private companion object {
+        const val TAG = "NF_EDITOR_DUMP"
     }
 }
