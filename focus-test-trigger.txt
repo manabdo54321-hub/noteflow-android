@@ -1,1 +1,1 @@
-run 1751 edit-mode
+run 2105 ui-automator editor-text assert
