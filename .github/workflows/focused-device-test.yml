@@ -89,11 +89,30 @@ jobs:
             sleep 3
             adb pull /sdcard/scenario.mp4 scenario.mp4 || true
             ls -lh scenario.mp4
-            echo "===== CRASH LOG ====="
-            adb shell run-as com.noteflow.app cat cache/crash_log.txt 2>&1 | tail -n 120 || true
-            echo "===== LOGCAT ====="
-            adb logcat -d -v brief 2>&1 | grep -iE "noteflow|AndroidRuntime|FATAL|chromium|WebView|ANR|Compose" | tail -n 300 || true
-            echo "===== END ====="
+            {
+              echo "===== APP FILES ====="
+              adb shell run-as com.noteflow.app ls -R files cache 2>&1 | head -n 60 || true
+              echo "===== CRASH LOG ====="
+              adb shell run-as com.noteflow.app cat files/crash_log.txt 2>&1 | tail -n 200 || true
+              echo "===== LOGCAT ====="
+              adb logcat -d -v brief 2>&1 | grep -iE "noteflow|AndroidRuntime|FATAL|chromium|WebView|ANR|Compose|TestRunner" | tail -n 400 || true
+              echo "===== END ====="
+            } > diag.txt 2>&1
+            cat diag.txt
+      - name: Publish diagnostics to diag branch
+        if: always()
+        run: |
+          set -e
+          mkdir -p /tmp/diagrepo
+          cp diag.txt /tmp/diagrepo/ 2>/dev/null || echo "no diag.txt" > /tmp/diagrepo/diag.txt
+          cd /tmp/diagrepo
+          git init -q
+          git checkout -q -b diag
+          git config user.name noteflow-ci
+          git config user.email ci@users.noreply.github.com
+          git add -A
+          git commit -q -m "diagnostics from run" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" diag
       - uses: actions/upload-artifact@v4
         if: always()
         with:
