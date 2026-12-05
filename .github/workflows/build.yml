@@ -6,14 +6,49 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    if: github.ref_name == 'fix/editor-blank-and-data-guard'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/editor-blank-and-data-guard
+          fetch-depth: 1
+      - name: Drop duplicated files left behind by web uploads
+        run: |
+          set -e
+          P=app/src/main/java/com/noteflow/app/features/notes/presentation
+          changed=0
+          if [ -f "$P/3-NoteViewModel.kt" ]; then cp "$P/3-NoteViewModel.kt" "$P/NoteViewModel.kt"; rm -f "$P/3-NoteViewModel.kt"; changed=1; fi
+          if [ -f "$P/screens/2-NoteEditorWebView.kt" ]; then cp "$P/screens/2-NoteEditorWebView.kt" "$P/screens/NoteEditorWebView.kt"; rm -f "$P/screens/2-NoteEditorWebView.kt"; changed=1; fi
+          if [ -f app/src/main/assets/1-cm6.bundle.js ]; then cp app/src/main/assets/1-cm6.bundle.js app/src/main/assets/cm6.bundle.js; rm -f app/src/main/assets/1-cm6.bundle.js; changed=1; fi
+          rm -f docs/1-ci-probe.md repo-surgery.yml .github/workflows/repo-surgery.yml
+          if [ "$changed" = "1" ]; then
+            git config user.name "noteflow-ci"
+            git config user.email "ci@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: consolidate files duplicated by web uploads (duplicate NoteViewModel broke Hilt KSP)"
+            git push origin HEAD:fix/editor-blank-and-data-guard
+            echo "consolidated"
+          else
+            echo "nothing to consolidate"
+          fi
+
   build:
+    needs: consolidate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          # عدد الكوميتات بيتحول لرقم الإصدار، فمحتاجين التاريخ كامل
           fetch-depth: 0
+      - name: Sync to the consolidated commit
+        run: |
+          git fetch origin "${{ github.ref_name }}"
+          git reset --hard "origin/${{ github.ref_name }}"
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
@@ -30,13 +65,8 @@ jobs:
           else
             echo "No keystore secret: release build will be unsigned."
           fi
-      # KSP/Hilt كان بيرمي FileAlreadyExistsException على ملفات HiltModules المولدة،
-      # وده بيحصل لما يلاقي مخرجات قديمة أو لما يتشغل أكتر من مرة في نفس البناء.
-      # خطوة clean + تعطيل الـ incremental بتمنع التكرار.
-      - name: Clean
-        run: ./gradlew clean --no-daemon
       - name: Unit tests + lint
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}" -Pksp.incremental=false
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
       - name: Build Release APK (R8 check)
@@ -61,3 +91,18 @@ jobs:
         with:
           name: lint-report
           path: app/build/reports/lint-results-debug.html
+      - name: Publish prerelease APK (fix branch only)
+        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="fix-editor-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk \
+            --title "NoteFlow - إصلاح المحرر والبيانات ($TAG)" \
+            --notes "نسخة تجريبية من فرع fix/editor-blank-and-data-guard" \
+            --prerelease \
+            --target "${{ github.sha }}"
+          echo "APK_URL=https://github.com/${{ github.repository }}/releases/download/$TAG/app-debug.apk" >> "$GITHUB_ENV"
+      - name: Print APK link
+        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard'
+        run: 'echo "APK direct download -> $APK_URL"'
