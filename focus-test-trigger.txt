@@ -1,1 +1,1 @@
-run 2135 component-activity fix
+run 2140 mainactivity rule
