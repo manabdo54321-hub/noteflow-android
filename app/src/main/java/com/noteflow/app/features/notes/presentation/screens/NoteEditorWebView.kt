@@ -91,7 +91,6 @@ fun NoteEditorWebView(
                 settings.allowFileAccessFromFileURLs = true
                 settings.allowContentAccess = false
                 settings.blockNetworkLoads = false
-                settings.loadWithExcludedSchemes = true
                 addJavascriptInterface(
                     NoteFlowBridge(
                         onContentChanged = { text ->
