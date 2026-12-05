@@ -57,6 +57,10 @@ fun NoteEditorWebView(
     var isReady by remember { mutableStateOf(false) }
     // آخر نص اتبعت للمحرر، عشان ما نعيدوش في كل recomposition.
     var sentContent by remember { mutableStateOf<String?>(null) }
+    // المحرر بيبعت onContentChanged بنص فاضي أول ما يتهيّأ، وده كان بيمسح نص الملاحظة
+    // قبل ما نصله. فبنستقبل أي تغيير من المحرر بعد ما نكون بعتنا النص الأصلي مرة واحدة بس.
+    var hasPushedContent by remember { mutableStateOf(false) }
+    var changeCount by remember { mutableStateOf(0) }
     val commandExecutor: (String) -> Unit = { cmd ->
         if (cmd.startsWith(REPLACE_COMMAND_PREFIX)) {
             val text = cmd.removePrefix(REPLACE_COMMAND_PREFIX)
@@ -75,6 +79,8 @@ fun NoteEditorWebView(
     LaunchedEffect(content, isReady) {
         if (isReady && sentContent != content) {
             sentContent = content
+            hasPushedContent = true
+            Log.i(EDITOR_TAG, "pushContent len=${content.length}")
             webViewRef?.evaluateJavascript("setContent('${escapeForJsString(content)}')", null)
         }
     }
@@ -94,9 +100,15 @@ fun NoteEditorWebView(
                 addJavascriptInterface(
                     NoteFlowBridge(
                         onContentChanged = { text ->
-                            // اللي جاي من المحرر نفسه مش محتاج يتبعت له تاني (وإلا الكيرسور بيقفز).
-                            sentContent = text
-                            onContentChange(text)
+                            changeCount += 1
+                            Log.i(EDITOR_TAG, "onContentChanged #$changeCount len=${text.length} pushed=$hasPushedContent")
+                            // قبل ما نبعت النص الأصلي للمحرر، أي رسالة منه بتبقى نص فاضي
+                            // ولو قبلناها بنمسح نص الملاحظة.
+                            if (hasPushedContent) {
+                                // اللي جاي من المحرر نفسه مش محتاج يتبعت له تاني (وإلا الكيرسور بيقفز).
+                                sentContent = text
+                                onContentChange(text)
+                            }
                         },
                         onReady = {
                             Log.i(EDITOR_TAG, "onEditorReady")
