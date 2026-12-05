@@ -6,7 +6,7 @@
 
 | الحاجة | النسخة | المسار |
 | --- | --- | --- |
-| JDK | Temurin 17.0.21.1+2 | `/tmp/tools/jdk-17.0.21.1+2` |
+| JDK | Temurin 17.0.21+9 (17.0.21.1+2 مش موجود في Adoptium API وبيرجع 404) | `/tmp/tools/jdk-17` |
 | Gradle | 8.4 | `/tmp/tools/gradle-8.4` |
 | Android SDK | platforms `android-34`، build-tools `34.0.0`، platform-tools `37.0.3` | `/tmp/tools/android-sdk` |
 | Gradle home (كاش الاعتماديات) | — | `/tmp/gradle-home` (~2.8 جيجا) |
@@ -18,7 +18,7 @@
 ملف `/tmp/env.sh`:
 
 ```bash
-export JAVA_HOME=/tmp/tools/jdk-17.0.21.1+2
+export JAVA_HOME=/tmp/tools/jdk-17
 export GRADLE_USER_HOME=/tmp/gradle-home
 export ANDROID_HOME=/tmp/tools/android-sdk
 export PATH=$JAVA_HOME/bin:/tmp/tools/gradle-8.4/bin:$PATH
@@ -37,7 +37,7 @@ mkdir -p /tmp/tools && cd /tmp/tools
 
 # 1) JDK 17 (Adoptium/Temurin)
 curl -L -o jdk17.tar.gz "$(curl -s 'https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse')"
-tar xzf jdk17.tar.gz   # بيطلع مجلد زي jdk-17.0.21.1+2
+tar xzf jdk17.tar.gz   # بيطلع مجلد زي jdk-17
 
 # 2) Gradle 8.4
 curl -L -o gradle.zip https://services.gradle.org/distributions/gradle-8.4-bin.zip
@@ -96,8 +96,10 @@ gradle :app:testDebugUnitTest --offline --no-daemon -Dorg.gradle.jvmargs=-Xmx128
 
 - **متزوّدش `-Xmx` فوق ١٢٨٠م** مع `--no-daemon`: جرّبنا ٢٥٦٠م والـdaemon وقع بـ"Gradle build daemon disappeared unexpectedly".
 - **بعد تغيير الفرع** بـ`git checkout` فيه ملفات `.class` قديمة بتخلي `compileDebugKotlin` يفشل بـ`NoSuchFileException` على مسار في `app/build/tmp/kotlin-classes`. الحل: `rm -rf app/build` قبل البناء.
+- **أول بناء في بيئة جديدة (كاش فاضي) من غير `--offline`**: بيحتاج إنترنت عشان ينزّل الاعتماديات. `--offline` بيتحط بعد كده.
+- **جهاز رامه ~2GB**: استخدم `-Xmx1024m -Pkotlin.compiler.execution.strategy=in-process` (من غير الـflag التاني الـdaemon وقع أول مرة).
 - **`--offline`** بيشتغل لأن `/tmp/gradle-home/caches` فيها كل الاعتماديات. لو الكاش اتمسح، شيل `--offline` وخلي البناء ينزّلها.
-- **الـandroidTest APK** هو اللي فيه `MigrationOnDeviceTest` (اختبار الترقية 12→14 على جهاز حقيقي). لازم يترفع مع الـapp APK على Test Lab كـinstrumentation run.
+- **الـandroidTest APK** هو اللي فيه `MigrationOnDeviceTest` (اختبار الترقية 12→15 على جهاز حقيقي). لازم يترفع مع الـapp APK على Test Lab كـinstrumentation run.
 - **الرفع على GitHub** من محرر الويب فقط: `https://github.com/manabdo54321-hub/noteflow-android/new/<branch>?filename=<path>` أو `/edit/<branch>/<path>`. شاشة Upload بتغيّر أسماء الملفات، متستخدمهاش.
 
 ## إزاي بنرفع على GitHub (من غير توكن)

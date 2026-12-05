@@ -32,6 +32,8 @@ import com.noteflow.app.features.tags.data.local.GoalTagCrossRef
 import com.noteflow.app.features.tags.data.local.TagDao
 import com.noteflow.app.features.goals.data.local.GoalDao
 import com.noteflow.app.features.goals.data.local.GoalEntity
+import com.noteflow.app.features.expenses.data.local.ExpenseDao
+import com.noteflow.app.features.expenses.data.local.ExpenseEntity
 
 @Database(
     entities = [
@@ -51,9 +53,10 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         NoteTagCrossRef::class,
         TaskTagCrossRef::class,
         GoalTagCrossRef::class,
-        GoalEntity::class
+        GoalEntity::class,
+        ExpenseEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -68,11 +71,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
     abstract fun canvasDao(): CanvasDao
     abstract fun templateDao(): TemplateDao
+    abstract fun expenseDao(): ExpenseDao
 
     companion object {
 
         /** نسخة قاعدة البيانات الحالية — الاختبارات بتقراها من هنا. */
-        const val DB_VERSION = 14
+        const val DB_VERSION = 15
 
 
         private const val CREATE_NOTE_LINKS = """
@@ -83,6 +87,25 @@ abstract class AppDatabase : RoomDatabase() {
                 FOREIGN KEY(sourceNoteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
             )
         """
+
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // ملحق المصاريف: جدول جديد بس، من غير أي تغيير في الجداول القديمة.
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS expenses (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        amountMinor INTEGER NOT NULL,
+                        category TEXT NOT NULL,
+                        note TEXT NOT NULL,
+                        dateKey TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL
+                    )
+                    """
+                )
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_expenses_dateKey ON expenses (dateKey)")
+            }
+        }
 
         val MIGRATION_13_14 = object : Migration(13, 14) {
             override fun migrate(database: SupportSQLiteDatabase) {

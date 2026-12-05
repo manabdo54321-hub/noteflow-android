@@ -30,6 +30,7 @@ import com.noteflow.app.features.goals.presentation.GoalsScreen
 import com.noteflow.app.features.notes.presentation.screens.ArchiveScreen
 import com.noteflow.app.features.habits.presentation.HabitsScreen
 import com.noteflow.app.features.canvas.presentation.CanvasScreen
+import com.noteflow.app.features.expenses.presentation.ExpensesScreen
 
 private val BgColor = Color(0xFF131313)
 
@@ -79,6 +80,7 @@ fun AppNavigation(
                     onOpenDailyNote = { dailyNoteViewModel.openDailyNote() },
                     onOpenHabits = { navController.navigate("habits") },
                     onOpenCanvas = { navController.navigate("canvas") },
+                    onOpenExpenses = { navController.navigate("expenses") },
                     timerViewModel = timerViewModel
                 )
             }
@@ -154,6 +156,9 @@ fun AppNavigation(
             }
             composable("habits") {
                 HabitsScreen(onBack = { navController.popBackStack() })
+            }
+            composable("expenses") {
+                ExpensesScreen(onBack = { navController.popBackStack() })
             }
             composable("goals") {
                 GoalsScreen()

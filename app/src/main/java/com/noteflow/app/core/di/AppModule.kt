@@ -19,6 +19,7 @@ import com.noteflow.app.features.goals.data.local.GoalDao
 import com.noteflow.app.features.habits.data.local.HabitDao
 import com.noteflow.app.features.canvas.data.local.CanvasDao
 import com.noteflow.app.features.templates.data.local.TemplateDao
+import com.noteflow.app.features.expenses.data.local.ExpenseDao
 import com.noteflow.app.features.goals.data.repository.GoalRepositoryImpl
 import com.noteflow.app.features.goals.domain.repository.GoalRepository
 import dagger.Module
@@ -50,7 +51,8 @@ object AppModule {
             AppDatabase.MIGRATION_10_11,
             AppDatabase.MIGRATION_11_12,
             AppDatabase.MIGRATION_12_13,
-            AppDatabase.MIGRATION_13_14
+            AppDatabase.MIGRATION_13_14,
+            AppDatabase.MIGRATION_14_15
         )
         .build()
 
@@ -63,6 +65,11 @@ object AppModule {
     @Singleton
     fun provideCanvasDao(database: AppDatabase): CanvasDao =
         database.canvasDao()
+
+    @Provides
+    @Singleton
+    fun provideExpenseDao(database: AppDatabase): ExpenseDao =
+        database.expenseDao()
 
     @Provides
     @Singleton

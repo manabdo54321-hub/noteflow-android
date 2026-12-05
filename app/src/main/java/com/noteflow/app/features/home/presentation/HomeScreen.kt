@@ -97,6 +97,7 @@ fun HomeScreen(
     onNavigateToWorld: () -> Unit = {},
     onOpenDailyNote: () -> Unit = {},
     onOpenHabits: () -> Unit = {},
+    onOpenExpenses: () -> Unit = {},
     onOpenCanvas: () -> Unit = {},
     noteViewModel: NoteViewModel = hiltViewModel(),
     timerViewModel: TimerViewModel = hiltViewModel(),
@@ -216,6 +217,9 @@ fun HomeScreen(
                             }
                             Box(modifier = Modifier.graphicsLayer(alpha = cardsAlpha)) {
                                 HomeCanvasCard(onClick = onOpenCanvas)
+                            }
+                            Box(modifier = Modifier.graphicsLayer(alpha = cardsAlpha)) {
+                                HomeExpensesCard(onClick = onOpenExpenses)
                             }
                         }
                     }
