@@ -5,6 +5,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the debug APK as a prerelease'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -75,11 +80,18 @@ jobs:
           NOTEFLOW_KEY_ALIAS: ${{ secrets.NOTEFLOW_KEY_ALIAS }}
           NOTEFLOW_KEY_PASSWORD: ${{ secrets.NOTEFLOW_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
+      - name: Build androidTest APK (Test Lab)
+        run: ./gradlew assembleDebugAndroidTest --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: NoteFlow-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload androidTest APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteFlow-androidTest
+          path: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
@@ -92,7 +104,7 @@ jobs:
           name: lint-report
           path: app/build/reports/lint-results-debug.html
       - name: Publish prerelease APK (fix branch only)
-        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard'
+        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard' && inputs.publish == true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -104,5 +116,5 @@ jobs:
             --target "${{ github.sha }}"
           echo "APK_URL=https://github.com/${{ github.repository }}/releases/download/$TAG/app-debug.apk" >> "$GITHUB_ENV"
       - name: Print APK link
-        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard'
+        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard' && inputs.publish == true
         run: 'echo "APK direct download -> $APK_URL"'
