@@ -116,11 +116,12 @@ fun NoteEditorWebView(
                 }
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
-                        Log.i(EDITOR_TAG, "onPageFinished $url")
+                        Log.i(EDITOR_TAG, "onPageFinished $url size=${view?.width}x${view?.height}")
                         // إشارة إضافية: المحرر الجديد بيحفظ النص في طابور لو لسه ما اتهيّأش،
                         // فالتحميل يكفي، وإشارة onEditorReady بتيجي كتأكيد بعد التهيئة الفعلية.
                         isReady = true
                         view?.evaluateJavascript("focusEditor()", null)
+                        logDomDiagnostics(view)
                     }
 
                     override fun onReceivedError(
@@ -148,4 +149,23 @@ fun NoteEditorWebView(
         },
         modifier = modifier
     )
+}
+
+/**
+ * تشخيص: بعد التحميل بثواني بنسأل الصفحة نفسها عن حالتها (الخلفية، وجود محرر
+ * CodeMirror، مقاس نافذة الـWebView، أول جزء من النص) ونسجّل النتيجة في اللوج.
+ */
+private fun logDomDiagnostics(view: WebView?) {
+    val target = view ?: return
+    Handler(Looper.getMainLooper()).postDelayed({
+        Log.i(EDITOR_TAG, "viewSize=${target.width}x${target.height}")
+        target.evaluateJavascript(
+            "(function(){var c=document.querySelector('.cm-editor');" +
+                "var t=document.querySelector('.cm-content');" +
+                "return JSON.stringify({bg:getComputedStyle(document.body).backgroundColor," +
+                "cm:!!c,h:window.innerHeight,w:window.innerWidth," +
+                "len:document.body.innerHTML.length," +
+                "txt:t?t.innerText.slice(0,40):''});})()"
+        ) { result -> Log.i(EDITOR_TAG, "dom $result") }
+    }, 3000)
 }
