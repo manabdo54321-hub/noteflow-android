@@ -43,7 +43,7 @@ class EditExistingNoteTest {
     val hilt = HiltAndroidRule(this)
 
     @get:Rule(order = 2)
-    val compose = createAndroidComposeRule<ComponentActivity>()
+    val compose = createAndroidComposeRule<MainActivity>()
 
     @Inject
     lateinit var repo: NoteRepository
