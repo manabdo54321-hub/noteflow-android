@@ -1,1 +1,1 @@
-run 2140 mainactivity rule
+run 2150 shot capture
