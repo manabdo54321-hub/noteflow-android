@@ -30,8 +30,13 @@ jobs:
           else
             echo "No keystore secret: release build will be unsigned."
           fi
+      # KSP/Hilt كان بيرمي FileAlreadyExistsException على ملفات HiltModules المولدة،
+      # وده بيحصل لما يلاقي مخرجات قديمة أو لما يتشغل أكتر من مرة في نفس البناء.
+      # خطوة clean + تعطيل الـ incremental بتمنع التكرار.
+      - name: Clean
+        run: ./gradlew clean --no-daemon
       - name: Unit tests + lint
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}" -Pksp.incremental=false
       - name: Build Debug APK
         run: ./gradlew assembleDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
       - name: Build Release APK (R8 check)
