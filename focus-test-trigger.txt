@@ -1,1 +1,1 @@
-run 2246 dedupe compose
+run 2247 task edit preserve
