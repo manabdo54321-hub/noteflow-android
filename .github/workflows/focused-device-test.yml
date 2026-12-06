@@ -1,3 +1,4 @@
+
 name: Focused Device Test
 on:
   push:
@@ -101,7 +102,7 @@ jobs:
             sleep 20
             adb shell dumpsys window > window.txt 2>&1
             adb logcat -d -v threadtime > launch_logcat.txt 2>&1
-            grep -iE "noteflow|AndroidRuntime|FATAL|ActivityTaskManager|am_crash" launch_logcat.txt | tail -n 1500 > diag.txt
+            grep -iE "noteflow|NF_|AndroidRuntime|FATAL|ActivityTaskManager|am_crash" launch_logcat.txt | tail -n 1500 > diag.txt
             echo "===== AM START =====" >> diag.txt
             cat am.txt >> diag.txt
             echo "===== INSTALL =====" >> diag.txt
@@ -116,7 +117,7 @@ jobs:
             sleep 3
             adb pull /sdcard/scenario.mp4 scenario.mp4 || true
             adb logcat -d -v threadtime > run_logcat.txt 2>&1
-            grep -iE "noteflow|AndroidRuntime|FATAL|ANR|am_crash" run_logcat.txt | tail -n 4000 >> diag.txt
+            grep -iE "noteflow|NF_|AndroidRuntime|FATAL|ANR|am_crash" run_logcat.txt | tail -n 20000 >> diag.txt
             echo "===== TEST RESULTS =====" >> diag.txt
             find app/build/outputs/androidTest-results -name "*.xml" -exec cat {} + >> diag.txt 2>&1
             echo "===== END =====" >> diag.txt
