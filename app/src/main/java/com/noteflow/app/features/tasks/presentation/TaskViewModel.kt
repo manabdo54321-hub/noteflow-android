@@ -29,7 +29,8 @@ class TaskViewModel @Inject constructor(
         noteId: Long? = null,
         id: Long = 0,
         estimate: Int = 0,
-        recurrence: Recurrence = Recurrence.NONE
+        recurrence: Recurrence = Recurrence.NONE,
+        dueDate: Long? = null
     ) {
         if (title.isBlank()) return
         viewModelScope.launch {
@@ -40,7 +41,7 @@ class TaskViewModel @Inject constructor(
                 // بالقيم الافتراضية (ده اللي كان بيمسح التكرار والبومودورو والخطوات).
                 val existing = repository.getTask(id)
                 if (existing != null) {
-                    repository.updateTask(existing.copy(title = trimmed, noteId = noteId))
+                    repository.updateTask(existing.copy(title = trimmed, noteId = noteId, dueDate = dueDate))
                 } else {
                     repository.saveTask(Task(id = id, title = trimmed, noteId = noteId))
                 }
@@ -50,7 +51,8 @@ class TaskViewModel @Inject constructor(
                         title = trimmed,
                         noteId = noteId,
                         estimatedPomodoros = estimate.coerceIn(0, 24),
-                        recurrence = recurrence
+                        recurrence = recurrence,
+                        dueDate = dueDate
                     )
                 )
             }
