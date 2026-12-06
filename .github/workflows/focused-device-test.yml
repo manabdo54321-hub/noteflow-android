@@ -82,7 +82,7 @@ jobs:
       - name: Run the scenario on an emulator and record it
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 33
           target: google_apis
           arch: x86_64
           disable-animations: true
@@ -97,16 +97,24 @@ jobs:
             sleep 3
             adb pull /sdcard/scenario.mp4 scenario.mp4 || true
             ls -lh scenario.mp4 || true
-            {
-              echo "===== TEST RESULTS ====="
-              find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} \; 2>&1 | head -n 800 || true
-              echo "===== CRASH LOG ====="
-              adb shell run-as com.noteflow.app cat files/crash_log.txt 2>&1 | tail -n 200 || true
-              echo "===== LOGCAT ====="
-              adb logcat -d -v brief 2>&1 | grep -iE "noteflow|AndroidRuntime|FATAL|chromium|WebView|ANR|Compose|TestRunner|NF_" | tail -n 5000 || true
-              echo "===== END ====="
-            } > diag.txt 2>&1
-            tail -n 200 diag.txt || true
+            adb shell am force-stop com.noteflow.app || true
+            adb logcat -c
+            adb shell am start -W -n com.noteflow.app/.MainActivity > am.txt 2>&1
+            sleep 15
+            adb logcat -d -v brief > launch_logcat.txt 2>&1
+            adb shell dumpsys window > window.txt 2>&1
+            grep -E "mCurrentFocus|mFocusedApp" window.txt > focus.txt 2>&1
+            grep -iE "noteflow|AndroidRuntime|FATAL|TestRunner|NF_|Compose|ActivityManager|am_crash" launch_logcat.txt | tail -n 3000 > diag.txt
+            echo "===== AM START =====" >> diag.txt
+            cat am.txt >> diag.txt 2>&1
+            echo "===== FOCUS =====" >> diag.txt
+            cat focus.txt >> diag.txt 2>&1
+            echo "===== APP CRASH LOG =====" >> diag.txt
+            adb shell run-as com.noteflow.app cat files/crash_log.txt >> diag.txt 2>&1
+            echo "===== TEST RESULTS =====" >> diag.txt
+            find app/build/outputs/androidTest-results -name "*.xml" -exec cat {} + >> diag.txt 2>&1
+            echo "===== END =====" >> diag.txt
+            tail -n 250 diag.txt
       - name: Publish diagnostics to diag branch
         if: always()
         run: |
