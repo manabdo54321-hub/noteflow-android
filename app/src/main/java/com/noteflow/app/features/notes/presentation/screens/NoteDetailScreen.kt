@@ -92,6 +92,10 @@ fun NoteDetailScreen(
     var isEditMode by remember { mutableStateOf(noteId == 0L) }
     var isPreviewMode by remember { mutableStateOf(false) }
     var executeCommand by remember { mutableStateOf<((String) -> Unit)?>(null) }
+    // مسح كل النص مش بيتحفظ لوحده فوق ملاحظة فيها محتوى: بنسأل الأول.
+    var showEmptyClearDialog by remember { mutableStateOf(false) }
+    var allowEmptySave by remember { mutableStateOf(false) }
+    var editorResetKey by remember { mutableStateOf(0) }
     var initialized by remember { mutableStateOf(false) }
 
     LaunchedEffect(existing) {
@@ -259,12 +263,19 @@ fun NoteDetailScreen(
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 if (isEditMode) {
-                    NoteEditorWebView(
-                        content = content.text,
-                        onContentChange = { newText ->
-                            content = content.copy(text = newText)
+                    NoteComposeEditor(
+                        text = content.text,
+                        onValueChange = { newValue ->
+                            val hadContent = content.text.isNotEmpty() || existing?.content?.isNotEmpty() == true
+                            if (newValue.text.isEmpty() && hadContent && !allowEmptySave) {
+                                // المستخدم مسح كل حاجة: منسجلش المسح غير لما يأكد.
+                                showEmptyClearDialog = true
+                            } else {
+                                content = newValue
+                            }
                         },
-                        onWebViewReady = { cmd -> executeCommand = cmd },
+                        onCommandHandler = { cmd -> executeCommand = cmd },
+                        resetKey = editorResetKey,
                         modifier = Modifier.fillMaxWidth().height(320.dp)
                     )
                 } else {
@@ -325,6 +336,30 @@ fun NoteDetailScreen(
                 modifier = Modifier.navigationBarsPadding()
             )
         }
+    }
+
+    if (showEmptyClearDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showEmptyClearDialog = false
+                editorResetKey += 1
+            },
+            title = { Text("مسح الملاحظة؟") },
+            text = { Text("لو كملت، نص الملاحظة هيتحفظ فاضي. تحب تكمل؟") },
+            confirmButton = {
+                TextButton(onClick = {
+                    allowEmptySave = true
+                    showEmptyClearDialog = false
+                    content = TextFieldValue("")
+                }) { Text("امسح واحفظ") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showEmptyClearDialog = false
+                    editorResetKey += 1
+                }) { Text("رجوع") }
+            }
+        )
     }
 
     if (showTemplates) {
