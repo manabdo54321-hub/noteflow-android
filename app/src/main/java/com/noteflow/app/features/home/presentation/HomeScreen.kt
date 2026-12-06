@@ -105,6 +105,8 @@ fun HomeScreen(
     tagViewModel: TagViewModel = hiltViewModel()
 ) {
     val tasks by taskViewModel.tasks.collectAsState()
+    val homeSubtasks by taskViewModel.subtasks.collectAsState()
+    val subtasksByTask = remember(homeSubtasks) { homeSubtasks.groupBy { it.taskId } }
     val timeLeft by timerViewModel.timeLeft.collectAsState()
     val isRunning by timerViewModel.isRunning.collectAsState()
     val isWorkSession by timerViewModel.isWorkSession.collectAsState()
@@ -170,7 +172,7 @@ fun HomeScreen(
             timerFullScreen -> TimerFullScreen(timeLeft, isRunning, isWorkSession,
                 onToggle = { if (isRunning) timerViewModel.pause() else timerViewModel.start() },
                 onClose = { timerFullScreen = false })
-            tasksFullScreen -> TasksFullScreen(tasks, onToggle = { taskViewModel.toggleComplete(it) }, onClose = { tasksFullScreen = false })
+            tasksFullScreen -> TasksFullScreen(tasks, subtasksByTask, onToggle = { taskViewModel.toggleComplete(it) }, onClose = { tasksFullScreen = false })
             else -> {
                 val scrollState = rememberScrollState()
                 val coroutineScope = rememberCoroutineScope()
@@ -203,7 +205,7 @@ fun HomeScreen(
                         }
                         if (!isWriting) {
                             Box(modifier = Modifier.graphicsLayer(alpha = cardsAlpha)) {
-                                HomeCardsRow(tasks, timeLeft, isRunning, isWorkSession,
+                                HomeCardsRow(tasks, subtasksByTask, timeLeft, isRunning, isWorkSession,
                                     { taskViewModel.toggleComplete(it) },
                                     { if (isRunning) timerViewModel.pause() else timerViewModel.start() },
                                     { onNavigateToTimer() }, { tasksFullScreen = true })
