@@ -1,0 +1,45 @@
+name: Publish verified APK to drop
+
+# النشر على apk-drop بيتم بالطلب فقط (مش تلقائي مع كل بناء)،
+# وبينسخ نفس الـAPK اللي على wip-apk بنفس الاسم بالظبط عشان رابط التحميل ما يتغيّرش.
+on:
+  push:
+    paths:
+      - 'drop-trigger.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download the built APK from wip-apk
+        run: |
+          set -e
+          curl -sSL -o /tmp/NoteFlow-fix-debug.apk "https://raw.githubusercontent.com/${{ github.repository }}/wip-apk/NoteFlow-fix-debug.apk"
+          ls -la /tmp/NoteFlow-fix-debug.apk
+          md5sum /tmp/NoteFlow-fix-debug.apk
+
+      - name: Commit it to apk-drop with the stable file name
+        run: |
+          set -e
+          git config user.name "noteflow-bot"
+          git config user.email "noteflow-bot@users.noreply.github.com"
+          git fetch origin apk-drop
+          git checkout -B apk-drop origin/apk-drop
+          cp /tmp/NoteFlow-fix-debug.apk NoteFlow-fix-debug.apk
+          git add NoteFlow-fix-debug.apk
+          if git diff --cached --quiet; then
+            echo "apk-drop already has this build"
+          else
+            git commit -m "Publish verified build to apk-drop"
+            git push origin apk-drop
+          fi
+          md5sum NoteFlow-fix-debug.apk
