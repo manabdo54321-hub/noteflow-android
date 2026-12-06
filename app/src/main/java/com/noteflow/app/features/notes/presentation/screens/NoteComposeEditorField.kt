@@ -51,6 +51,7 @@ fun NoteComposeEditor(
     onCommandHandler: ((String) -> Unit) -> Unit = {},
     modifier: Modifier = Modifier,
     resetKey: Int = 0,
+    fontSizeSp: Float = 15f,
     placeholder: String = "اكتب أفكارك هنا…"
 ) {
     var field by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
@@ -96,7 +97,7 @@ fun NoteComposeEditor(
             Text(
                 text = placeholder,
                 color = EditorPlaceholderColor,
-                fontSize = 15.sp,
+                fontSize = fontSizeSp.sp,
                 textAlign = TextAlign.Right,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -110,8 +111,8 @@ fun NoteComposeEditor(
             modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
             textStyle = TextStyle(
                 color = EditorTextColor,
-                fontSize = 15.sp,
-                lineHeight = 26.sp,
+                fontSize = fontSizeSp.sp,
+                lineHeight = (fontSizeSp * 1.7f).sp,
                 textDirection = TextDirection.Rtl,
                 textAlign = TextAlign.Right
             ),
