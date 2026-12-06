@@ -415,12 +415,13 @@ internal fun FullScreenTaskRow(task: Task, subtasks: List<Subtask> = emptyList()
 }
 
 @Composable
-internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowLeftDrawer: () -> Unit, onNavigateToStats: () -> Unit, onNavigateToGraph: () -> Unit) {
+internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowLeftDrawer: () -> Unit, onNavigateToStats: () -> Unit, onNavigateToGraph: () -> Unit, onOpenCommandPalette: () -> Unit = {}) {
     Row(modifier = Modifier.fillMaxWidth().background(Color(0xFF1C1B1B)).statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onShowLeftDrawer, modifier = Modifier.testTag("home_menu")) { Icon(Icons.Default.Menu, contentDescription = "القائمة", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
             IconButton(onClick = onNavigateToGraph, modifier = Modifier.testTag("home_graph")) { Icon(Icons.Default.ShowChart, contentDescription = "الجراف", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
+            IconButton(onClick = onOpenCommandPalette, modifier = Modifier.testTag("home_command_palette")) { Text("⌘", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = OnSurface.copy(alpha = 0.75f)) }
         }
         Row(modifier = Modifier.testTag("home_profile").clickable { onShowRightDrawer() }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.End) {
