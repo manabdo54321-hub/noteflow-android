@@ -89,25 +89,24 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           script: |
-            adb logcat -c || true
-            adb shell screenrecord --time-limit 240 --bit-rate 6000000 /sdcard/scenario.mp4 &
+            set +e
+            adb logcat -c
+            adb shell screenrecord --time-limit 300 --bit-rate 6000000 /sdcard/scenario.mp4 &
             timeout 900 ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}" || echo "GRADLE_EXIT=$?"
             adb shell pkill -INT screenrecord || true
             sleep 3
             adb pull /sdcard/scenario.mp4 scenario.mp4 || true
-            ls -lh scenario.mp4
+            ls -lh scenario.mp4 || true
             {
               echo "===== TEST RESULTS ====="
-              find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} \; 2>&1 | head -n 600 || true
-              echo "===== APP FILES ====="
-              adb shell run-as com.noteflow.app ls -R files cache 2>&1 | head -n 60 || true
+              find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} \; 2>&1 | head -n 800 || true
               echo "===== CRASH LOG ====="
               adb shell run-as com.noteflow.app cat files/crash_log.txt 2>&1 | tail -n 200 || true
               echo "===== LOGCAT ====="
-              adb logcat -d -v brief 2>&1 | grep -iE "noteflow|AndroidRuntime|FATAL|chromium|WebView|ANR|Compose|TestRunner|NF_" | tail -n 4000 || true
+              adb logcat -d -v brief 2>&1 | grep -iE "noteflow|AndroidRuntime|FATAL|chromium|WebView|ANR|Compose|TestRunner|NF_" | tail -n 5000 || true
               echo "===== END ====="
             } > diag.txt 2>&1
-            tail -n 150 diag.txt
+            tail -n 200 diag.txt || true
       - name: Publish diagnostics to diag branch
         if: always()
         run: |
