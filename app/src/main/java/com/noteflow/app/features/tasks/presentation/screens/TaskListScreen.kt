@@ -73,6 +73,8 @@ fun TaskListScreen(
     var showNotePicker by remember { mutableStateOf(false) }
     var taskToDelete by remember { mutableStateOf<Task?>(null) }
     var newSubtaskTitle by remember { mutableStateOf("") }
+    var newEstimate by remember { mutableStateOf(0) }
+    var newRecurrence by remember { mutableStateOf(Recurrence.NONE) }
     var smartFilter by remember { mutableStateOf(TaskSmartFilter.ALL) }
 
     val subtasksByTask = subtasks.groupBy { it.taskId }
@@ -181,7 +183,11 @@ fun TaskListScreen(
                 .size(56.dp).clip(RoundedCornerShape(16.dp))
                 .background(Brush.linearGradient(listOf(PrimaryColor, AccentColor)))
                 .testTag("tasks_add")
-                .clickable { editingTask = null; newTitle = ""; selectedNoteId = null; showDialog = true },
+                .clickable {
+                    editingTask = null; newTitle = ""; selectedNoteId = null
+                    newEstimate = 0; newRecurrence = Recurrence.NONE
+                    showDialog = true
+                },
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Default.Add, contentDescription = "إضافة مهمة", tint = Color(0xFF1C0062), modifier = Modifier.size(28.dp))
@@ -192,6 +198,7 @@ fun TaskListScreen(
         TaskAddEditDialog(
             editingTask = editingTask, newTitle = newTitle, notes = notes, selectedNoteId = selectedNoteId,
             subtasks = editingTask?.let { subtasksByTask[it.id].orEmpty() } ?: emptyList(),
+            newEstimate = newEstimate, newRecurrence = newRecurrence,
             newSubtaskTitle = newSubtaskTitle,
             onNewSubtaskChange = { newSubtaskTitle = it },
             onAddSubtask = { title ->
@@ -200,14 +207,19 @@ fun TaskListScreen(
             },
             onToggleSubtask = { taskViewModel.toggleSubtask(it) },
             onDeleteSubtask = { taskViewModel.deleteSubtask(it) },
-            onEstimateChange = { value -> editingTask?.let { taskViewModel.setEstimate(it, value) } },
-            onRecurrenceChange = { value -> editingTask?.let { taskViewModel.setRecurrence(it, value) } },
+            onEstimateChange = { value ->
+                if (editingTask != null) taskViewModel.setEstimate(editingTask!!, value) else newEstimate = value
+            },
+            onRecurrenceChange = { value ->
+                if (editingTask != null) taskViewModel.setRecurrence(editingTask!!, value) else newRecurrence = value
+            },
             onTitleChange = { newTitle = it },
             onShowNotePicker = { showNotePicker = true },
             onConfirm = {
                 if (editingTask != null) taskViewModel.saveTask(newTitle, selectedNoteId, editingTask!!.id)
-                else taskViewModel.saveTask(newTitle, selectedNoteId)
+                else taskViewModel.saveTask(newTitle, selectedNoteId, estimate = newEstimate, recurrence = newRecurrence)
                 showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null
+                newEstimate = 0; newRecurrence = Recurrence.NONE
             },
             onDismiss = { showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null; newSubtaskTitle = "" }
         )
@@ -299,7 +311,7 @@ private fun TaskSectionLabel(label: String, color: Color) {
 @Composable
 private fun TaskAddEditDialog(
     editingTask: Task?, newTitle: String, notes: List<Note>, selectedNoteId: Long?,
-    subtasks: List<Subtask>, newSubtaskTitle: String,
+    subtasks: List<Subtask>, newSubtaskTitle: String, newEstimate: Int, newRecurrence: Recurrence,
     onNewSubtaskChange: (String) -> Unit, onAddSubtask: (String) -> Unit,
     onToggleSubtask: (Subtask) -> Unit, onDeleteSubtask: (Subtask) -> Unit,
     onEstimateChange: (Int) -> Unit, onRecurrenceChange: (Recurrence) -> Unit,
@@ -320,9 +332,10 @@ private fun TaskAddEditDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(notes.find { it.id == selectedNoteId }?.title ?: "ربط بملاحظة")
                 }
+                // التكرار والاستهدف متاحين من أول إنشاء المهمة، مش بس في التعديل.
+                TaskEstimateRow(estimate = editingTask?.estimatedPomodoros ?: newEstimate, onChange = onEstimateChange)
+                TaskRecurrenceRow(current = editingTask?.recurrence ?: newRecurrence, onChange = onRecurrenceChange)
                 if (editingTask != null) {
-                    TaskEstimateRow(estimate = editingTask.estimatedPomodoros, onChange = onEstimateChange)
-                    TaskRecurrenceRow(current = editingTask.recurrence, onChange = onRecurrenceChange)
                     Text("الخطوات الفرعية", fontSize = 13.sp, color = OnSurfaceVariant)
                     subtasks.forEach { step ->
                         Row(modifier = Modifier.fillMaxWidth().testTag("subtask_${step.id}"), verticalAlignment = Alignment.CenterVertically) {
