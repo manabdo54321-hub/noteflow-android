@@ -91,26 +91,26 @@ jobs:
           script: |
             set +e
             adb logcat -c
+            ./gradlew assembleDebug --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}" > assemble.txt 2>&1
+            adb install -r app/build/outputs/apk/debug/app-debug.apk > install.txt 2>&1
+            adb shell am start -W -n com.noteflow.app/.MainActivity > am.txt 2>&1
+            sleep 20
+            adb shell dumpsys window > window.txt 2>&1
+            adb logcat -d -v threadtime > launch_logcat.txt 2>&1
+            grep -iE "noteflow|AndroidRuntime|FATAL|ActivityTaskManager|am_crash" launch_logcat.txt | tail -n 1500 > diag.txt
+            echo "===== AM START =====" >> diag.txt
+            cat am.txt >> diag.txt
+            echo "===== INSTALL =====" >> diag.txt
+            cat install.txt >> diag.txt
+            echo "===== FOCUS =====" >> diag.txt
+            grep -E "mCurrentFocus|mFocusedApp" window.txt >> diag.txt
             adb shell screenrecord --time-limit 300 --bit-rate 6000000 /sdcard/scenario.mp4 &
             timeout 900 ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}" || echo "GRADLE_EXIT=$?"
             adb shell pkill -INT screenrecord || true
             sleep 3
             adb pull /sdcard/scenario.mp4 scenario.mp4 || true
-            ls -lh scenario.mp4 || true
-            adb shell am force-stop com.noteflow.app || true
-            adb logcat -c
-            adb shell am start -W -n com.noteflow.app/.MainActivity > am.txt 2>&1
-            sleep 15
-            adb logcat -d -v brief > launch_logcat.txt 2>&1
-            adb shell dumpsys window > window.txt 2>&1
-            grep -E "mCurrentFocus|mFocusedApp" window.txt > focus.txt 2>&1
-            grep -iE "noteflow|AndroidRuntime|FATAL|TestRunner|NF_|Compose|ActivityManager|am_crash" launch_logcat.txt | tail -n 3000 > diag.txt
-            echo "===== AM START =====" >> diag.txt
-            cat am.txt >> diag.txt 2>&1
-            echo "===== FOCUS =====" >> diag.txt
-            cat focus.txt >> diag.txt 2>&1
-            echo "===== APP CRASH LOG =====" >> diag.txt
-            adb shell run-as com.noteflow.app cat files/crash_log.txt >> diag.txt 2>&1
+            adb logcat -d -v threadtime > run_logcat.txt 2>&1
+            grep -iE "noteflow|AndroidRuntime|FATAL|ANR|am_crash" run_logcat.txt | tail -n 4000 >> diag.txt
             echo "===== TEST RESULTS =====" >> diag.txt
             find app/build/outputs/androidTest-results -name "*.xml" -exec cat {} + >> diag.txt 2>&1
             echo "===== END =====" >> diag.txt
