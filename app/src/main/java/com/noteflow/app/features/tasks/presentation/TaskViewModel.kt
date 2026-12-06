@@ -24,7 +24,13 @@ class TaskViewModel @Inject constructor(
     val subtasks: StateFlow<List<Subtask>> = repository.getSubtasks()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun saveTask(title: String, noteId: Long? = null, id: Long = 0) {
+    fun saveTask(
+        title: String,
+        noteId: Long? = null,
+        id: Long = 0,
+        estimate: Int = 0,
+        recurrence: Recurrence = Recurrence.NONE
+    ) {
         if (title.isBlank()) return
         viewModelScope.launch {
             val trimmed = title.trim()
@@ -39,7 +45,14 @@ class TaskViewModel @Inject constructor(
                     repository.saveTask(Task(id = id, title = trimmed, noteId = noteId))
                 }
             } else {
-                repository.saveTask(Task(title = trimmed, noteId = noteId))
+                repository.saveTask(
+                    Task(
+                        title = trimmed,
+                        noteId = noteId,
+                        estimatedPomodoros = estimate.coerceIn(0, 24),
+                        recurrence = recurrence
+                    )
+                )
             }
         }
     }
