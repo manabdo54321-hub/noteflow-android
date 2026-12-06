@@ -1,1 +1,1 @@
-build 2026-12-06T11:41+02:00 counter test + emulator probe
+build 2026-12-06T11:47+02:00 counter fix (markdown-aware) + compose editor test
