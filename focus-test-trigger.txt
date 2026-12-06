@@ -1,1 +1,1 @@
-build 2026-12-06T11:58+02:00 grant runtime permissions before device tests
+build 2026-12-06T12:34+02:00 counter expectation fixed (13 chars) + restore MainActivity rule, rerun device tests
