@@ -28,7 +28,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/parked
-          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' -print -exec mv {} /tmp/parked/ \;
+          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' ! -name 'CommandPaletteTest.kt' -print -exec mv {} /tmp/parked/ \;
       - name: Build app and focused test APK
         run: |
           set -e
@@ -70,7 +70,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/parked
-          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' -print -exec mv {} /tmp/parked/ \;
+          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' ! -name 'CommandPaletteTest.kt' -print -exec mv {} /tmp/parked/ \;
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
