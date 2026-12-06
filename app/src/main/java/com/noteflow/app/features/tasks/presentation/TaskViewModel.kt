@@ -27,7 +27,20 @@ class TaskViewModel @Inject constructor(
     fun saveTask(title: String, noteId: Long? = null, id: Long = 0) {
         if (title.isBlank()) return
         viewModelScope.launch {
-            repository.saveTask(Task(id = id, title = title.trim(), noteId = noteId))
+            val trimmed = title.trim()
+            if (id > 0L) {
+                // التعديل بيحافظ على التكرار والاستهدف والبومودورو والأولوية والميعاد:
+                // بنقرا المهمة الأصلية ونغيّر الاسم والربط بس، بدل ما نكتب صف جديد
+                // بالقيم الافتراضية (ده اللي كان بيمسح التكرار والبومودورو والخطوات).
+                val existing = repository.getTask(id)
+                if (existing != null) {
+                    repository.updateTask(existing.copy(title = trimmed, noteId = noteId))
+                } else {
+                    repository.saveTask(Task(id = id, title = trimmed, noteId = noteId))
+                }
+            } else {
+                repository.saveTask(Task(title = trimmed, noteId = noteId))
+            }
         }
     }
 
