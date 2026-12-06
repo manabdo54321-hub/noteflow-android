@@ -70,7 +70,7 @@ class WeekDaysTest {
         val mask = WeekDays.toggle(WeekDays.toggle(0, 0), 2)
         val next = RecurrencePlanner.nextDueDate(due, Recurrence.WEEKLY, due, mask)!!
         assertEquals(Calendar.SATURDAY, dayOfWeek(next))
-        assertEquals(day, (next - due) / day)     // السبت اللي بعد الأربعاء = 3 أيام
+        assertEquals(3L, (next - due) / day)     // السبت اللي بعد الأربعاء = 3 أيام
     }
 
     @Test
