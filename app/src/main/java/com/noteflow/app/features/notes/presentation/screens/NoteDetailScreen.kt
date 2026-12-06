@@ -263,8 +263,10 @@ fun NoteDetailScreen(
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 if (isEditMode) {
+                    val editorFontSp by com.noteflow.app.core.settings.AppSettings.fontSp.collectAsState()
                     NoteComposeEditor(
                         text = content.text,
+                        fontSizeSp = editorFontSp,
                         onValueChange = { newValue ->
                             val hadContent = content.text.isNotEmpty() || existing?.content?.isNotEmpty() == true
                             if (newValue.text.isEmpty() && hadContent && !allowEmptySave) {
