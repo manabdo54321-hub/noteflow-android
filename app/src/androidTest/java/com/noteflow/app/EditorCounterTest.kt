@@ -3,15 +3,14 @@ package com.noteflow.app
 import android.graphics.Bitmap
 import android.util.Base64
 import android.util.Log
-import android.view.View
-import android.view.ViewGroup
-import android.webkit.WebView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.noteflow.app.features.notes.data.repository.NoteRepository
@@ -19,24 +18,23 @@ import com.noteflow.app.features.notes.domain.model.Note
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
  * البند ١٧ (تكملة): عدّاد الكلمات والحروف اللي جوه شاشة المحرر.
  *
- * السيناريو الحقيقي: نفتح ملاحظة موجودة ← «تعديل» ← نكتب نص عربي جوه المحرر نفسه
- * (CodeMirror جوه WebView) ← نقرأ العدّاد من الشاشة.
+ * السيناريو: نفتح ملاحظة موجودة ← «تعديل» ← نكتب نص عربي جوه المحرر نفسه
+ * (BasicTextField بتاع NoteComposeEditor) ← نقرأ العدّاد من الشاشة.
  *
- * المطلوب إثباته: العدّاد بيتحدّث، وأرقامه لاتينية مش عربية، والأرقام معقولة
- * بالنسبة للنص المكتوب. ونسجّل كمان العدّاد بعد ما نكتب **غامق** عشان نعرف
- * إذا كانت علامات الماركداون بتتحسب (بند منفصل مش إصلاح صامت).
+ * المطلوب إثباته: العدّاد بيتحدّث، أرقامه لاتينية، والأرقام معقولة بالنسبة للنص.
+ * وبعدها نكتب نص فيه تنسيق (# و **) ونتأكد إن علامات الماركداون **مش** بتتحسب
+ * ككلمات — ده اللي عبدو اشتكى منه.
  */
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -55,7 +53,7 @@ class EditorCounterTest {
     lateinit var repo: NoteRepository
 
     @Test
-    fun editorCounterCountsTypedArabicWithLatinDigits() {
+    fun editorCounterCountsVisibleArabicAndIgnoresMarkdown() {
         hilt.inject()
         val title = "ملاحظة العدّاد"
         val id = runBlocking { repo.saveNote(Note(title = title, content = "")) }
@@ -71,73 +69,58 @@ class EditorCounterTest {
         }
         Thread.sleep(2_000)
         compose.onAllNodesWithText("تعديل")[0].performClick()
-        Thread.sleep(12_000)
 
-        val text = "مرحبا يا عبدو"
-        val typed = typeIntoEditor(text)
-        Log.e(TAG, "TYPED=$typed")
-        Thread.sleep(3_000)
+        compose.awaitOrDump("محرر الملاحظة", 25_000) {
+            compose.onAllNodesWithTag(EDITOR_TAG).fetchSemanticsNodes().isNotEmpty()
+        }
+        Thread.sleep(1_500)
 
+        // ١) نص عربي بسيط.
+        val plainText = "مرحبا يا عبدو"
+        typeIntoEditor(plainText)
+        Thread.sleep(2_000)
         val counter = counterText()
-        Log.e(TAG, "COUNTER_AFTER_TYPING=[$counter]")
+        Log.e(TAG, "COUNTER_PLAIN=[$counter] EXPECT_WORDS=3 EXPECT_CHARS=13")
         captureScreenshotToLog()
+        assertCounter(counter, words = 3, chars = 13)
 
-        assertTrue("العدّاد مش ظاهر على الشاشة", counter != null)
-        val digits = counter!!.filter { it.isDigit() }
-        assertTrue("العدّاد فيه أرقام مش لاتينية: $counter", digits.isNotEmpty() && digits.all { it in '0'..'9' })
-        val words = Regex("(\\d+) كلمة").find(counter)?.groupValues?.get(1)?.toIntOrNull()
-        val chars = Regex("(\\d+) حرف").find(counter)?.groupValues?.get(1)?.toIntOrNull()
-        Log.e(TAG, "COUNTER_WORDS=$words COUNTER_CHARS=$chars EXPECTED_CHARS=${text.length}")
-        assertTrue("عدد الكلمات مش معقول ($words) للنص «$text»", words != null && words in 3..4)
-        assertTrue("عدد الحروف مش معقول ($chars) للنص اللي طوله ${text.length}", chars != null && chars >= text.length && chars <= text.length + 2)
-
-        typeIntoEditor("\n\n**غامق**")
-        Thread.sleep(3_000)
+        // ٢) نص فيه تنسيق ماركداون: «# عنوان» و«**غامق**».
+        val mdText = "# عنوان\n\n**غامق** ونص"
+        typeIntoEditor(mdText)
+        Thread.sleep(2_000)
         val counterMd = counterText()
-        Log.e(TAG, "COUNTER_WITH_MARKDOWN=[$counterMd]")
+        Log.e(TAG, "COUNTER_MARKDOWN=[$counterMd] EXPECT_WORDS=3 EXPECT_CHARS=14")
+        captureScreenshotToLog()
+        assertCounter(counterMd, words = 3, chars = 14)
 
         val saved = runBlocking { repo.getNoteById(id) }
         Log.e(TAG, "SAVED_CONTENT=[" + (saved?.content ?: "null") + "]")
         Thread.sleep(2_000)
     }
 
+    private fun typeIntoEditor(text: String) {
+        val nodes = compose.onAllNodesWithTag(EDITOR_TAG)
+        runCatching { nodes[0].performScrollTo() }
+        nodes[0].performTextReplacement(text)
+    }
+
+    private fun assertCounter(counter: String?, words: Int, chars: Int) {
+        assertTrue("العدّاد مش ظاهر على الشاشة", counter != null)
+        val digits = counter!!.filter { it.isDigit() }
+        assertTrue("العدّاد فيه أرقام مش لاتينية: $counter", digits.isNotEmpty() && digits.all { it in '0'..'9' })
+        val actualWords = Regex("(\\d+) كلمة").find(counter)?.groupValues?.get(1)?.toIntOrNull()
+        val actualChars = Regex("(\\d+) حرف").find(counter)?.groupValues?.get(1)?.toIntOrNull()
+        Log.e(TAG, "COUNTER_PARSED words=$actualWords chars=$actualChars")
+        assertEquals("عدد الكلمات غلط في «$counter»", words, actualWords)
+        assertEquals("عدد الحروف غلط في «$counter»", chars, actualChars)
+    }
+
     /** نص العدّاد اللي على الشاشة، أو null لو مش موجود. */
     private fun counterText(): String? = runCatching {
-        val nodes = compose.onAllNodesWithTag("note_counter").fetchSemanticsNodes()
+        val nodes = compose.onAllNodesWithTag(COUNTER_TAG).fetchSemanticsNodes()
         if (nodes.isEmpty()) return null
         nodes[0].config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }
     }.getOrNull()
-
-    /** بيكتب جوه محرر CodeMirror نفسه (مش عن طريق setContent) ويرجّع true لو الكود اتنفّذ. */
-    private fun typeIntoEditor(text: String): Boolean {
-        val activity = compose.activity
-        val web = runCatching { findWebView(activity.window.decorView) }.getOrNull() ?: return false
-        val jsText = text.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
-        val js = "(function(){var el=document.querySelector('.cm-content');" +
-            "if(!el){return 'no-cm';}el.focus();" +
-            "var ok=document.execCommand('insertText',false,'" + jsText + "');" +
-            "return 'exec:'+ok;})()"
-        val latch = CountDownLatch(1)
-        var result = ""
-        activity.runOnUiThread {
-            runCatching {
-                web.evaluateJavascript(js) { r -> result = r ?: ""; latch.countDown() }
-            }.onFailure { Log.e(TAG, "TYPE_THROW=" + it.message); latch.countDown() }
-        }
-        latch.await(15, TimeUnit.SECONDS)
-        Log.e(TAG, "TYPE_RESULT=[$result]")
-        return result.contains("exec:true")
-    }
-
-    private fun findWebView(view: View): WebView? {
-        if (view is WebView) return view
-        if (view is ViewGroup) {
-            for (i in 0 until view.childCount) {
-                findWebView(view.getChildAt(i))?.let { return it }
-            }
-        }
-        return null
-    }
 
     private fun captureScreenshotToLog() {
         val shot = runCatching {
@@ -165,5 +148,7 @@ class EditorCounterTest {
 
     private companion object {
         const val TAG = "NF_COUNTER"
+        const val EDITOR_TAG = "note_editor_input"
+        const val COUNTER_TAG = "note_counter"
     }
 }
