@@ -177,7 +177,7 @@ internal fun NoteDetailStatsBar(content: String, updatedAt: Long, isEditMode: Bo
             modifier = Modifier.testTag("note_counter")
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("آخر تعديل: $timeAgo", fontSize = 10.sp, color = Color(0xFF47464C))
+            Text("آخر تعديل: $timeAgo", fontSize = 10.sp, color = Color(0xFFC8C5CD))
             Box(
                 modifier = Modifier
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
