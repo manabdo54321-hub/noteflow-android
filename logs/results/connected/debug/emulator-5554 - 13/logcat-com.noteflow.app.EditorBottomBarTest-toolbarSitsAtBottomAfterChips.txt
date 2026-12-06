@@ -1,0 +1,182 @@
+12-06 11:29:05.675  7683  7699 I TestRunner: started: toolbarSitsAtBottomAfterChips(com.noteflow.app.EditorBottomBarTest)
+12-06 11:29:05.697   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b750
+12-06 11:29:05.698   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1bbd0
+12-06 11:29:05.698   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19590
+12-06 11:29:05.707  7683  7699 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.junit4.EspressoLink@99d6f17]
+12-06 11:29:05.708  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:05.722  7683  7699 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-06 11:29:05.747  1562  2114 I AiAiEcho: Predicting[0]:
+12-06 11:29:05.748  1562  2114 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-06 11:29:05.750  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 11:29:05.751  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 11:29:05.913   482  1574 W AppSearchIcing: icing-search-engine.cc:217: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-06 11:29:05.923   482   509 W InputManager-JNI: Input channel object '337dc11 Splash Screen com.noteflow.app.test (client)' was disposed without first being removed with the input manager!
+12-06 11:29:05.943   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1ac10
+12-06 11:29:05.986  1671  2362 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-06 11:29:05.988  1021  2055 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=Q0{delegate=L0{logId=9, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=y1.J@2a25e5c
+12-06 11:29:05.994   756   801 D SplashScreenView: Build android.window.SplashScreenView{712d8b5 V.E...... ......ID 0,0-0,0}
+12-06 11:29:05.994   756   801 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-06 11:29:05.994   756   801 D SplashScreenView: Branding: view: android.view.View{20b9b4a G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-06 11:29:05.995   482  2616 W InputManager-JNI: Input channel object 'ab6eb81 com.noteflow.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:29:05.998   756   812 W Parcel  : Expecting binder but got null!
+12-06 11:29:05.999   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19ad0
+12-06 11:29:05.999   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a5b0
+12-06 11:29:06.036   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a850
+12-06 11:29:06.037   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e18f90
+12-06 11:29:06.173  1671  1671 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-06 11:29:06.199  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.202  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.204  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.204  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.206  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.206  1671  2546 I A       : Merging legacy hotword config map with new proto.
+12-06 11:29:06.206  1671  2546 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-06 11:29:06.206  1671  2546 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-06 11:29:06.206  1671  2546 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-06 11:29:06.207  1671  2546 I A       : Skipping. Expected model: 2 Found: 1
+12-06 11:29:06.207  1671  2546 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-06 11:29:06.211  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.212  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.212  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: Invalid input from icing corpus JSON flag.
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: android.util.MalformedJsonException: Use JsonReader.setLenient(true) to accept malformed JSON at line 123 column 2
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at android.util.JsonReader.syntaxError(JsonReader.java:1162)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at android.util.JsonReader.checkLenient(JsonReader.java:840)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at android.util.JsonReader.nextInArray(JsonReader.java:615)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at android.util.JsonReader.peek(JsonReader.java:345)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at android.util.JsonReader.hasNext(JsonReader.java:321)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.c(PG:7)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.searchbox.c.b.b.k.<init>(PG:5)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.features.n.a.c.<init>(PG:16)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at dagger.a.e.b(PG:1)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.libraries.i.k.run(PG:2)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at com.google.android.libraries.i.p.run(PG:4)
+12-06 11:29:06.220  1671  2360 W CorpusConfigHelper: 	at java.lang.Thread.run(Thread.java:1012)
+12-06 11:29:06.230  6230  6283 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-06 11:29:06.245  1671  2546 I MicroDetectionState: Should stop hotword detection immediately - true
+12-06 11:29:06.254  1671  2546 I MicroDetectionState: Should stop hotword detection immediately - true
+12-06 11:29:06.254  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.255  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.286  6230  7627 I Icing   : Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-06 11:29:06.321  1671  1771 I earchbox:search: JIT allocated 79KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.akj.a()
+12-06 11:29:06.323  1671  1771 I earchbox:search: Compiler allocated 4274KB to compile java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.akj.a()
+12-06 11:29:06.326  6230  6283 I Icing   : IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-06 11:29:06.340  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@21cd488 in: PRE_ON_CREATE
+12-06 11:29:06.341  7683  7683 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-06 11:29:06.349   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1bff0
+12-06 11:29:06.349   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b6f0
+12-06 11:29:06.350   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1bff0
+12-06 11:29:06.350   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b6f0
+12-06 11:29:06.356  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@21cd488 in: CREATED
+12-06 11:29:06.356  7683  7683 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.noteflow.app.MainActivity@21cd488
+12-06 11:29:06.357  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:06.358  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@21cd488 in: STARTED
+12-06 11:29:06.359  7683  7683 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.noteflow.app.MainActivity@21cd488
+12-06 11:29:06.359  1671  2362 I A       : group apa_head_suggest present without account in *
+12-06 11:29:06.362  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@21cd488 in: RESUMED
+12-06 11:29:06.363  7683  7683 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.noteflow.app.MainActivity@21cd488
+12-06 11:29:06.366  1671  2362 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.094S, appVersion = 13.17.16.23, status = OK, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT7M25.324S] (FIVE_TO_TEN_MINUTES), timeSinceDataDownloadInit = PT30.507S (THIRTY_SECONDS_TO_ONE_MINUTE))
+12-06 11:29:06.370  7683  7702 W Parcel  : Expecting binder but got null!
+12-06 11:29:06.377  6230  6693 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-06 11:29:06.379  7683  7683 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-06 11:29:06.426   127   127 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-06 11:29:06.427   126   126 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-06 11:29:06.428   482  2607 W Gralloc4: allocator 4.x is not supported
+12-06 11:29:06.435   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19fb0
+12-06 11:29:06.444   482  8008 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-06 11:29:06.444   482  8008 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-06 11:29:06.445   482  8008 D EGL_emulation: eglCreateContext: 0x75f1b8433150: maj 3 min 0 rcv 3
+12-06 11:29:06.447   482  8008 D EGL_emulation: eglMakeCurrent: 0x75f1b8433150: ver 3 0 (tinfo 0x75f3be9b6180) (first time)
+12-06 11:29:06.458   482  2607 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0
+12-06 11:29:06.512  7683  7683 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-06 11:29:06.512  7683  7683 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-06 11:29:06.645  1021  2055 D OneSearchSuggestProvider: Shut down the binder channel
+12-06 11:29:06.645  1021  1034 I s.nexuslauncher: oneway function results for code 2 on binder at 0x75f1484857d0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-06 11:29:06.655  1671  2568 I PBSessionCacheImpl: Deleted sessionId[7350932276160549] from persistence.
+12-06 11:29:06.667  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.671  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.672  1671  2546 W SearchServiceCore: Abort, client detached.
+12-06 11:29:06.677  1671  2546 I MicroDetectionState: Should stop hotword detection immediately - true
+12-06 11:29:06.677  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.677  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:06.678   482   506 W ziparchive: Unable to open '/data/app/~~o5xbvqQP8_SC6JveALdAgQ==/com.noteflow.app-6U-sRzlJyBpN76j1T4Wg9Q==/base.dm': No such file or directory
+12-06 11:29:06.681   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:06.681   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:06.688  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-06 11:29:06.690   482   506 I ActivityTaskManager: Displayed com.noteflow.app/.MainActivity: +736ms
+12-06 11:29:06.692  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 11:29:06.693  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.noteflow.app fieldId=-1 fieldName=null extras=null}, false)
+12-06 11:29:06.693  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 11:29:06.693  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 11:29:06.704   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e18e70
+12-06 11:29:06.715   482  2232 W InputManager-JNI: Input channel object 'e7baf10 Splash Screen com.noteflow.app (client)' was disposed without first being removed with the input manager!
+12-06 11:29:06.735   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19590
+12-06 11:29:06.735   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19ad0
+12-06 11:29:06.735   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a130
+12-06 11:29:06.735   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a130
+12-06 11:29:06.735   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19590
+12-06 11:29:06.750  7683  7699 E NF_BOTTOMBAR: GEOM chip=237.0,530.0-308.0,559.0 toolbar=162.0,580.0-198.0,610.0 root=616
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_BEGIN 320x640 parts=10
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_PART 1/10 /9j/4AAQSkZJRgABAQAAAQABAAD/4gIoSUNDX1BST0ZJTEUAAQEAAAIYAAAAAAQwAABtbnRyUkdCIFhZWiAAAAAAAAAAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAAHRyWFlaAAABZAAAABRnWFlaAAABeAAAABRiWFlaAAABjAAAABRyVFJDAAABoAAAAChnVFJDAAABoAAAAChiVFJDAAABoAAAACh3dHB0AAAByAAAABRjcHJ0AAAB3AAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAFgAAAAcAHMAUgBHAEIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhZWiAAAAAAAABvogAAOPUAAAOQWFlaIAAAAAAAAGKZAAC3hQAAGNpYWVogAAAAAAAAJKAAAA+EAAC2z3BhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABYWVogAAAAAAAA9tYAAQAAAADTLW1sdWMAAAAAAAAAAQAAAAxlblVTAAAAIAAAABwARwBvAG8AZwBsAGUAIABJAG4AYwAuACAAMgAwADEANv/bAEMADgoLDQsJDg0MDRAPDhEWJBcWFBQWLCAhGiQ0Ljc2My4yMjpBU0Y6PU4+MjJIYklOVlhdXl04RWZtZVpsU1tdWf/bAEMBDxAQFhMWKhcXKlk7MjtZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWf/AABEIAtABaAMBIgACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAA
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_PART 2/10 AAAAAwQBAgUGB//EAD8QAQACAQIEAwUDCgQGAwAAAAABAgMEEQUSITETQVEGIjJhcRRSoSMzQkORk7HB0eEVFkSBBzVjcnOCNJLx/8QAGQEBAQEBAQEAAAAAAAAAAAAAAAECAwQF/8QAIREBAQACAgEFAQEAAAAAAAAAAAECEQMhUQQTMUFhEhT/2gAMAwEAAhEDEQA/APAm0z2gei4Fq7W4TxPS+HiildLe02ikc1p+c9wediJntG49F7Iau2PiH2auPFy5K3m15pE2+HtE94hxtHm0+DmvlwzlyVms44mfd6d9/XyBXmlqxEzWYifOYOS0V5prPL67PU5+IanJwPUZOK5JtTV2r9lwT+hET1mseUbdHU2zaqdVXx8WThE6OZxYubpWYiJjaPKd/MHgV/RcG1+upa2n097ViN91XS0jJqsVLbcs2jfedoe+4pgzzOn4foNdj0tOSJpSLTEz6g8LreH6rQZJx6nDbHMTt1jorPdcQp9p9l9RbVajHqcmnn3L83WJ/m8KAAAAAAAAAAAAAAAAAAAAAAAAA6vD/ZzivEqRk02kyWxz2vMbRP8Au5mK/h5aX5a25bRba0bxO3rD7Z7Nca0/GuGUy4YimSkct8cfoz/QHyHiXBOI8L66zS5Mdfv7e7+1z31/2247g4Zw22mmtMuo1FZiuO0bxEesw+U8P0Oo4jq6abS45vkvPaPIEWDBl1GTkw0te22+0Q1xY7ZctMdOtr2isfWXva6Cvs3rMHDcda3z6jTWyZ80x1nvHLHpHR4jh/8AzHS/+Wn8YB6i/wDw84tXR0yVvhtnmfew823L/v2//XkcuO2LLfHfpalprP1h9prreJT7WZNDFcVtDGCuWbcs703m0bb+s7fg+OcQ/wCY6r/y3/jIK4AAAC1otdk0ePU0x1raNRinFbm8on0VQFrh2uycO1ddRirW1oiY2t26xs10uppp4vFtNizTaazE5N/d2+k+auA7HEOOY+ITa2XhmljJ
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_PART 3/10 NYrF63ye7Edto5tvwV8fFb4eH20unwYcM3ry5M1YnnvG++28z08u23ZzwCJ2nd6vhvtLpZjT/wCJaWMuXDvFckdNo27PKAO7xjjtNXpY0mjwV0+m72rtvM29d3CAAAAAAAAAAAAAAAAAAAAAAAAAB0uBcZ1PBNfXU6eYmO16T2tHo5oC1xLX6jietyarVX5smSd/lHyh6H2Z9qNDwDTTFeG2y6m/x5fEjr8o6dIeUAew4p7X6PiGtrrJ4dkrnpinFWZy9Iid/Lb5vJYMs4c+PLWImaWi0RPyndoA9lb/AIicR3veuj0VMt68s5Ipbm2jfbz8t5/a8fkyWy5L5Lzve8zaZ9ZlqAAAAAAAAAAAAAAREzO0RvIA6+j9n9Xqaxa/LhpP3u/7HQr7JxPfWT+7/u7T0/JZuQeYHqo9kaz/AK2f3X920ex1Z/10/uv7r/n5PA8mPXR7GVn/AF0/uv7sz7FRt7uumZ+eL+6exn4HkB2eJezev0FZycsZsUfpY+u31hxnK42dUAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFr/AA7V/YftvgW+zb7c/TZVehjFxX/KfP4tPsG/wfpbb/w3eeAAAek9neG15I1Wau8z8ET/ABebfQdNjjFgx469q1iHt9HxzLK5X6FiqSqOrTUavDpYicttpt2rEbzP+z6VVbqkqo48/NqscRk3pkpN6xy+XTzS67W4uH6W2fNvyx0iI7zLnRdqlq8LbjnFNVqpvg/I4axzxFo2iK/OXqOC8Vw8T08TW0eNWPylPSXOmnViImNp6xLw3tfwWmjyV1mmry4sk7XrH6MvdVc/2iw1z8B1kWj4cc3j6x1eflx/rFHy0B4AAAAAAAAAAAAAAAAAAAB2fZ3gtuLai1rdMGL4+vWflAOZ9lz/AGX7T4VvA5uXn26boXreLcI41rrVw4dHXFpMXTHjjLT9s9e7h8Q4HxDhuCM2rwxjxzbliees9es+U/IHOAAAAAAAB340
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_PART 4/10 F/8AKv2r7fPJzf8Ax9+m/wDVwAAAAe90GeNRo8WWJ35qxv8AV4J2OB8VjR38HN+ZtPf7svX6XlnHlq/FHsaqmfSxqdbMXi8U8ONrV6bTvPms4slMlItS0WrPaYlNV9S9qg0fD8WltzUm9piNo5rb7fRJxLQU4jo5wZJmvXeJjylPVJVzo81PszrLaaNP9ur4NZ3iu0unwDgMcJyZMtsviZL15enaIdaqWrnTaSrle1OqrpuBaiJn3sseHEeu6/qNVh0mG2XUZK46VjvMvnftFxm3FtVHJE1wY+lI9fm83LnMZpHHAeEAAAAAAAAAAAAAAAAAAFvhvEM3DdTGbDPTtas9rR6KgDtcXxafJp6cQ0OblpkttfDNvepb6ejjTe1o2m0zHzlgAAAAAAAAAAAAAABPptbqdLP5DNekekT0/Yux7Q8Sj9fH/wBI/o5Y3OTKdSjrf5j4nH6+v7uv9Gf8y8Uj9fX93X+jkC+7n5o7H+Z+Kx/qK/u6/wBCfafi0xt9piPpSsfyccT3M/In1Ws1GsvzanNfLPlzW32QAx8gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJMuDLhis5KTWLRvG6ME99Hmx6eue1dqW7eqB2uIZJ/wfDt2vtEuKAExMd4mE2l02TVZOTHEb95mfIEI2yUtjyWpaNrVnaYSRpc9q80YbzH0BpixXzXimOs2tPlDNsN65/B23vvttC1wi/h8QrE9OaJq2yTy8bmf+pAKup02TS3iuWIiZjfohdPjt5nV1rPatejmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAETMTEx3gWa4K/4ffPMTNueKx8ugMajVZtVyVvO/L0iINVpL6WMfPMb3jfaPJBW01tFo7xO7qcUy11Gi0+aO89AY1k78G0v/dt+EqvD8Vb55tkibUx1
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_PART 5/10 m8xHnszl1FL8PxYI356W3lrodVOkz8/LzRMbTAOn4uHienyY605MlI3q5OknL9orGCZi9unR3tJqNNm5stMXJyx1tMK9uJaLDXm0+L39vKuwKdYxaLif5a3ixXvO3m6mXUaiM+LwaVvgydphBXiWgy4ZnPgjxen6O6OOM48dorjwbYoBFrr0x8YpbHt025tvVDrJ24vaf+pE/wAHQjiPDox2t4P5Xff4erjZs05dTbNMbb23Bb41O+uj/shz1riGeuo1EXpvtyxHVVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdHhuow1x5NPqdvDvO8TPq5wDt+FwrD7/PW+3lzbudr9X9qyRFa8uOnStVUAX9FrqYKeHmw1vWO07dYUAHR1vE5z4/CxU8PH5/NzgAAAAAAAAAAAEuLHFo3nsl8Kn3QVRa8Kn3fxPCp938QVRa8Kn3fxPCp938QVRa8Kn3UWXHFesdgRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAs4fzUL+i0saimWZrb3Y6TE7RH4KGGfycJ8ebJimfDvau/faQS10trZKVrvMWrzb2jb6/wWLcOvlnNkwzStKbe7Mzv23RU4hnitq3nxImNtp8mtddqaREVy2iIBrqNJl01cc5YiOeOjpZuEU0WDT21c3m2fbbk6xG/Zy82oy5+Xxbzfl7bujpuPajDgphy48WopT4PEiZmqX8WfqPjHCr8NtimZi2PLXmrO/Vyc/5uV3Xa7Pr83i6i28xG0RHSIj0hRzz+T2VFdtWI369pax0ltN4/RiY679wbXrFYnp1jZrSI59p6wxNptO8zu2i8bbzHvR57gxFJnb5tq4p2i09t9tmJyWn5Sx4l/vAxyzNpiG3JMVi228ebFbcu87dfVibWnvIM5Pzlvq1O4AAAAAAAAAAAAAAAvaDR2ya6mLLSdpiZ22336fWP4qKxXXamuOKVyzFYjaOwN78Py1z3xxau1ck45tPbdm3Ds2L
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_PART 6/10 VYsOaOWMkxEWjtMEcQvjxRTBHhzPW9pnmm0/7q/j5ZyRkm9ptE7xMyC5rtNp6Yoyaet6xXNbDMWtvvtt17R6tqaCl+I3wRW9qRSLbxbbbeInr0+avqtdk1MRFqY6Vi03mKRtvae8sZtXe+qnNim2OZiI6T6REfyBNh4dl5vFvTfDGTkmPOfn9Emu0uHHGKmnp7t77eLaZ339NvLv81evE9ZWNoz2iPpCLNqs+e8Wy5Jtavb5Aua/SafHp8lsMXrbDlrjtzW35t4md+3Ts5q1qdfk1OLw7Ux1ibRa01jabTEbbz+1VAAAABmtprPSW/jX+SMBJ41/keNf5IwEnjX+R41/kjASeNf5NLWm07zLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANpptjrbeOvl6NQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZpFZt78zEfIGFjLWL3pG8V9yP4ItsfL8U77enmkpqZpWv5Ok2r0i09wZx6WcmLmi0RbvFfWFeek7LU62dorGKkVjtEbq8X/Kc8xE9d9p7Amx15KZI3iebHv8AjCPHSa2xXmPdmzfx4neK4sdJt05o36MZJjHiilbxeebm6doBNSKc1+WtbZt52i38mNPW2ebza0xN/d6Q0+1bTzRixxf72xGrmu/Lix1me8xv/AGMsTXT46z3iZQbTy77dN9m1slrViJ8p3bY83JWazSt6z12sCPZYw48UTFsl6zG3SPm2tqIpMRTHimsx1jb8Gv2qNuWcGLl8o69PxBLzX8S9bRWKxSeWKx0Ukts9pvNtoj3eWIiOkQiAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_PART 7/10 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEmxsCMSbGwIxJsbAjEmxsCMSbGwIxJsbAjEmxsCMSbGwIxJsbAjEmxsCMSbGwIxJsbAjEmxsCMSbGwIxJsbAj
+12-06 11:29:06.764  7683  7699 E NF_BOTTOMBAR: SHOT_PART 8/10 EmxsCMSbGwIxJszyz6AiEvLPp+Byz6fgCIS8s+n4HLPp+AIhLyz6fgbfIEQk2NgRiTYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZrHNOzCXFHSZBvFYhkZtW1ZiLVmszG/WAYF3S4cV9Fqb3rvek0mPpM7JtZw3Jl4nr6aLDM4sGW8bRPaImf2g5g69uG1jgNdXXHvl6Tad56RzTG/bb8XO0mOubV4sdvhtaIkEI9hqOGcMwZ74vsOa/L+lGasb/tlxvaLQ4NDrMdNPWa0vji20zvtLeWFk2OLem8bx3QrKC8bWlgagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJcU9JhEzE7TvALDq6fieOcPLqtPgyXx49sd7Y95mY7RLkVvEtgdDVcVyanDyWw4aWnbmvSu0zEdoXeHcUwYbZ9TqbVvlvknJGKab+9PpPk4QDpani+XNpPsuPFiw4fSkKejyVxavDkv0rW8TKEB7XJxLheXWTntrYmszvNJxfL1cP2m1un12vpfS25qVxxXfbZxmN4hvLO2aGUF53tLe+TyhEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkyx2lpy+9ET5gxsbT6SsRERHRkFbafSTafSVkBWE96xNZaYo7yDTkt6HJb0WAFfkt6E1tHeFgBWZisz2htMR4uyYFfkt6HJb0WAFbsJcsdIlnHWIrE+cgh2n0k2n0lZAVtp9JNpWWJjfuCubS25fynKmiNuwK+0+km0+krICttPpIstMlYmsz6AhIiZ7Qzt7u/lvsmpG1YBDyW9Dkt6LACvNZjvDCxMbxsg5d+bbyBiI37M8lvRJij3d0gK/Jb0OS3osAK0xMd4IjdPkjektcUdJkEfJb0OS3osAK/Jb0YmJjvCy1vG9ZBAACXN2hifzlfpH8Gc3aGJ/OV+kfwBKsaPSX1V52mKY6xve9u1YV1rRaydNz0vXnwZY2vT1/us1vsa6bT01
+12-06 11:29:06.765  7683  7699 E NF_BOTTOMBAR: SHOT_PART 9/10 GpthjNFe/Ja0bRafKPkiy4r4clseSs1vWdpiU2my4MOpnJfHbJSu80rPr5botRnyanPbLlne9p6nWhFb4Z+jTD2lvb4Z+jTD2lBJETMxEd5W83DNZgx8+XDy13235o/qqxO0xPov6jiuTUYvDnBhrG8TvWJ3Wa+xDqOHavTYvEzYuWkTtvzRP81Vf1fFL6rBOK2HFSJnfesTuoF19CKfzyVFP55Kg7Gg4Zp8vD/tWotmtE35NsNd+T5y5eopTHnvTHfxKVnaLbbbu3wzjmHS6WmLLXJW1J744iYvHpO8uRr9TGr1uXPWkUred4rHk3lrU0KeX4Y+ranwR9GuX4Y+ranwR9GBs63AtLpNTbUTrK5Jpjpzc1Z2iHJdvFxDhmLg+TS0xamM+Wsc9um022+vZrHW+xytZbT21N50lb0w9OWL9+3X8UIMiL9clRfrkoLHD8NdRr8GHJvyXvFZ29Hd4nwbT4NHqskYMunnDMcl7Xi0X6uDoc9dNrcGa8TNcd4tMR3drWcb0eTDqowU1Nr6iNtssxy1+cdXTHWux55rf4J+jZrf4J+jmIv1X/smr8MfRD+q/wDZNX4Y+gOhwrQ111s9Zm2+PHNqxXzltm4bODg9dVlrkplnNNOS0bdNt92OE6+ugvntMX5r45rWa+Uts3E/H4PXS5ZyXzRmm/Nbtttts3NaHNQ17ZPp/OEyGvbJ9P5wwN8XwN2mL4G4MzW1YiZiY37bx3YdPHxaviY7Z9Liyckbdu7nXtFr2tFYrEzvER5LdCO/wS1xfDP1bX+CWuL4Z+qCRmIm07REzPpDDo14ljpiwRTSY+fHE+96/NYOdMbTtPSWLfDP0S58ts+a+W0RFrTvMRHRFb4Z+iCuACTLPaGvNvaJny2hqAsivFpjtJz29ZBYFfnt6yc9vWQTXnastMU94RzMz3kBZFfmt6yc9vWQWBX57esk2me8yDM2jxN06szFpjtMgsCvz29ZOe3rIN8s9ob453rHyQET
+12-06 11:29:06.765  7683  7699 E NF_BOTTOMBAR: SHOT_PART 10/10 MdgWRX57esnPb1kFgV+e3rJNpnvMgzzR4m/knVmYtMdpkFgV+e3rJz29ZBYa5J2rKHnt6yxMzPcGd/d5fnumpO9YQETMdpBZFfnt6yc9vWQTzO0boIttzfNiZme8gJcU+7skVuzPPb1kFgV+e3rJz29ZBLknas/NjFPSYRTMz3AWRX57esnPb1kFhredqyh57essTMz3kAAH/9k=
+12-06 11:29:06.765  7683  7699 E NF_BOTTOMBAR: SHOT_END
+12-06 11:29:06.771   756   801 D SplashScreenView: Build android.window.SplashScreenView{c48c91c V.E...... ......ID 0,0-0,0}
+12-06 11:29:06.771   756   801 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-06 11:29:06.771   756   801 D SplashScreenView: Branding: view: android.view.View{fec5925 G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-06 11:29:06.771   756   812 W Parcel  : Expecting binder but got null!
+12-06 11:29:06.776  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@21cd488 in: PAUSED
+12-06 11:29:06.776  7683  7683 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.noteflow.app.MainActivity@21cd488
+12-06 11:29:06.794  7779  7800 W Parcel  : Expecting binder but got null!
+12-06 11:29:06.815   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a5b0
+12-06 11:29:06.819   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b150
+12-06 11:29:06.819   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b150
+12-06 11:29:06.819   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b150
+12-06 11:29:06.820   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a5b0
+12-06 11:29:06.820   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a5b0
+12-06 11:29:06.820   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b150
+12-06 11:29:06.820   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a5b0
+12-06 11:29:06.836  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:06.837  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@21cd488 in: STOPPED
+12-06 11:29:06.838  7683  7683 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.noteflow.app.MainActivity@21cd488
+12-06 11:29:06.842   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:06.842   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:06.844   482  1574 W AppSearchIcing: icing-search-engine.cc:217: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-06 11:29:06.845  1021  2055 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=Q0{delegate=L0{logId=13, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=y1.J@b06e8db
+12-06 11:29:06.865  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@21cd488 in: DESTROYED
+12-06 11:29:06.865  7683  7683 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-06 11:29:06.866  7683  7699 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.junit4.EspressoLink@99d6f17]
+12-06 11:29:06.871   482  2232 W InputManager-JNI: Input channel object '31f6bcd com.noteflow.app/com.noteflow.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:29:06.873  1671  1671 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-06 11:29:06.878  1562  2114 I AiAiEcho: Predicting[0]:
+12-06 11:29:06.878  1562  2114 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-06 11:29:06.879  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 11:29:06.882   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19050
+12-06 11:29:06.882   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b3f0
+12-06 11:29:06.883   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b6f0
+12-06 11:29:06.883   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e18750
+12-06 11:29:06.883   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1bff0
+12-06 11:29:06.883   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e18750
+12-06 11:29:06.884  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 11:29:06.894  7683  7699 I TestRunner: finished: toolbarSitsAtBottomAfterChips(com.noteflow.app.EditorBottomBarTest)

@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.noteflow.app.ArchiveInstrumentedTest" tests="9" failures="0" errors="0" skipped="0" time="50.007" timestamp="2026-12-06T11:29:28" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 13" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="archivedNoteAppearsInArchiveAndCanBeRestored" classname="com.noteflow.app.ArchiveInstrumentedTest" time="5.006" />
+  <testcase name="openingAndEditingExistingNoteKeepsContent" classname="com.noteflow.app.EditExistingNoteTest" time="22.556" />
+  <testcase name="toolbarSitsAtBottomAfterChips" classname="com.noteflow.app.EditorBottomBarTest" time="1.232" />
+  <testcase name="editorCounterCountsVisibleArabicAndIgnoresMarkdown" classname="com.noteflow.app.EditorCounterTest" time="12.783" />
+  <testcase name="timerShowsLatinDigits" classname="com.noteflow.app.LatinDigitsTest" time="2.265" />
+  <testcase name="settingsRowsOpenDetailsAndPersistChoice" classname="com.noteflow.app.SettingsDetailDialogsTest" time="0.732" />
+  <testcase name="startThenPauseThenStopKeepsStateVisible" classname="com.noteflow.app.TimerInstrumentedTest" time="0.812" />
+  <testcase name="timerScreenOpensWithIdleState" classname="com.noteflow.app.TimerInstrumentedTest" time="0.354" />
+  <testcase name="weeklyRecurrenceLetsYouPickWeekDaysAndKeepsThem" classname="com.noteflow.app.WeekDaysRecurrenceTest" time="3.43" />
+</testsuite>

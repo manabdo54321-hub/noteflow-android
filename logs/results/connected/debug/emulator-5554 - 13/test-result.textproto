@@ -1,0 +1,484 @@
+# 2026-12-06T11:29:28.384Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 9
+}
+test_status: PASSED
+test_result {
+  test_case {
+    test_class: "ArchiveInstrumentedTest"
+    test_package: "com.noteflow.app"
+    test_method: "archivedNoteAppearsInArchiveAndCanBeRestored"
+    start_time {
+      seconds: 1796556518
+      nanos: 264000000
+    }
+    end_time {
+      seconds: 1796556523
+      nanos: 280000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.ArchiveInstrumentedTest-archivedNoteAppearsInArchiveAndCanBeRestored.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "EditExistingNoteTest"
+    test_package: "com.noteflow.app"
+    test_method: "openingAndEditingExistingNoteKeepsContent"
+    start_time {
+      seconds: 1796556523
+      nanos: 303000000
+    }
+    end_time {
+      seconds: 1796556545
+      nanos: 861000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.EditExistingNoteTest-openingAndEditingExistingNoteKeepsContent.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "EditorBottomBarTest"
+    test_package: "com.noteflow.app"
+    test_method: "toolbarSitsAtBottomAfterChips"
+    start_time {
+      seconds: 1796556545
+      nanos: 863000000
+    }
+    end_time {
+      seconds: 1796556547
+      nanos: 103000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.EditorBottomBarTest-toolbarSitsAtBottomAfterChips.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "EditorCounterTest"
+    test_package: "com.noteflow.app"
+    test_method: "editorCounterCountsVisibleArabicAndIgnoresMarkdown"
+    start_time {
+      seconds: 1796556547
+      nanos: 105000000
+    }
+    end_time {
+      seconds: 1796556559
+      nanos: 884000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.EditorCounterTest-editorCounterCountsVisibleArabicAndIgnoresMarkdown.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "LatinDigitsTest"
+    test_package: "com.noteflow.app"
+    test_method: "timerShowsLatinDigits"
+    start_time {
+      seconds: 1796556559
+      nanos: 915000000
+    }
+    end_time {
+      seconds: 1796556562
+      nanos: 179000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.LatinDigitsTest-timerShowsLatinDigits.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "SettingsDetailDialogsTest"
+    test_package: "com.noteflow.app"
+    test_method: "settingsRowsOpenDetailsAndPersistChoice"
+    start_time {
+      seconds: 1796556562
+      nanos: 206000000
+    }
+    end_time {
+      seconds: 1796556562
+      nanos: 938000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.SettingsDetailDialogsTest-settingsRowsOpenDetailsAndPersistChoice.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TimerInstrumentedTest"
+    test_package: "com.noteflow.app"
+    test_method: "startThenPauseThenStopKeepsStateVisible"
+    start_time {
+      seconds: 1796556562
+      nanos: 940000000
+    }
+    end_time {
+      seconds: 1796556563
+      nanos: 749000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.TimerInstrumentedTest-startThenPauseThenStopKeepsStateVisible.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "TimerInstrumentedTest"
+    test_package: "com.noteflow.app"
+    test_method: "timerScreenOpensWithIdleState"
+    start_time {
+      seconds: 1796556563
+      nanos: 755000000
+    }
+    end_time {
+      seconds: 1796556564
+      nanos: 109000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.TimerInstrumentedTest-timerScreenOpensWithIdleState.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+test_result {
+  test_case {
+    test_class: "WeekDaysRecurrenceTest"
+    test_package: "com.noteflow.app"
+    test_method: "weeklyRecurrenceLetsYouPickWeekDaysAndKeepsThem"
+    start_time {
+      seconds: 1796556564
+      nanos: 111000000
+    }
+    end_time {
+      seconds: 1796556567
+      nanos: 541000000
+    }
+  }
+  test_status: PASSED
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/logcat-com.noteflow.app.WeekDaysRecurrenceTest-weeklyRecurrenceLetsYouPickWeekDaysAndKeepsThem.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/noteflow-android/noteflow-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 13/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}

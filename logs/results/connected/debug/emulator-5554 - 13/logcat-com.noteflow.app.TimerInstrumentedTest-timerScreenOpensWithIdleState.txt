@@ -1,0 +1,120 @@
+12-06 11:29:23.561  7683  7699 I TestRunner: started: timerScreenOpensWithIdleState(com.noteflow.app.TimerInstrumentedTest)
+12-06 11:29:23.565  7683  7699 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.junit4.EspressoLink@c07bc92]
+12-06 11:29:23.565   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1c650
+12-06 11:29:23.565   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b2d0
+12-06 11:29:23.565   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e450
+12-06 11:29:23.565   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b2d0
+12-06 11:29:23.579  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:23.585  7683  7699 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-06 11:29:23.587   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1c4d0
+12-06 11:29:23.587   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e390
+12-06 11:29:23.592  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-06 11:29:23.593  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 11:29:23.593  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=-1 fieldName=null extras=null}, false)
+12-06 11:29:23.593  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 11:29:23.593  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 11:29:23.607   482  1989 W InputManager-JNI: Input channel object 'aac44d0 com.noteflow.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:29:23.608   756   801 D SplashScreenView: Build android.window.SplashScreenView{e68a55f V.E...... ......ID 0,0-0,0}
+12-06 11:29:23.608   756   801 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-06 11:29:23.608   756   801 D SplashScreenView: Branding: view: android.view.View{b6b8bac G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-06 11:29:23.613  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:23.616   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d190
+12-06 11:29:23.616   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d250
+12-06 11:29:23.617   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e150
+12-06 11:29:23.617   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b7b0
+12-06 11:29:23.617   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e150
+12-06 11:29:23.617   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d9d0
+12-06 11:29:23.620   756   812 W Parcel  : Expecting binder but got null!
+12-06 11:29:23.627  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@b827db7 in: PRE_ON_CREATE
+12-06 11:29:23.627  7683  7683 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-06 11:29:23.640  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@b827db7 in: CREATED
+12-06 11:29:23.642  7683  7683 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.noteflow.app.MainActivity@b827db7
+12-06 11:29:23.644  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@b827db7 in: STARTED
+12-06 11:29:23.645  7683  7683 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.noteflow.app.MainActivity@b827db7
+12-06 11:29:23.646  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:23.646  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@b827db7 in: RESUMED
+12-06 11:29:23.647  7683  7683 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.noteflow.app.MainActivity@b827db7
+12-06 11:29:23.656  7683  7702 W Parcel  : Expecting binder but got null!
+12-06 11:29:23.661  7683  7683 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-06 11:29:23.665   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1c650
+12-06 11:29:23.665   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b750
+12-06 11:29:23.665   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b750
+12-06 11:29:23.665   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1c650
+12-06 11:29:23.699   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1cbf0
+12-06 11:29:23.724   482   506 W ziparchive: Unable to open '/data/app/~~o5xbvqQP8_SC6JveALdAgQ==/com.noteflow.app-6U-sRzlJyBpN76j1T4Wg9Q==/base.dm': No such file or directory
+12-06 11:29:23.725   482   506 I ActivityTaskManager: Displayed com.noteflow.app/.MainActivity: +129ms
+12-06 11:29:23.729  1021  1021 D TaplTarget: sendStateEventToTest: 0
+12-06 11:29:23.730  1021  2055 D OneSearchSuggestProvider: Shut down the binder channel
+12-06 11:29:23.731  1021  1993 I s.nexuslauncher: oneway function results for code 2 on binder at 0x75f148482920 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-06 11:29:23.731  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:23.739   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:23.739   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:23.742  1671  2546 W SearchServiceCore: Abort, client detached.
+12-06 11:29:23.742  1671  7265 I PBSessionCacheImpl: Deleted sessionId[7350932276160554] from persistence.
+12-06 11:29:23.745  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-06 11:29:23.745  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 11:29:23.745  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.noteflow.app fieldId=-1 fieldName=null extras=null}, false)
+12-06 11:29:23.745  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 11:29:23.745  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 11:29:23.748   482  1208 W InputManager-JNI: Input channel object '120add5 Splash Screen com.noteflow.app (client)' was disposed without first being removed with the input manager!
+12-06 11:29:23.763   756   801 D SplashScreenView: Build android.window.SplashScreenView{2a5db29 V.E...... ......ID 0,0-0,0}
+12-06 11:29:23.763   756   801 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-06 11:29:23.763   756   801 D SplashScreenView: Branding: view: android.view.View{41afeae G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-06 11:29:23.764  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@b827db7 in: PAUSED
+12-06 11:29:23.764  7683  7683 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.noteflow.app.MainActivity@b827db7
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1deb0
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b7b0
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1deb0
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d910
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d910
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d910
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b7b0
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1bab0
+12-06 11:29:23.765   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e270
+12-06 11:29:23.766   756   812 W Parcel  : Expecting binder but got null!
+12-06 11:29:23.779  7779  7800 W Parcel  : Expecting binder but got null!
+12-06 11:29:23.799   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e194d0
+12-06 11:29:23.808   482   506 W ziparchive: Unable to open '/data/app/~~22xJUesMix0mbeC_u60obw==/com.noteflow.app.test-fmRiqAUAw8yuDc6w4fCzaA==/base.dm': No such file or directory
+12-06 11:29:23.809   482   506 I ActivityTaskManager: Displayed com.noteflow.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity: +47ms
+12-06 11:29:23.821   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1aa90
+12-06 11:29:23.821   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1c770
+12-06 11:29:23.821   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1c770
+12-06 11:29:23.821   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1aa90
+12-06 11:29:23.824  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:23.826   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:23.826   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:23.828   482  1574 W AppSearchIcing: icing-search-engine.cc:217: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-06 11:29:23.829  1021  2055 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=Q0{delegate=L0{logId=33, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=y1.J@55e6c82
+12-06 11:29:23.834   482  2615 W InputManager-JNI: Input channel object 'e0596c6 Splash Screen com.noteflow.app.test (client)' was disposed without first being removed with the input manager!
+12-06 11:29:23.837  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@b827db7 in: STOPPED
+12-06 11:29:23.842  1562  2114 I AiAiEcho: Predicting[0]:
+12-06 11:29:23.842  1562  2114 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-06 11:29:23.844  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 11:29:23.844  7683  7683 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.noteflow.app.MainActivity@b827db7
+12-06 11:29:23.845  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 11:29:23.852   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b4b0
+12-06 11:29:23.852   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b090
+12-06 11:29:23.852   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e090
+12-06 11:29:23.852   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1cbf0
+12-06 11:29:23.852   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1cbf0
+12-06 11:29:23.852   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b4b0
+12-06 11:29:23.852   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e090
+12-06 11:29:23.857  1671  1671 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-06 11:29:23.878  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@b827db7 in: DESTROYED
+12-06 11:29:23.878  7683  7683 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-06 11:29:23.880  7683  7699 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.junit4.EspressoLink@c07bc92]
+12-06 11:29:23.881   482   564 W InputManager-JNI: Input channel object '6dcdb4c com.noteflow.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:29:23.891  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:23.892   482   868 W InputManager-JNI: Input channel object '3a9d19a com.noteflow.app/com.noteflow.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:29:23.895  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:23.898  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-06 11:29:23.899  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 11:29:23.899  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=-1 fieldName=null extras=null}, false)
+12-06 11:29:23.899  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 11:29:23.900   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e18990
+12-06 11:29:23.900   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d970
+12-06 11:29:23.900   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d4f0
+12-06 11:29:23.900   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e1b0
+12-06 11:29:23.900   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d130
+12-06 11:29:23.900  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 11:29:23.906  7683  7699 I TestRunner: finished: timerScreenOpensWithIdleState(com.noteflow.app.TimerInstrumentedTest)

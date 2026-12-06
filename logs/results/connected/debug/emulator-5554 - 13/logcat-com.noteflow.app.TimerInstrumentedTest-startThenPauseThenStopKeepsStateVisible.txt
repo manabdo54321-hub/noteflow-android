@@ -1,0 +1,117 @@
+12-06 11:29:22.740  7683  7699 I TestRunner: started: startThenPauseThenStopKeepsStateVisible(com.noteflow.app.TimerInstrumentedTest)
+12-06 11:29:22.742  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:22.743  7683  7699 D IdlingRegistry: Registering idling resources: [androidx.compose.ui.test.junit4.EspressoLink@af32e76]
+12-06 11:29:22.744  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 11:29:22.744  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 11:29:22.745  7683  7699 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-06 11:29:22.746  1671  2546 I A       : Using proto config with mendel
+12-06 11:29:22.776   756   801 D SplashScreenView: Build android.window.SplashScreenView{43c601a V.E...... ......ID 0,0-0,0}
+12-06 11:29:22.776   756   801 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-06 11:29:22.776   756   801 D SplashScreenView: Branding: view: android.view.View{119074b G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-06 11:29:22.778   482  1989 W InputManager-JNI: Input channel object '46b9424 com.noteflow.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:29:22.788  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-06 11:29:22.788   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e18990
+12-06 11:29:22.789   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d310
+12-06 11:29:22.789   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d850
+12-06 11:29:22.789  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 11:29:22.789  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=-1 fieldName=null extras=null}, false)
+12-06 11:29:22.789  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 11:29:22.789  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 11:29:22.791   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d310
+12-06 11:29:22.791  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:22.796   756   812 W Parcel  : Expecting binder but got null!
+12-06 11:29:22.803   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a5b0
+12-06 11:29:22.807  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@efb578b in: PRE_ON_CREATE
+12-06 11:29:22.807  7683  7683 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+12-06 11:29:22.822  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@efb578b in: CREATED
+12-06 11:29:22.823  7683  7683 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=com.noteflow.app.MainActivity@efb578b
+12-06 11:29:22.824  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@efb578b in: STARTED
+12-06 11:29:22.824  7683  7683 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=com.noteflow.app.MainActivity@efb578b
+12-06 11:29:22.825  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@efb578b in: RESUMED
+12-06 11:29:22.827  7683  7683 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=com.noteflow.app.MainActivity@efb578b
+12-06 11:29:22.829  7683  7702 W Parcel  : Expecting binder but got null!
+12-06 11:29:22.842  7683  7683 D AutofillManager: Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-06 11:29:22.922   482   506 W ziparchive: Unable to open '/data/app/~~o5xbvqQP8_SC6JveALdAgQ==/com.noteflow.app-6U-sRzlJyBpN76j1T4Wg9Q==/base.dm': No such file or directory
+12-06 11:29:22.922   482   506 I ActivityTaskManager: Displayed com.noteflow.app/.MainActivity: +168ms
+12-06 11:29:22.926   482   564 W InputManager-JNI: Input channel object 'e2ee077 Splash Screen com.noteflow.app (client)' was disposed without first being removed with the input manager!
+12-06 11:29:22.927  1021  1021 D TaplTarget: sendStateEventToTest: 0
+12-06 11:29:22.929  1021  2055 D OneSearchSuggestProvider: Shut down the binder channel
+12-06 11:29:22.930   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:22.930   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:22.930  1021  7661 I s.nexuslauncher: oneway function results for code 2 on binder at 0x75f1484976e0 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-06 11:29:22.935  1671  7265 I PBSessionCacheImpl: Deleted sessionId[7350932276160553] from persistence.
+12-06 11:29:22.938  1671  2546 W SearchServiceCore: Abort, client detached.
+12-06 11:29:22.941  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:22.947  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-06 11:29:22.947  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 11:29:22.948  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.noteflow.app fieldId=-1 fieldName=null extras=null}, false)
+12-06 11:29:22.948  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 11:29:22.949  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 11:29:22.950   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b510
+12-06 11:29:22.950   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1df70
+12-06 11:29:22.972  7683  7683 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10174; state: ENABLED
+12-06 11:29:23.191  1562  2179 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-06 11:29:23.209   756   812 D EGL_emulation: app_time_stats: avg=332.40ms min=83.54ms max=710.05ms count=4
+12-06 11:29:23.217   482   564 D TelephonyManager: requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=501527 mSleepTimeMs=0 mIdleTimeMs=501519 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+12-06 11:29:23.240  7683  7683 W OnBackInvokedCallback: OnBackInvokedCallback is not enabled for the application.
+12-06 11:29:23.240  7683  7683 W OnBackInvokedCallback: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-06 11:29:23.241   756   815 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-06 11:29:23.242  7683  7702 W Parcel  : Expecting binder but got null!
+12-06 11:29:23.270   756   815 D LocalImageResolver: Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-06 11:29:23.284   285  4506 I netd    : tetherGetStats() -> {[]} <6.78ms>
+12-06 11:29:23.323  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-06 11:29:23.323  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 11:29:23.323  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.noteflow.app fieldId=-1 fieldName=null extras=null}, false)
+12-06 11:29:23.323  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 11:29:23.323  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 11:29:23.349   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a5b0
+12-06 11:29:23.349   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1af10
+12-06 11:29:23.349   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1af10
+12-06 11:29:23.349   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1a5b0
+12-06 11:29:23.381   482   868 W InputManager-JNI: Input channel object 'de07f09 com.noteflow.app/com.noteflow.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:29:23.399   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19590
+12-06 11:29:23.415   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e19ad0
+12-06 11:29:23.415   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d430
+12-06 11:29:23.415   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b3f0
+12-06 11:29:23.415   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e690
+12-06 11:29:23.415   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b3f0
+12-06 11:29:23.415   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1b3f0
+12-06 11:29:23.415   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d430
+12-06 11:29:23.420  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227
+12-06 11:29:23.420  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-06 11:29:23.420  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.noteflow.app fieldId=-1 fieldName=null extras=null}, false)
+12-06 11:29:23.420  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-06 11:29:23.421  1467  1467 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-06 11:29:23.432   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e750
+12-06 11:29:23.432   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1bab0
+12-06 11:29:23.432   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d250
+12-06 11:29:23.446   756   801 D SplashScreenView: Build android.window.SplashScreenView{53c426f V.E...... ......ID 0,0-0,0}
+12-06 11:29:23.446   756   801 D SplashScreenView: Icon: view: null drawable: null size: 0
+12-06 11:29:23.446   756   801 D SplashScreenView: Branding: view: android.view.View{7c04b7c G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-06 11:29:23.446   756   812 W Parcel  : Expecting binder but got null!
+12-06 11:29:23.449  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@efb578b in: PAUSED
+12-06 11:29:23.449  7683  7683 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=com.noteflow.app.MainActivity@efb578b
+12-06 11:29:23.477  7779  7800 W Parcel  : Expecting binder but got null!
+12-06 11:29:23.498  1021  1021 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-06 11:29:23.500   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d6d0
+12-06 11:29:23.500   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e270
+12-06 11:29:23.500   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1e270
+12-06 11:29:23.500   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1d6d0
+12-06 11:29:23.505   482  1574 W AppSearchIcing: icing-search-engine.cc:217: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-06 11:29:23.505   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:23.505   952  1228 D BtGatt.ScanManager: uid 10120 isForeground true scanMode -1
+12-06 11:29:23.506  1021  2055 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=Q0{delegate=L0{logId=29, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=y1.J@49f9cb1
+12-06 11:29:23.512  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@efb578b in: STOPPED
+12-06 11:29:23.512  7683  7683 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=com.noteflow.app.MainActivity@efb578b
+12-06 11:29:23.516   361   374 W TransactionTracing: Could not find layer handle 0x7541c7e1c170
+12-06 11:29:23.531  1562  2114 I AiAiEcho: Predicting[0]:
+12-06 11:29:23.535  1562  2114 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata:
+12-06 11:29:23.536  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-06 11:29:23.536  1562  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-06 11:29:23.536  1671  1671 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-06 11:29:23.544  7683  7683 D LifecycleMonitor: Lifecycle status change: com.noteflow.app.MainActivity@efb578b in: DESTROYED
+12-06 11:29:23.544  7683  7683 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+12-06 11:29:23.545  7683  7699 D IdlingRegistry: Unregistering idling resources: [androidx.compose.ui.test.junit4.EspressoLink@af32e76]
+12-06 11:29:23.557   482  1208 W InputManager-JNI: Input channel object 'a710b8b com.noteflow.app/com.noteflow.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-06 11:29:23.559   482   509 W InputManager-JNI: Input channel object '969fbd2 Splash Screen com.noteflow.app.test (client)' was disposed without first being removed with the input manager!
+12-06 11:29:23.560  7683  7699 I TestRunner: finished: startThenPauseThenStopKeepsStateVisible(com.noteflow.app.TimerInstrumentedTest)
