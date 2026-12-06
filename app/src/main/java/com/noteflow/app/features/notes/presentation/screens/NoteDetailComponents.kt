@@ -173,7 +173,7 @@ internal fun NoteDetailStatsBar(content: String, updatedAt: Long, isEditMode: Bo
         Text(
             "$wordCount كلمة | $charCount حرف",
             fontSize = 10.sp,
-            color = Color(0xFF47464C),
+            color = Color(0xFFC8C5CD),
             modifier = Modifier.testTag("note_counter")
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
