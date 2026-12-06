@@ -1,1 +1,1 @@
-publish v21 (md5 47a876d2a56a5be1b3cb58f4ea9229ee) 2026-12-06T05:00:16Z
+publish 2026-12-06T13:15+02:00 verified on emulator: 9/9 device tests pass (run 47640946069, commit 2ea3b73), apk md5 306f6649e45d3d2f8fa901b8fe01e54c
