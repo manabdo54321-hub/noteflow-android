@@ -74,6 +74,15 @@ abstract class AppDatabase : RoomDatabase() {
         /** نسخة قاعدة البيانات الحالية — الاختبارات بتقراها من هنا. */
         const val DB_VERSION = 15
 
+        /** كل الترحيلات بالترتيب — بتتسجل في التطبيق وفي الاختبارات من مكان واحد. */
+        val ALL_MIGRATIONS: Array<Migration> by lazy {
+            arrayOf(
+                MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
+                MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13,
+                MIGRATION_13_14, MIGRATION_14_15
+            )
+        }
+
 
         private const val CREATE_NOTE_LINKS = """
             CREATE TABLE IF NOT EXISTS note_links (

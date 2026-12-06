@@ -57,8 +57,7 @@ class Migration12To13Test {
         createV12Database()
 
         val room = Room.databaseBuilder(context, AppDatabase::class.java, dbName)
-            .addMigrations(AppDatabase.MIGRATION_12_13,
-                AppDatabase.MIGRATION_13_14)
+            .addMigrations(*AppDatabase.ALL_MIGRATIONS)
             .allowMainThreadQueries()
             .build()
 

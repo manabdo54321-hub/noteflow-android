@@ -1,1 +1,2 @@
 build after nextDueDate fix 2026-12-06T07:33+02:00
+patch applied 2026-12-06T05:39:10Z
