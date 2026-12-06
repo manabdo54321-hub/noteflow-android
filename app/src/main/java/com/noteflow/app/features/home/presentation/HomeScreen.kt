@@ -38,6 +38,8 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.navigationBarsPadding
 import com.noteflow.app.ui.components.ObsidianToolbar as SharedObsidianToolbar
+import com.noteflow.app.ui.components.CommandPalette
+import com.noteflow.app.ui.components.PaletteCommand
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -105,6 +107,8 @@ fun HomeScreen(
     tagViewModel: TagViewModel = hiltViewModel()
 ) {
     val tasks by taskViewModel.tasks.collectAsState()
+    val homeSubtasks by taskViewModel.subtasks.collectAsState()
+    val subtasksByTask = remember(homeSubtasks) { homeSubtasks.groupBy { it.taskId } }
     val timeLeft by timerViewModel.timeLeft.collectAsState()
     val isRunning by timerViewModel.isRunning.collectAsState()
     val isWorkSession by timerViewModel.isWorkSession.collectAsState()
@@ -119,6 +123,7 @@ fun HomeScreen(
     var timerFullScreen by remember { mutableStateOf(false) }
     var tasksFullScreen by remember { mutableStateOf(false) }
     var showAddSheet by remember { mutableStateOf(false) }
+    var showCommandPalette by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
 
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -170,7 +175,7 @@ fun HomeScreen(
             timerFullScreen -> TimerFullScreen(timeLeft, isRunning, isWorkSession,
                 onToggle = { if (isRunning) timerViewModel.pause() else timerViewModel.start() },
                 onClose = { timerFullScreen = false })
-            tasksFullScreen -> TasksFullScreen(tasks, onToggle = { taskViewModel.toggleComplete(it) }, onClose = { tasksFullScreen = false })
+            tasksFullScreen -> TasksFullScreen(tasks, subtasksByTask, onToggle = { taskViewModel.toggleComplete(it) }, onClose = { tasksFullScreen = false })
             else -> {
                 val scrollState = rememberScrollState()
                 val coroutineScope = rememberCoroutineScope()
@@ -182,7 +187,8 @@ fun HomeScreen(
                     }
                 }
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(scrollState)) {
-                    HomeTopBar(greeting, { showRightDrawer = true }, { showLeftDrawer = true }, onNavigateToStats, onNavigateToGraph)
+                    HomeTopBar(greeting, { showRightDrawer = true }, { showLeftDrawer = true }, onNavigateToStats, onNavigateToGraph,
+                        onOpenCommandPalette = { showCommandPalette = true })
                     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         CrashReportBanner()
                         Box(modifier = Modifier.graphicsLayer(alpha = writeAlpha)) {
@@ -203,7 +209,7 @@ fun HomeScreen(
                         }
                         if (!isWriting) {
                             Box(modifier = Modifier.graphicsLayer(alpha = cardsAlpha)) {
-                                HomeCardsRow(tasks, timeLeft, isRunning, isWorkSession,
+                                HomeCardsRow(tasks, subtasksByTask, timeLeft, isRunning, isWorkSession,
                                     { taskViewModel.toggleComplete(it) },
                                     { if (isRunning) timerViewModel.pause() else timerViewModel.start() },
                                     { onNavigateToTimer() }, { tasksFullScreen = true })
@@ -292,6 +298,26 @@ fun HomeScreen(
                 onSaveNote = { smartWriteViewModel.saveAsNote((smartWriteState as? SmartWriteState.Result)?.result ?: return@HomeAiResultSheet) },
                 onSaveTasks = { smartWriteViewModel.saveTasks((smartWriteState as? SmartWriteState.Result)?.result ?: return@HomeAiResultSheet) },
                 onDismiss = { showAiSheet = false; smartWriteViewModel.reset() }
+            )
+        }
+
+        if (showCommandPalette) {
+            CommandPalette(
+                commands = listOf(
+                    PaletteCommand("new_note", "ملاحظة جديدة", "افتح محرر فاضي", Icons.Default.NoteAdd, "جديدة ملاحظة") { onAddNote() },
+                    PaletteCommand("new_task", "مهمة جديدة", "ضيف مهمة لقائمة النهاردة", Icons.Default.AddTask, "مهمة تاسك") { tasksFullScreen = true },
+                    PaletteCommand("search_notes", "بحث في الملاحظات", "لاقي ملاحظة بالاسم أو النص", Icons.Default.Search, "بحث") { onNavigateToSearch() },
+                    PaletteCommand("all_notes", "كل الملاحظات", "قائمة الملاحظات", Icons.Default.Notes, "ملاحظات") { onNavigateToNotes() },
+                    PaletteCommand("start_timer", "ابدأ جلسة تركيز", "تايمر 25 دقيقة", Icons.Default.Timer, "تايمر تركيز بومودورو") { timerFullScreen = true },
+                    PaletteCommand("daily_note", "ملاحظة اليوم", "يوميات النهاردة", Icons.Default.Today, "يومية يوميات") { onOpenDailyNote() },
+                    PaletteCommand("archive", "الأرشيف", "الملاحظات المؤرشفة", Icons.Default.Archive, "ارشيف") { onNavigateToArchive() },
+                    PaletteCommand("tags", "الوسوم", "كل الوسوم", Icons.Default.Tag, "وسم تاج") { onNavigateToTags() },
+                    PaletteCommand("stats", "الإحصائيات", "أرقامك وتقدمك", Icons.Default.BarChart, "احصائيات") { onNavigateToStats() },
+                    PaletteCommand("settings", "الإعدادات", "ظبط التطبيق", Icons.Default.Settings, "اعدادات ضبط") { onNavigateToSettings() },
+                    PaletteCommand("canvas", "اللوحة", "افتح لوحة الكروت", Icons.Default.Dashboard, "لوحة كانفس") { onOpenCanvas() },
+                    PaletteCommand("ai", "المساعد الذكي", "حوّل كلامك لمهام", Icons.Default.AutoAwesome, "ذكاء مساعد") { onNavigateToAi() }
+                ),
+                onDismiss = { showCommandPalette = false }
             )
         }
 

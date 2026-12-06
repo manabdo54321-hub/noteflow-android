@@ -1,5 +1,6 @@
 package com.noteflow.app.features.timer.presentation.screens
 
+import com.noteflow.app.core.format.NfFormat
 import android.app.NotificationManager
 import android.content.Context
 import android.hardware.Sensor
@@ -88,7 +89,7 @@ internal fun TimerTimePickerDialog(initialHours: Int, initialMinutes: Int, onCon
                     Text(":", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
                     TimeScrollPicker(minutes, 59, "دقيقة") { minutes = it }
                 }
-                Text("الوقت: %02d:%02d".format(hours, minutes), fontSize = 13.sp, color = PrimaryColor)
+                Text("الوقت: " + NfFormat.format("%02d:%02d", hours, minutes), fontSize = 13.sp, color = PrimaryColor)
             }
         },
         confirmButton = { TextButton(onClick = { if (hours > 0 || minutes > 0) onConfirm(hours, minutes) }) { Text("تأكيد", color = PrimaryColor, fontWeight = FontWeight.Bold) } },
@@ -111,20 +112,51 @@ internal fun TimeScrollPicker(value: Int, maxValue: Int, label: String, onValueC
                     })
             }, contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("%02d".format((value - 1).coerceAtLeast(0)), fontSize = 18.sp, color = OutlineVariant)
-                Text("%02d".format(value), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
-                Text("%02d".format((value + 1).coerceAtMost(maxValue)), fontSize = 18.sp, color = OutlineVariant)
+                Text(NfFormat.format("%02d", (value - 1).coerceAtLeast(0)), fontSize = 18.sp, color = OutlineVariant)
+                Text(NfFormat.format("%02d", value), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
+                Text(NfFormat.format("%02d", (value + 1).coerceAtMost(maxValue)), fontSize = 18.sp, color = OutlineVariant)
             }
         }
     }
 }
 
 @Composable
-internal fun TimerTaskPickerDialog(tasks: List<com.noteflow.app.features.tasks.domain.model.Task>, selectedTaskId: Long?, onSelect: (Long?) -> Unit, onDismiss: () -> Unit) {
+internal fun TimerTaskPickerDialog(
+    tasks: List<com.noteflow.app.features.tasks.domain.model.Task>,
+    selectedTaskId: Long?,
+    onSelect: (Long?) -> Unit,
+    onDismiss: () -> Unit,
+    onCreateTask: (String) -> Unit = {}
+) {
+    var newTaskTitle by remember { mutableStateOf("") }
     AlertDialog(onDismissRequest = onDismiss, containerColor = SurfaceColor,
         title = { Text("اختار مهمة", color = Color.White, fontWeight = FontWeight.Bold) },
         text = {
             LazyColumn(modifier = Modifier.heightIn(max = 300.dp)) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = newTaskTitle,
+                            onValueChange = { newTaskTitle = it },
+                            singleLine = true,
+                            placeholder = { Text("مهمة جديدة…", color = OnSurfaceVariant, fontSize = 13.sp) },
+                            modifier = Modifier.weight(1f).testTag("timer_new_task_field")
+                        )
+                        IconButton(
+                            onClick = {
+                                val title = newTaskTitle.trim()
+                                if (title.isNotEmpty()) {
+                                    onCreateTask(title)
+                                    newTaskTitle = ""
+                                }
+                            },
+                            modifier = Modifier.testTag("timer_new_task_add")
+                        ) { Icon(Icons.Default.Add, contentDescription = "أضف مهمة", tint = PrimaryColor) }
+                    }
+                }
                 item {
                     Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { onSelect(null) }.padding(12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -331,6 +363,36 @@ internal fun TimerStepperRow(label: String, unit: String, value: Int, step: Int,
         Text("$value $unit", fontSize = 13.sp, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.width(80.dp))
         IconButton(onClick = { onChange(value + step) }) {
             Icon(Icons.Default.Add, contentDescription = "أكتر", tint = PrimaryColor)
+        }
+    }
+}
+
+
+/**
+ * «اشتغلت على إيه»: آخر جلسات الشغل بالاسم والمدة.
+ */
+@Composable
+internal fun TimerWorkLog(
+    sessions: List<com.noteflow.app.features.timer.data.local.SessionEntity>,
+    tasks: List<com.noteflow.app.features.tasks.domain.model.Task>
+) {
+    val work = sessions.filter { it.isWorkSession }.take(3)
+    if (work.isEmpty()) return
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+            .clip(RoundedCornerShape(14.dp)).background(SurfaceColor).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text("اشتغلت على إيه", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
+        work.forEach { session ->
+            val name = tasks.find { it.id == session.taskId }?.title ?: "من غير مهمة"
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    name, color = Color.White, fontSize = 13.sp,
+                    modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text("${session.durationMinutes} دقيقة", color = OnSurfaceVariant, fontSize = 12.sp)
+            }
         }
     }
 }

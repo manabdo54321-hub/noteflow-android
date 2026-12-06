@@ -47,6 +47,12 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     var showVaultConfirm by remember { mutableStateOf(false) }
     var aiKeyInput by remember { mutableStateOf("") }
     var aiKeySaved by remember { mutableStateOf(com.noteflow.app.features.ai.data.AiKeyHolder.has()) }
+    val editorFontSp by com.noteflow.app.core.settings.AppSettings.fontSp.collectAsState()
+    val timerStore = remember { com.noteflow.app.features.timer.data.TimerSettingsStore(context) }
+    var timerConfig by remember { mutableStateOf(timerStore.load()) }
+    var showFontDialog by remember { mutableStateOf(false) }
+    var showWorkDialog by remember { mutableStateOf(false) }
+    var showBreakDialog by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip")
@@ -129,6 +135,39 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 subtitle = "كل ملفات .md في المجلد، مع التاجات",
                 enabled = !busy,
                 onClick = { showVaultConfirm = true }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        SettingsSectionTitle("الكتابة")
+        SettingsCard {
+            SettingsRow(
+                icon = Icons.Default.FormatSize,
+                title = "حجم خط المحرر",
+                subtitle = "الحالي: " + com.noteflow.app.core.settings.AppSettings.fontLabel(editorFontSp) +
+                    " (" + editorFontSp.toInt() + " نقطة)",
+                enabled = true,
+                onClick = { showFontDialog = true }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        SettingsSectionTitle("التركيز")
+        SettingsCard {
+            SettingsRow(
+                icon = Icons.Default.Timer,
+                title = "مدة جلسة العمل",
+                subtitle = timerConfig.workMin.toString() + " دقيقة",
+                enabled = true,
+                onClick = { showWorkDialog = true }
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = Icons.Default.Coffee,
+                title = "مدة الراحة القصيرة",
+                subtitle = timerConfig.shortBreakMin.toString() + " دقيقة",
+                enabled = true,
+                onClick = { showBreakDialog = true }
             )
         }
 
@@ -257,6 +296,132 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 TextButton(onClick = { showVaultConfirm = false }) {
                     Text("إلغاء", color = TextSecondary)
                 }
+            }
+        )
+    }
+
+    if (showFontDialog) {
+        AlertDialog(
+            onDismissRequest = { showFontDialog = false },
+            containerColor = SurfaceHigh,
+            title = { Text("حجم خط المحرر", color = Color.White) },
+            text = {
+                Column {
+                    com.noteflow.app.core.settings.AppSettings.FONT_CHOICES.forEach { choice ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    com.noteflow.app.core.settings.AppSettings.setFontSp(choice)
+                                    showFontDialog = false
+                                }
+                                .padding(vertical = 10.dp)
+                                .testTag("font_choice_" + choice.toInt()),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = choice == editorFontSp,
+                                onClick = {
+                                    com.noteflow.app.core.settings.AppSettings.setFontSp(choice)
+                                    showFontDialog = false
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                com.noteflow.app.core.settings.AppSettings.fontLabel(choice) +
+                                    " — " + choice.toInt() + " نقطة",
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showFontDialog = false }) { Text("تم", color = PrimaryColor) }
+            }
+        )
+    }
+
+    if (showWorkDialog) {
+        AlertDialog(
+            onDismissRequest = { showWorkDialog = false },
+            containerColor = SurfaceHigh,
+            title = { Text("مدة جلسة العمل", color = Color.White) },
+            text = {
+                Column {
+                    listOf(15, 25, 50).forEach { minutes ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val next = timerConfig.copy(workMin = minutes)
+                                    timerStore.save(next)
+                                    timerConfig = timerStore.load()
+                                    showWorkDialog = false
+                                }
+                                .padding(vertical = 10.dp)
+                                .testTag("work_min_" + minutes),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = timerConfig.workMin == minutes,
+                                onClick = {
+                                    val next = timerConfig.copy(workMin = minutes)
+                                    timerStore.save(next)
+                                    timerConfig = timerStore.load()
+                                    showWorkDialog = false
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(minutes.toString() + " دقيقة", color = Color.White)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showWorkDialog = false }) { Text("تم", color = PrimaryColor) }
+            }
+        )
+    }
+
+    if (showBreakDialog) {
+        AlertDialog(
+            onDismissRequest = { showBreakDialog = false },
+            containerColor = SurfaceHigh,
+            title = { Text("مدة الراحة القصيرة", color = Color.White) },
+            text = {
+                Column {
+                    listOf(5, 10, 15).forEach { minutes ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val next = timerConfig.copy(shortBreakMin = minutes)
+                                    timerStore.save(next)
+                                    timerConfig = timerStore.load()
+                                    showBreakDialog = false
+                                }
+                                .padding(vertical = 10.dp)
+                                .testTag("break_min_" + minutes),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = timerConfig.shortBreakMin == minutes,
+                                onClick = {
+                                    val next = timerConfig.copy(shortBreakMin = minutes)
+                                    timerStore.save(next)
+                                    timerConfig = timerStore.load()
+                                    showBreakDialog = false
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(minutes.toString() + " دقيقة", color = Color.White)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showBreakDialog = false }) { Text("تم", color = PrimaryColor) }
             }
         )
     }

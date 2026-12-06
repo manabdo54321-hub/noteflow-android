@@ -33,6 +33,8 @@ class TaskRepository @Inject constructor(
     fun searchTasks(query: String): Flow<List<Task>> =
         taskDao.searchTasks(query).map { list -> list.map { it.toDomain() } }
 
+    suspend fun getTask(id: Long): Task? = taskDao.getTaskById(id)?.toDomain()
+
     suspend fun saveTask(task: Task): Long {
         val insertedId = taskDao.insertTask(TaskEntity.fromDomain(task))
         val effectiveId = if (task.id > 0L) task.id else insertedId
@@ -56,7 +58,7 @@ class TaskRepository @Inject constructor(
         taskDao.setCompleted(id, done)
         if (!done) return
         val task = taskDao.getTaskById(id)?.toDomain() ?: return
-        val nextDue = RecurrencePlanner.nextDueDate(task.dueDate, task.recurrence) ?: return
+        val nextDue = RecurrencePlanner.nextDueDate(task.dueDate, task.recurrence, weekDaysMask = task.weekDaysMask) ?: return
         // المهمة المتكررة بتتأكد، وبتتفتح نسخة جديدة بالميعاد الجاي.
         taskDao.insertTask(
             TaskEntity.fromDomain(

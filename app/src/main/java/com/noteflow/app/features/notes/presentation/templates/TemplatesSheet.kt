@@ -1,5 +1,6 @@
 package com.noteflow.app.features.notes.presentation.templates
 
+import com.noteflow.app.core.format.NfFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -38,7 +39,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.noteflow.app.features.templates.domain.TemplateCatalog
 import com.noteflow.app.features.templates.domain.UserTemplate
 import com.noteflow.app.features.templates.presentation.TemplatesViewModel
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -63,7 +63,7 @@ fun TemplatesSheet(
     var editing by remember { mutableStateOf<UserTemplate?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     val todayLabel = remember {
-        SimpleDateFormat("d MMMM yyyy", Locale("ar")).format(Date())
+        NfFormat.date("d MMMM yyyy")
     }
     val entries = TemplateCatalog.sheet(userTemplates)
 

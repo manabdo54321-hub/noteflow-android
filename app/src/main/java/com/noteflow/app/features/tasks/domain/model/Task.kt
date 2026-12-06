@@ -10,6 +10,8 @@ data class Task(
     val pomodoroCount: Int = 0,
     val estimatedPomodoros: Int = 0,
     val recurrence: Recurrence = Recurrence.NONE,
+    /** أيام التكرار الأسبوعي (WeekDays mask). 0 = كل ٧ أيام زي الأول. */
+    val weekDaysMask: Int = 0,
     val createdAt: Long = System.currentTimeMillis()
 )
 

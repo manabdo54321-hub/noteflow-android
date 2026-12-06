@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.noteflow.app.core.format.MarkdownPlain
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -153,8 +154,8 @@ internal fun NoteDetailTopBar(
 
 @Composable
 internal fun NoteDetailStatsBar(content: String, updatedAt: Long, isEditMode: Boolean = true, onToggleMode: () -> Unit = {}) {
-    val wordCount = content.trim().split(" +".toRegex()).filter { it.isNotBlank() }.size
-    val charCount = content.length
+    val wordCount = MarkdownPlain.wordCount(content)
+    val charCount = MarkdownPlain.charCount(content)
     val timeAgo = remember(updatedAt) {
         val diff = System.currentTimeMillis() - updatedAt
         when {
@@ -169,9 +170,14 @@ internal fun NoteDetailStatsBar(content: String, updatedAt: Long, isEditMode: Bo
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("$wordCount كلمة | $charCount حرف", fontSize = 10.sp, color = Color(0xFF47464C))
+        Text(
+            "$wordCount كلمة | $charCount حرف",
+            fontSize = 10.sp,
+            color = Color(0xFFC8C5CD),
+            modifier = Modifier.testTag("note_counter")
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("آخر تعديل: $timeAgo", fontSize = 10.sp, color = Color(0xFF47464C))
+            Text("آخر تعديل: $timeAgo", fontSize = 10.sp, color = Color(0xFFC8C5CD))
             Box(
                 modifier = Modifier
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp))

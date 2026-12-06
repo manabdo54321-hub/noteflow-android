@@ -12,7 +12,7 @@ object TaskSmartFilterRules {
         TaskSmartFilter.ALL -> "الكل"
         TaskSmartFilter.TODAY -> "النهارده"
         TaskSmartFilter.TOMORROW -> "بكرة"
-        TaskSmartFilter.NEXT_7_DAYS -> "٧ أيام"
+        TaskSmartFilter.NEXT_7_DAYS -> "7 أيام"
         TaskSmartFilter.SCHEDULED -> "مخطط"
         TaskSmartFilter.UNSCHEDULED -> "بدون تاريخ"
     }
