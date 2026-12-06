@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import com.noteflow.app.core.format.MarkdownPlain
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -153,8 +154,8 @@ internal fun NoteDetailTopBar(
 
 @Composable
 internal fun NoteDetailStatsBar(content: String, updatedAt: Long, isEditMode: Boolean = true, onToggleMode: () -> Unit = {}) {
-    val wordCount = content.trim().split(" +".toRegex()).filter { it.isNotBlank() }.size
-    val charCount = content.length
+    val wordCount = MarkdownPlain.wordCount(content)
+    val charCount = MarkdownPlain.charCount(content)
     val timeAgo = remember(updatedAt) {
         val diff = System.currentTimeMillis() - updatedAt
         when {
