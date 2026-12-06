@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextRange
@@ -108,7 +109,7 @@ fun NoteComposeEditor(
                 field = newValue
                 onValueChange(newValue)
             },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp).testTag("note_editor_input"),
             textStyle = TextStyle(
                 color = EditorTextColor,
                 fontSize = fontSizeSp.sp,
