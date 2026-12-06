@@ -231,7 +231,6 @@ internal fun HomeQuickWrite(
     }
 }
 
-@Composable
 /** وقت المهمة بالعربي: الساعة بس لو النهارده، ويوم وشهر لو يوم تاني. */
 internal fun formatTaskTime(value: Long): String {
     val now = java.util.Calendar.getInstance()
@@ -251,6 +250,7 @@ internal fun taskMetaLine(task: Task, subtasks: List<Subtask>): String {
     return parts.joinToString(" · ")
 }
 
+@Composable
 internal fun HomeCardsRow(tasks: List<Task>, subtasksByTask: Map<Long, List<Subtask>>, timeLeft: Long, isRunning: Boolean, isWorkSession: Boolean, onToggleTask: (Task) -> Unit, onTimerToggle: () -> Unit, onTimerFullScreen: () -> Unit, onTasksFullScreen: () -> Unit) {
     val activeTasks = tasks.filter { !it.isCompleted }
     val completedTasks = tasks.filter { it.isCompleted }
