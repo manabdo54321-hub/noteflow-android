@@ -1,1 +1,1 @@
-build 2026-12-06T12:34+02:00 counter expectation fixed (13 chars) + restore MainActivity rule, rerun device tests
+build 2026-12-06T13:20+02:00 counter text color lightened to C8C5CD for readability on dark theme, rerun device tests
