@@ -72,7 +72,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/parked
-          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' ! -name 'CommandPaletteTest.kt' ! -name 'EditorBottomBarTest.kt' ! -name 'ArchiveInstrumentedTest.kt' ! -name 'TimerInstrumentedTest.kt' ! -name 'WeekDaysRecurrenceTest.kt' ! -name 'LatinDigitsTest.kt' -print -exec mv {} /tmp/parked/ \;
+          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' ! -name 'EditorBottomBarTest.kt' ! -name 'ArchiveInstrumentedTest.kt' ! -name 'TimerInstrumentedTest.kt' ! -name 'WeekDaysRecurrenceTest.kt' ! -name 'LatinDigitsTest.kt' -print -exec mv {} /tmp/parked/ \;
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -81,35 +81,40 @@ jobs:
       - name: Run the scenario on an emulator and record it
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
-          target: default
+          api-level: 34
+          target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           script: |
             adb logcat -c || true
-            adb shell screenrecord --time-limit 180 --bit-rate 6000000 /sdcard/scenario.mp4 &
-            timeout 300 ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pandroid.testInstrumentationRunnerArguments.class=com.noteflow.app.EditExistingNoteTest -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}" || echo "GRADLE_EXIT=$?"
+            adb shell screenrecord --time-limit 240 --bit-rate 6000000 /sdcard/scenario.mp4 &
+            timeout 900 ./gradlew :app:connectedDebugAndroidTest --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}" || echo "GRADLE_EXIT=$?"
             adb shell pkill -INT screenrecord || true
             sleep 3
             adb pull /sdcard/scenario.mp4 scenario.mp4 || true
             ls -lh scenario.mp4
             {
+              echo "===== TEST RESULTS ====="
+              find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} \; 2>&1 | head -n 600 || true
               echo "===== APP FILES ====="
               adb shell run-as com.noteflow.app ls -R files cache 2>&1 | head -n 60 || true
               echo "===== CRASH LOG ====="
               adb shell run-as com.noteflow.app cat files/crash_log.txt 2>&1 | tail -n 200 || true
               echo "===== LOGCAT ====="
-              adb logcat -d -v brief 2>&1 | grep -iE "noteflow|AndroidRuntime|FATAL|chromium|WebView|ANR|Compose|TestRunner" | tail -n 400 || true
+              adb logcat -d -v brief 2>&1 | grep -iE "noteflow|AndroidRuntime|FATAL|chromium|WebView|ANR|Compose|TestRunner|NF_" | tail -n 4000 || true
               echo "===== END ====="
             } > diag.txt 2>&1
-            cat diag.txt
+            tail -n 150 diag.txt
       - name: Publish diagnostics to diag branch
         if: always()
         run: |
           set -e
-          mkdir -p /tmp/diagrepo
+          mkdir -p /tmp/diagrepo/logs
           cp diag.txt /tmp/diagrepo/ 2>/dev/null || echo "no diag.txt" > /tmp/diagrepo/diag.txt
+          cp -r app/build/reports/androidTests/connected /tmp/diagrepo/logs/ 2>/dev/null || true
+          cp -r app/build/outputs/androidTest-results /tmp/diagrepo/logs/results 2>/dev/null || true
           cd /tmp/diagrepo
           git init -q
           git checkout -q -b diag
