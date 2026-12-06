@@ -1,5 +1,6 @@
 package com.noteflow.app.features.notes.presentation.screens
 
+import com.noteflow.app.core.format.NfFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -111,7 +112,7 @@ fun NoteDetailScreen(
     var showDailyDateDialog by remember { mutableStateOf(false) }
     val dailyDate = existing?.dailyDate
     val todayLabel = remember {
-        java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("ar")).format(java.util.Date())
+        NfFormat.date("d MMMM yyyy")
     }
     var showSaved by remember { mutableStateOf(false) }
     val lastSavedAt by viewModel.lastSavedAt.collectAsState()

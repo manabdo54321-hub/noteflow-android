@@ -308,7 +308,7 @@ fun HomeScreen(
                     PaletteCommand("new_task", "مهمة جديدة", "ضيف مهمة لقائمة النهاردة", Icons.Default.AddTask, "مهمة تاسك") { tasksFullScreen = true },
                     PaletteCommand("search_notes", "بحث في الملاحظات", "لاقي ملاحظة بالاسم أو النص", Icons.Default.Search, "بحث") { onNavigateToSearch() },
                     PaletteCommand("all_notes", "كل الملاحظات", "قائمة الملاحظات", Icons.Default.Notes, "ملاحظات") { onNavigateToNotes() },
-                    PaletteCommand("start_timer", "ابدأ جلسة تركيز", "تايمر ٢٥ دقيقة", Icons.Default.Timer, "تايمر تركيز بومودورو") { timerFullScreen = true },
+                    PaletteCommand("start_timer", "ابدأ جلسة تركيز", "تايمر 25 دقيقة", Icons.Default.Timer, "تايمر تركيز بومودورو") { timerFullScreen = true },
                     PaletteCommand("daily_note", "ملاحظة اليوم", "يوميات النهاردة", Icons.Default.Today, "يومية يوميات") { onOpenDailyNote() },
                     PaletteCommand("archive", "الأرشيف", "الملاحظات المؤرشفة", Icons.Default.Archive, "ارشيف") { onNavigateToArchive() },
                     PaletteCommand("tags", "الوسوم", "كل الوسوم", Icons.Default.Tag, "وسم تاج") { onNavigateToTags() },

@@ -1,5 +1,6 @@
 package com.noteflow.app.features.home.presentation
 
+import com.noteflow.app.core.format.NfFormat
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -144,7 +145,7 @@ internal fun HomeWritingMiniBar(tasks: List<Task>, timeLeft: Long, isRunning: Bo
         Box(modifier = Modifier.width(1.dp).height(16.dp).background(OutlineVariant))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(if (isRunning) Icons.Default.Pause else Icons.Default.Timer, contentDescription = null, tint = TertiaryColor.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))
-            Text("%02d:%02d".format(timerMinutes, timerSeconds), fontSize = 12.sp, color = OnSurfaceVariant)
+            Text(NfFormat.format("%02d:%02d", timerMinutes, timerSeconds), fontSize = 12.sp, color = OnSurfaceVariant)
         }
     }
 }
@@ -238,7 +239,7 @@ internal fun formatTaskTime(value: Long): String {
     val sameDay = now.get(java.util.Calendar.YEAR) == target.get(java.util.Calendar.YEAR) &&
         now.get(java.util.Calendar.DAY_OF_YEAR) == target.get(java.util.Calendar.DAY_OF_YEAR)
     val pattern = if (sameDay) "h:mm a" else "d MMM h:mm a"
-    return java.text.SimpleDateFormat(pattern, java.util.Locale("ar")).format(java.util.Date(value))
+    return NfFormat.date(pattern, value)
 }
 
 /** سطر تفاصيل المهمة: الوقت + المدة + تقدم الخطوات الفرعية. */
@@ -299,7 +300,7 @@ internal fun HomeTimerCard(modifier: Modifier, timerMinutes: Long, timerSeconds:
                         topLeft = androidx.compose.ui.geometry.Offset(strokeWidth, strokeWidth), size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("%02d:%02d".format(timerMinutes, timerSeconds), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OnSurface)
+                    Text(NfFormat.format("%02d:%02d", timerMinutes, timerSeconds), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OnSurface)
                     Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(if (isRunning) TertiaryColor.copy(alpha = 0.2f) else Color.Transparent).clickable { onTimerToggle() }, contentAlignment = Alignment.Center) {
                         Icon(if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null, tint = TertiaryColor, modifier = Modifier.size(14.dp))
                     }
@@ -350,7 +351,7 @@ internal fun TimerFullScreen(timeLeft: Long, isRunning: Boolean, isWorkSession: 
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth, cap = androidx.compose.ui.graphics.StrokeCap.Round),
                         topLeft = androidx.compose.ui.geometry.Offset(strokeWidth, strokeWidth), size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2))
                 }
-                Text("%02d:%02d".format(timerMinutes, timerSeconds), fontSize = 52.sp, fontWeight = FontWeight.Bold, color = OnSurface)
+                Text(NfFormat.format("%02d:%02d", timerMinutes, timerSeconds), fontSize = 52.sp, fontWeight = FontWeight.Bold, color = OnSurface)
             }
             Box(modifier = Modifier.size(64.dp).clip(CircleShape).background(if (isRunning) SurfaceHigh else SurfaceColor).clickable { onToggle() }, contentAlignment = Alignment.Center) {
                 Icon(if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null, tint = TertiaryColor, modifier = Modifier.size(32.dp))

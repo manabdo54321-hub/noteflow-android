@@ -18,6 +18,7 @@ data class TaskEntity(
     val pomodoroCount: Int,
     val estimatedPomodoros: Int = 0,
     val recurrence: String = "NONE",
+    val weekDaysMask: Int = 0,
     val createdAt: Long
 ) {
     fun toDomain() = Task(
@@ -30,6 +31,7 @@ data class TaskEntity(
         pomodoroCount = pomodoroCount,
         estimatedPomodoros = estimatedPomodoros,
         recurrence = Recurrence.valueOf(recurrence),
+        weekDaysMask = weekDaysMask,
         createdAt = createdAt
     )
 
@@ -44,6 +46,7 @@ data class TaskEntity(
             pomodoroCount = task.pomodoroCount,
             estimatedPomodoros = task.estimatedPomodoros,
             recurrence = task.recurrence.name,
+            weekDaysMask = task.weekDaysMask,
             createdAt = task.createdAt
         )
     }

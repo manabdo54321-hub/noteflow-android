@@ -53,7 +53,7 @@ import com.noteflow.app.features.goals.data.local.GoalEntity
         GoalTagCrossRef::class,
         GoalEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -72,7 +72,7 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
 
         /** نسخة قاعدة البيانات الحالية — الاختبارات بتقراها من هنا. */
-        const val DB_VERSION = 14
+        const val DB_VERSION = 15
 
 
         private const val CREATE_NOTE_LINKS = """
@@ -83,6 +83,13 @@ abstract class AppDatabase : RoomDatabase() {
                 FOREIGN KEY(sourceNoteId) REFERENCES notes(id) ON UPDATE NO ACTION ON DELETE CASCADE
             )
         """
+
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // أيام التكرار الأسبوعي (البند ١٠): 0 = كل ٧ أيام زي الأول.
+                database.execSQL("ALTER TABLE tasks ADD COLUMN weekDaysMask INTEGER NOT NULL DEFAULT 0")
+            }
+        }
 
         val MIGRATION_13_14 = object : Migration(13, 14) {
             override fun migrate(database: SupportSQLiteDatabase) {

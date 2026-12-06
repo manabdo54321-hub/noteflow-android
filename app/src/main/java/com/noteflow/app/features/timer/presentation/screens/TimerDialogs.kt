@@ -1,5 +1,6 @@
 package com.noteflow.app.features.timer.presentation.screens
 
+import com.noteflow.app.core.format.NfFormat
 import android.app.NotificationManager
 import android.content.Context
 import android.hardware.Sensor
@@ -88,7 +89,7 @@ internal fun TimerTimePickerDialog(initialHours: Int, initialMinutes: Int, onCon
                     Text(":", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
                     TimeScrollPicker(minutes, 59, "دقيقة") { minutes = it }
                 }
-                Text("الوقت: %02d:%02d".format(hours, minutes), fontSize = 13.sp, color = PrimaryColor)
+                Text("الوقت: " + NfFormat.format("%02d:%02d", hours, minutes), fontSize = 13.sp, color = PrimaryColor)
             }
         },
         confirmButton = { TextButton(onClick = { if (hours > 0 || minutes > 0) onConfirm(hours, minutes) }) { Text("تأكيد", color = PrimaryColor, fontWeight = FontWeight.Bold) } },
@@ -111,9 +112,9 @@ internal fun TimeScrollPicker(value: Int, maxValue: Int, label: String, onValueC
                     })
             }, contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("%02d".format((value - 1).coerceAtLeast(0)), fontSize = 18.sp, color = OutlineVariant)
-                Text("%02d".format(value), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
-                Text("%02d".format((value + 1).coerceAtMost(maxValue)), fontSize = 18.sp, color = OutlineVariant)
+                Text(NfFormat.format("%02d", (value - 1).coerceAtLeast(0)), fontSize = 18.sp, color = OutlineVariant)
+                Text(NfFormat.format("%02d", value), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = PrimaryColor)
+                Text(NfFormat.format("%02d", (value + 1).coerceAtMost(maxValue)), fontSize = 18.sp, color = OutlineVariant)
             }
         }
     }

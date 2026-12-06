@@ -6,6 +6,7 @@ import com.noteflow.app.features.tasks.data.repository.TaskRepository
 import com.noteflow.app.features.tasks.domain.model.Recurrence
 import com.noteflow.app.features.tasks.domain.model.Subtask
 import com.noteflow.app.features.tasks.domain.model.Task
+import com.noteflow.app.features.tasks.domain.model.WeekDays
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +31,8 @@ class TaskViewModel @Inject constructor(
         id: Long = 0,
         estimate: Int = 0,
         recurrence: Recurrence = Recurrence.NONE,
-        dueDate: Long? = null
+        dueDate: Long? = null,
+        weekDaysMask: Int = 0
     ) {
         if (title.isBlank()) return
         viewModelScope.launch {
@@ -52,7 +54,8 @@ class TaskViewModel @Inject constructor(
                         noteId = noteId,
                         estimatedPomodoros = estimate.coerceIn(0, 24),
                         recurrence = recurrence,
-                        dueDate = dueDate
+                        dueDate = dueDate,
+                        weekDaysMask = if (recurrence == Recurrence.WEEKLY) weekDaysMask and WeekDays.ALL else 0
                     )
                 )
             }
@@ -95,9 +98,27 @@ class TaskViewModel @Inject constructor(
         }
     }
 
+    /**
+     * بيغيّر التكرار على أحدث نسخة من الصف في قاعدة البيانات (مش على نسخة الواجهة اللي ممكن تكون قديمة)،
+     * عشان تغيير التكرار وتغيير أيام الأسبوع ورا بعض ما يمسحوش بعض.
+     */
     fun setRecurrence(task: Task, recurrence: Recurrence) {
         viewModelScope.launch {
-            repository.updateTask(task.copy(recurrence = recurrence))
+            val current = repository.getTask(task.id) ?: task
+            repository.updateTask(
+                current.copy(
+                    recurrence = recurrence,
+                    weekDaysMask = if (recurrence == Recurrence.WEEKLY) current.weekDaysMask else 0
+                )
+            )
+        }
+    }
+
+    /** اختيار/إلغاء يوم من أيام التكرار الأسبوعي. */
+    fun setWeekDays(task: Task, weekDaysMask: Int) {
+        viewModelScope.launch {
+            val current = repository.getTask(task.id) ?: task
+            repository.updateTask(current.copy(weekDaysMask = weekDaysMask and WeekDays.ALL))
         }
     }
 }

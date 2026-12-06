@@ -58,7 +58,7 @@ class TaskRepository @Inject constructor(
         taskDao.setCompleted(id, done)
         if (!done) return
         val task = taskDao.getTaskById(id)?.toDomain() ?: return
-        val nextDue = RecurrencePlanner.nextDueDate(task.dueDate, task.recurrence) ?: return
+        val nextDue = RecurrencePlanner.nextDueDate(task.dueDate, task.recurrence, task.weekDaysMask) ?: return
         // المهمة المتكررة بتتأكد، وبتتفتح نسخة جديدة بالميعاد الجاي.
         taskDao.insertTask(
             TaskEntity.fromDomain(
