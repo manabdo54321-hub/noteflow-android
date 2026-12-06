@@ -28,7 +28,9 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/parked
-          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' ! -name 'CommandPaletteTest.kt' ! -name 'EditorBottomBarTest.kt' ! -name 'ArchiveInstrumentedTest.kt' ! -name 'TimerInstrumentedTest.kt' -print -exec mv {} /tmp/parked/ \;
+          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' ! -name 'CommandPaletteTest.kt' ! -name 'EditorBottomBarTest.kt' ! -name 'ArchiveInstrumentedTest.kt' ! -name 'TimerInstrumentedTest.kt' ! -name 'WeekDaysRecurrenceTest.kt' ! -name 'LatinDigitsTest.kt' -print -exec mv {} /tmp/parked/ \;
+      - name: Run unit tests (planner, week days, number formatting)
+        run: ./gradlew testDebugUnitTest --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
       - name: Build app and focused test APK
         run: |
           set -e
@@ -70,7 +72,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/parked
-          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' ! -name 'CommandPaletteTest.kt' ! -name 'EditorBottomBarTest.kt' ! -name 'ArchiveInstrumentedTest.kt' ! -name 'TimerInstrumentedTest.kt' -print -exec mv {} /tmp/parked/ \;
+          find app/src/androidTest -name '*Test.kt' ! -name 'EditExistingNoteTest.kt' ! -name 'SettingsDetailDialogsTest.kt' ! -name 'CommandPaletteTest.kt' ! -name 'EditorBottomBarTest.kt' ! -name 'ArchiveInstrumentedTest.kt' ! -name 'TimerInstrumentedTest.kt' ! -name 'WeekDaysRecurrenceTest.kt' ! -name 'LatinDigitsTest.kt' -print -exec mv {} /tmp/parked/ \;
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
