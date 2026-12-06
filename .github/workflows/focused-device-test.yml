@@ -40,15 +40,18 @@ jobs:
         with:
           name: focused-test-apks
           path: out/*.apk
-      - name: Publish focused APKs to apk-drop
+      # apk-drop هو لينك «آخر نسخة متحققة على جهاز» ومحدش بيحدّثه أوتوماتيك.
+      # البيلدات الجديدة بتروح على فرع wip-apk، ولينك apk-drop بيتحدّث يدوي بعد ما
+      # اختبار الجهاز يعدّي (workflow_dispatch على build.yml بـ publish=true).
+      - name: Publish focused APKs to wip-apk (not the verified apk-drop link)
         run: |
           set -e
           cd out
-          git init -q && git checkout -q -b apk-drop
+          git init -q && git checkout -q -b wip-apk
           git config user.name noteflow-ci
           git config user.email ci@users.noreply.github.com
-          git add -A && git commit -q -m "focused test apks"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-drop
+          git add -A && git commit -q -m "focused test apks (wip)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" wip-apk
 
   video:
     if: github.ref_name == 'fix/editor-blank-and-data-guard'
