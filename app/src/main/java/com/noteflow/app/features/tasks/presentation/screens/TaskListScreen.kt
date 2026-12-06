@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -75,6 +76,7 @@ fun TaskListScreen(
     var newSubtaskTitle by remember { mutableStateOf("") }
     var newEstimate by remember { mutableStateOf(0) }
     var newRecurrence by remember { mutableStateOf(Recurrence.NONE) }
+    var newDueDate by remember { mutableStateOf<Long?>(null) }
     var smartFilter by remember { mutableStateOf(TaskSmartFilter.ALL) }
 
     val subtasksByTask = subtasks.groupBy { it.taskId }
@@ -112,7 +114,7 @@ fun TaskListScreen(
                                 badge = "وقت محدود", badgeColor = HighPriorityColor, isHighPriority = true,
                                 onToggle = { taskViewModel.toggleComplete(task) },
                                 onDelete = { taskToDelete = task },
-                                onEdit = { editingTask = task; newTitle = task.title; selectedNoteId = task.noteId; showDialog = true },
+                                onEdit = { editingTask = task; newTitle = task.title; selectedNoteId = task.noteId; newDueDate = task.dueDate; showDialog = true },
                                 onNoteClick = { task.noteId?.let { onNavigateToNote(it) } }
                             )
                         }
@@ -129,7 +131,7 @@ fun TaskListScreen(
                                 badge = badge, badgeColor = badgeColor, isHighPriority = false,
                                 onToggle = { taskViewModel.toggleComplete(task) },
                                 onDelete = { taskToDelete = task },
-                                onEdit = { editingTask = task; newTitle = task.title; selectedNoteId = task.noteId; showDialog = true },
+                                onEdit = { editingTask = task; newTitle = task.title; selectedNoteId = task.noteId; newDueDate = task.dueDate; showDialog = true },
                                 onNoteClick = { task.noteId?.let { onNavigateToNote(it) } }
                             )
                         }
@@ -185,7 +187,7 @@ fun TaskListScreen(
                 .testTag("tasks_add")
                 .clickable {
                     editingTask = null; newTitle = ""; selectedNoteId = null
-                    newEstimate = 0; newRecurrence = Recurrence.NONE
+                    newEstimate = 0; newRecurrence = Recurrence.NONE; newDueDate = null
                     showDialog = true
                 },
             contentAlignment = Alignment.Center
@@ -199,6 +201,8 @@ fun TaskListScreen(
             editingTask = editingTask, newTitle = newTitle, notes = notes, selectedNoteId = selectedNoteId,
             subtasks = editingTask?.let { subtasksByTask[it.id].orEmpty() } ?: emptyList(),
             newEstimate = newEstimate, newRecurrence = newRecurrence,
+            dueDate = newDueDate,
+            onDueDateChange = { newDueDate = it },
             newSubtaskTitle = newSubtaskTitle,
             onNewSubtaskChange = { newSubtaskTitle = it },
             onAddSubtask = { title ->
@@ -216,10 +220,10 @@ fun TaskListScreen(
             onTitleChange = { newTitle = it },
             onShowNotePicker = { showNotePicker = true },
             onConfirm = {
-                if (editingTask != null) taskViewModel.saveTask(newTitle, selectedNoteId, editingTask!!.id)
-                else taskViewModel.saveTask(newTitle, selectedNoteId, estimate = newEstimate, recurrence = newRecurrence)
+                if (editingTask != null) taskViewModel.saveTask(newTitle, selectedNoteId, editingTask!!.id, dueDate = newDueDate)
+                else taskViewModel.saveTask(newTitle, selectedNoteId, estimate = newEstimate, recurrence = newRecurrence, dueDate = newDueDate)
                 showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null
-                newEstimate = 0; newRecurrence = Recurrence.NONE
+                newEstimate = 0; newRecurrence = Recurrence.NONE; newDueDate = null
             },
             onDismiss = { showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null; newSubtaskTitle = "" }
         )
@@ -312,6 +316,7 @@ private fun TaskSectionLabel(label: String, color: Color) {
 private fun TaskAddEditDialog(
     editingTask: Task?, newTitle: String, notes: List<Note>, selectedNoteId: Long?,
     subtasks: List<Subtask>, newSubtaskTitle: String, newEstimate: Int, newRecurrence: Recurrence,
+    dueDate: Long?, onDueDateChange: (Long?) -> Unit,
     onNewSubtaskChange: (String) -> Unit, onAddSubtask: (String) -> Unit,
     onToggleSubtask: (Subtask) -> Unit, onDeleteSubtask: (Subtask) -> Unit,
     onEstimateChange: (Int) -> Unit, onRecurrenceChange: (Recurrence) -> Unit,
@@ -335,6 +340,7 @@ private fun TaskAddEditDialog(
                 // التكرار والاستهدف متاحين من أول إنشاء المهمة، مش بس في التعديل.
                 TaskEstimateRow(estimate = editingTask?.estimatedPomodoros ?: newEstimate, onChange = onEstimateChange)
                 TaskRecurrenceRow(current = editingTask?.recurrence ?: newRecurrence, onChange = onRecurrenceChange)
+                TaskDueDateRow(dueDate = dueDate, onChange = onDueDateChange)
                 if (editingTask != null) {
                     Text("الخطوات الفرعية", fontSize = 13.sp, color = OnSurfaceVariant)
                     subtasks.forEach { step ->
@@ -469,6 +475,10 @@ fun TaskCard(
             if (task.recurrence != Recurrence.NONE) {
                 Text("🔁 ${RecurrencePlanner.label(task.recurrence)}", fontSize = 11.sp, color = Color(0xFF929097))
             }
+            task.dueDate?.let { due ->
+                Text("⏰ ${formatDueDate(due)}", fontSize = 11.sp,
+                    color = if (due < System.currentTimeMillis() && !task.isCompleted) HighPriorityColor else Color(0xFF929097))
+            }
             if (task.pomodoroCount > 0 || task.estimatedPomodoros > 0 || subtaskLabel != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (task.estimatedPomodoros > 0) Text("🍅 ${task.pomodoroCount}/${task.estimatedPomodoros}", fontSize = 11.sp, color = Color(0xFF929097))
@@ -521,6 +531,45 @@ private fun TagFilterBar(tags: List<Tag>, selectedTagId: Long?, onTagClick: (Tag
                     color = if (isSelected) chipColor else OnSurfaceVariant,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                 )
+            }
+        }
+    }
+}
+
+/** تنسيق وقت المهمة بالعربي: يوم وشهر والساعة. */
+private fun formatDueDate(value: Long): String {
+    val format = java.text.SimpleDateFormat("d MMM h:mm a", java.util.Locale("ar"))
+    return format.format(java.util.Date(value))
+}
+
+@Composable
+private fun TaskDueDateRow(dueDate: Long?, onChange: (Long?) -> Unit) {
+    val context = LocalContext.current
+    Row(modifier = Modifier.fillMaxWidth().testTag("task_due_date"), verticalAlignment = Alignment.CenterVertically) {
+        Text("الوقت", fontSize = 13.sp, color = OnSurfaceVariant, modifier = Modifier.weight(1f))
+        TextButton(onClick = {
+            val base = java.util.Calendar.getInstance()
+            if (dueDate != null) base.timeInMillis = dueDate
+            android.app.DatePickerDialog(context, { _, year, month, day ->
+                val picked = java.util.Calendar.getInstance()
+                picked.set(java.util.Calendar.YEAR, year)
+                picked.set(java.util.Calendar.MONTH, month)
+                picked.set(java.util.Calendar.DAY_OF_MONTH, day)
+                android.app.TimePickerDialog(context, { _, hour, minute ->
+                    picked.set(java.util.Calendar.HOUR_OF_DAY, hour)
+                    picked.set(java.util.Calendar.MINUTE, minute)
+                    picked.set(java.util.Calendar.SECOND, 0)
+                    picked.set(java.util.Calendar.MILLISECOND, 0)
+                    onChange(picked.timeInMillis)
+                }, base.get(java.util.Calendar.HOUR_OF_DAY), base.get(java.util.Calendar.MINUTE), false).show()
+            }, base.get(java.util.Calendar.YEAR), base.get(java.util.Calendar.MONTH),
+                base.get(java.util.Calendar.DAY_OF_MONTH)).show()
+        }) {
+            Text(if (dueDate == null) "من غير وقت" else formatDueDate(dueDate), color = PrimaryColor)
+        }
+        if (dueDate != null) {
+            IconButton(onClick = { onChange(null) }, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.Default.Close, contentDescription = "شيل الوقت", tint = OnSurfaceVariant, modifier = Modifier.size(16.dp))
             }
         }
     }
