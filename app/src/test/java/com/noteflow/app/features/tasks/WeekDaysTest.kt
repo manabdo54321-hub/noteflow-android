@@ -68,7 +68,7 @@ class WeekDaysTest {
         // الميعاد الأربعاء 9 ديسمبر 2026، والأيام المختارة السبت والاثنين.
         val due = at(2026, 12, 9)
         val mask = WeekDays.toggle(WeekDays.toggle(0, 0), 2)
-        val next = RecurrencePlanner.nextDueDate(due, Recurrence.WEEKLY, mask, due)
+        val next = RecurrencePlanner.nextDueDate(due, Recurrence.WEEKLY, due, mask)
         assertEquals(Calendar.SATURDAY, dayOfWeek(next!!))
         assertEquals(day, (next - due) / day)     // السبت اللي بعد الأربعاء = 3 أيام
     }
@@ -76,7 +76,7 @@ class WeekDaysTest {
     @Test
     fun weeklyWithNoChosenDaysKeepsOldBehaviour() {
         val due = at(2026, 12, 9)
-        val next = RecurrencePlanner.nextDueDate(due, Recurrence.WEEKLY, 0, due)
+        val next = RecurrencePlanner.nextDueDate(due, Recurrence.WEEKLY, due)
         assertEquals(due + 7 * day, next)
     }
 
@@ -84,7 +84,7 @@ class WeekDaysTest {
     fun weeklySkipsPastDatesWhenTheTaskIsOld() {
         val due = at(2026, 11, 7)                 // سبت قديم
         val now = at(2026, 12, 9)
-        val next = RecurrencePlanner.nextDueDate(due, Recurrence.WEEKLY, WeekDays.defaultMask(due), now)
+        val next = RecurrencePlanner.nextDueDate(due, Recurrence.WEEKLY, now, WeekDays.defaultMask(due))
         assertTrue(next!! > now)
         assertEquals(Calendar.SATURDAY, dayOfWeek(next))
     }

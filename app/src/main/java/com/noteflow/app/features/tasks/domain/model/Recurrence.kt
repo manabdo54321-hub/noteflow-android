@@ -16,8 +16,8 @@ object RecurrencePlanner {
     fun nextDueDate(
         dueDate: Long?,
         recurrence: Recurrence,
-        weekDaysMask: Int = 0,
-        now: Long = System.currentTimeMillis()
+        now: Long = System.currentTimeMillis(),
+        weekDaysMask: Int = 0
     ): Long? {
         if (recurrence == Recurrence.NONE) return null
         val base = dueDate ?: now

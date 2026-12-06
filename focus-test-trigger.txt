@@ -1,1 +1,2 @@
 item10 weekdays + item17 latin digits 2026-12-06T07:28+02:00
+patch applied 2026-12-06T05:33:22Z
