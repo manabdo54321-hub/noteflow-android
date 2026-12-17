@@ -46,6 +46,30 @@ class NoteFlowBridge(
     }
 }
 
+/**
+ * أوامر التنسيق اللي مش من الباندل (حجم الخط والمحاذاة) بتتحول لنداء JS آمن.
+ * بترجع null لو الأمر مش واحد منهم، وساعتها بيتنفّذ بالأوامر القديمة.
+ */
+internal fun editorJsFor(cmd: String): String? = when {
+    cmd.startsWith(FONT_SIZE_PREFIX) ->
+        cmd.removePrefix(FONT_SIZE_PREFIX).toIntOrNull()
+            ?.takeIf { it in MIN_FONT_PX..MAX_FONT_PX }
+            ?.let { "nfSetFontSize($it)" }
+    cmd.startsWith(ALIGN_PREFIX) ->
+        cmd.removePrefix(ALIGN_PREFIX)
+            .takeIf { it == "left" || it == "center" || it == "right" || it == "justify" }
+            ?.let { "nfSetAlign('$it')" }
+    else -> null
+}
+
+/** بادئات الأوامر الجديدة اللي شريط الأدوات بيبعتها للمحرر. */
+const val FONT_SIZE_PREFIX = "fontsize:"
+const val ALIGN_PREFIX = "align:"
+
+/** نفس حدود المحول: أقل وأكبر حجم خط مقبول. */
+private const val MIN_FONT_PX = 10
+private const val MAX_FONT_PX = 48
+
 @Composable
 fun NoteEditorWebView(
     content: String,
@@ -62,7 +86,10 @@ fun NoteEditorWebView(
     var hasPushedContent by remember { mutableStateOf(false) }
     var changeCount by remember { mutableStateOf(0) }
     val commandExecutor: (String) -> Unit = { cmd ->
-        if (cmd.startsWith(REPLACE_COMMAND_PREFIX)) {
+        val js = editorJsFor(cmd)
+        if (js != null) {
+            webViewRef?.evaluateJavascript(js, null)
+        } else if (cmd.startsWith(REPLACE_COMMAND_PREFIX)) {
             val text = cmd.removePrefix(REPLACE_COMMAND_PREFIX)
             webViewRef?.evaluateJavascript("setContent('${escapeForJsString(text)}')", null)
         } else {
@@ -96,7 +123,8 @@ fun NoteEditorWebView(
                 settings.allowFileAccess = true
                 settings.allowFileAccessFromFileURLs = true
                 settings.allowContentAccess = false
-                settings.blockNetworkLoads = false
+                // المحرر أوفلاين بالكامل: مفيش أي تحميل من الشبكة.
+                settings.blockNetworkLoads = true
                 addJavascriptInterface(
                     NoteFlowBridge(
                         onContentChanged = { text ->
@@ -147,6 +175,12 @@ fun NoteEditorWebView(
                         )
                     }
 
+                    /** المحرر مش بيعمل تنقّل لأي مكان: أي محاولة بتتبلوك. */
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: WebResourceRequest?
+                    ): Boolean = true
+
                     override fun onRenderProcessGone(
                         view: WebView?,
                         detail: RenderProcessGoneDetail?
@@ -181,3 +215,4 @@ private fun logDomDiagnostics(view: WebView?) {
         ) { result -> Log.i(EDITOR_TAG, "dom $result") }
     }, 3000)
 }
+
