@@ -188,9 +188,81 @@ object MarkdownHtml {
         return i
     }
 
+    /** أقل وأكبر حجم خط بنقبله في وسم span (نفس حدود شريط الأدوات). */
+    private const val MIN_FONT_PX = 10
+    private const val MAX_FONT_PX = 48
+
+    // الوسوم المسموحة بتتقري حرفيًا وبأرقام إنجليزي بس؛ أي حاجة تانية بتفضل نص وبتتعمل لها escape.
+    private val spanOpenTag = Regex("""^<span style="font-size:([0-9]{1,2})px">""")
+    private val divOpenTag = Regex("""^<div style="text-align:(left|center|right|justify)">""")
+    private val allowedCloseTag = Regex("""^</(span|div)>""")
+
+    /**
+     * بيستخرج وسوم التنسيق المسموحة بس (حجم الخط والمحاذاة) ويحوّلها لعلامات مؤقتة،
+     * وبيسيب أي HTML تاني زي ما هو عشان يتعمله escape في الخطوة اللي بعده.
+     *
+     * المبدأ: مفيش نص من الملاحظة بيوصل للـ HTML النهائي. الوسم بيتفكك لقيمة (رقم أو كلمة من
+     * مجموعة ثابتة) وبعدين بنعيد بناء الوسم من القيمة دي بـ class، فمفيش مكان لحقن attributes
+     * تانية زي url() أو onerror.
+     */
+    private fun protectAllowedHtml(text: String, tokens: ArrayList<String>): String {
+        val sb = StringBuilder(text.length)
+        val stack = ArrayList<String>()
+        var i = 0
+        fun emit(html: String) {
+            sb.append('\u0000').append('H').append(tokens.size).append('\u0000')
+            tokens.add(html)
+        }
+        while (i < text.length) {
+            val lt = text.indexOf('<', i)
+            if (lt < 0) {
+                sb.append(text, i, text.length)
+                break
+            }
+            sb.append(text, i, lt)
+            val rest = text.substring(lt)
+            val span = spanOpenTag.find(rest)
+            val div = divOpenTag.find(rest)
+            val close = allowedCloseTag.find(rest)
+            when {
+                span != null -> {
+                    val px = span.groupValues[1].toIntOrNull()
+                    if (px != null && px in MIN_FONT_PX..MAX_FONT_PX) {
+                        stack.add("span")
+                        emit("<span class=\"fs-$px\">")
+                        i = lt + span.value.length
+                    } else {
+                        sb.append('<')
+                        i = lt + 1
+                    }
+                }
+                div != null -> {
+                    stack.add("div")
+                    emit("<div class=\"ta-${div.groupValues[1]}\">")
+                    i = lt + div.value.length
+                }
+                close != null && stack.isNotEmpty() && stack.last() == close.groupValues[1] -> {
+                    val name = stack.removeAt(stack.size - 1)
+                    emit("</$name>")
+                    i = lt + close.value.length
+                }
+                else -> {
+                    sb.append('<')
+                    i = lt + 1
+                }
+            }
+        }
+        while (stack.isNotEmpty()) {
+            val name = stack.removeAt(stack.size - 1)
+            emit("</$name>")
+        }
+        return sb.toString()
+    }
+
     /** العلامات اللي جوه السطر. */
     fun inline(text: String): String {
-        var s = escape(text)
+        val htmlTokens = ArrayList<String>()
+        var s = escape(protectAllowedHtml(text, htmlTokens))
         val maths = ArrayList<String>()
         s = inlineMath.replace(s) { m ->
             maths.add("""<span class="math" data-tex="${m.groupValues[1]}"></span>""")
@@ -217,7 +289,8 @@ object MarkdownHtml {
             val tag = m.groupValues[1]
             """<span class="tag" data-tag="$tag">#$tag</span>"""
         }
-        return Regex("\u0000M(\\d+)\u0000").replace(s) { m -> maths[m.groupValues[1].toInt()] }
+        s = Regex("\u0000M(\\d+)\u0000").replace(s) { m -> maths[m.groupValues[1].toInt()] }
+        return Regex("\u0000H(\\d+)\u0000").replace(s) { m -> htmlTokens[m.groupValues[1].toInt()] }
     }
 
     private val inlineMath = Regex("""(?<![\\$\w])\$(?![\s$])([^$\n]+?)(?<![\s\\])\$(?![\d$\w])""")
@@ -240,3 +313,4 @@ object MarkdownHtml {
         }
     }
                            }
+
