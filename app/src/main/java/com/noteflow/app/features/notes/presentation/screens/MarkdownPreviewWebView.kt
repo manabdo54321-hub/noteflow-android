@@ -48,15 +48,39 @@ fun MarkdownPreviewWebView(
                 setBackgroundColor(AndroidColor.parseColor("#131313"))
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                settings.blockNetworkLoads = false
+                // تحصين المعاينة: مفيش شبكة خالص، ومفيش وصول لملفات من جوه الصفحة.
+                // الصفحة نفسها محتاجة allowFileAccess عشان تفتح assets.
+                settings.blockNetworkLoads = true
                 settings.allowFileAccess = true
                 settings.allowContentAccess = false
+                settings.allowFileAccessFromFileURLs = false
+                settings.allowUniversalAccessFromFileURLs = false
                 settings.loadWithOverviewMode = true
                 settings.useWideViewPort = true
                 isVerticalScrollBarEnabled = true
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
                         pageReady = true
+                    }
+
+                    /**
+                     * مفيش تنقّل جوه المعاينة. أي رابط خارجي بيتفتح بره التطبيق، وأي scheme تاني
+                     * (javascript:, intent:, file:, content:) بيتبلوك من غير ما نعمل حاجة.
+                     */
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: WebResourceRequest?
+                    ): Boolean {
+                        val url = request?.url ?: return true
+                        val scheme = url.scheme.orEmpty().lowercase()
+                        if (scheme == "http" || scheme == "https") {
+                            runCatching {
+                                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, url)
+                                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                view?.context?.startActivity(intent)
+                            }
+                        }
+                        return true
                     }
 
                     override fun shouldInterceptRequest(
@@ -129,3 +153,4 @@ internal fun loadChunks(assets: android.content.res.AssetManager?, name: String)
     }
     return out.toByteArray()
 }
+
