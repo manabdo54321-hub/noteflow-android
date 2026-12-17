@@ -148,6 +148,56 @@
     hidePanel();
   }
 
+
+  /** بيلفّ التحديد (أو السطر الحالي) بوسم، وبيرجع false لو مفيش نص. */
+  function nfWrap(prefix, suffix) {
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return false;
+    var text = sel.toString();
+    if (!text) {
+      var line = currentLineEl();
+      if (!line) return false;
+      text = line.textContent || '';
+      if (!text) return false;
+      var r = document.createRange();
+      r.selectNodeContents(line);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+    document.execCommand('insertText', false, prefix + text + suffix);
+    return true;
+  }
+
+  /** حجم الخط: <span style="font-size:Npx">…</span> (المعاينة بتحوّله لـ class). */
+  window.nfSetFontSize = function (px) {
+    var n = parseInt(px, 10);
+    if (!(n >= 10 && n <= 48)) return false;
+    return nfWrap('<span style="font-size:' + n + 'px">', '</span>');
+  };
+
+  /** المحاذاة: كل سطر في التحديد بيتلف في <div style="text-align:X">…</div>. */
+  window.nfSetAlign = function (dir) {
+    if (['left', 'center', 'right', 'justify'].indexOf(dir) < 0) return false;
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return false;
+    var text = sel.toString();
+    if (!text) {
+      var line = currentLineEl();
+      if (!line) return false;
+      text = line.textContent || '';
+      if (!text) return false;
+      var r = document.createRange();
+      r.selectNodeContents(line);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+    var wrapped = text.split('\n').map(function (l) {
+      return '<div style="text-align:' + dir + '">' + l + '</div>';
+    }).join('\n');
+    document.execCommand('insertText', false, wrapped);
+    return true;
+  };
+
   document.addEventListener('keydown', function (e) {
     if (!panel || panel.style.display === 'none') return;
     var items = matchItems(currentQuery);
@@ -167,3 +217,4 @@
     if (panel && panel.style.display !== 'none') refresh();
   });
 })();
+
