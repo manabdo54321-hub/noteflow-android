@@ -30,7 +30,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -73,43 +75,19 @@ fun CanvasScreen(
         containerColor = BgColor,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(
-                title = { Text(state.title.ifBlank { "اللوحة" }, color = Color.White, fontSize = 18.sp) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = Color.White)
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.undo() }, enabled = state.canUndo) {
-                        Icon(
-                            Icons.Default.Undo,
-                            contentDescription = "تراجع",
-                            tint = if (state.canUndo) Color.White else Color(0xFF55555A)
-                        )
-                    }
-                    IconButton(onClick = { viewModel.redo() }, enabled = state.canRedo) {
-                        Icon(
-                            Icons.Default.Redo,
-                            contentDescription = "إعادة",
-                            tint = if (state.canRedo) Color.White else Color(0xFF55555A)
-                        )
-                    }
-                    IconButton(onClick = { viewModel.toggleConnectMode() }) {
-                        Icon(
-                            Icons.Default.Share,
-                            contentDescription = "ربط كارتين",
-                            tint = if (state.connectMode) AccentColor else Color.White
-                        )
-                    }
-                    IconButton(onClick = {
-                        viewModel.refreshNotes()
-                        showPicker = true
-                    }) {
-                        Icon(Icons.Default.Add, contentDescription = "إضافة ملاحظة", tint = Color.White)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = BgColor)
+            CanvasTopBar(
+                title = state.title,
+                canUndo = state.canUndo,
+                canRedo = state.canRedo,
+                connectMode = state.connectMode,
+                onBack = onBack,
+                onUndo = { viewModel.undo() },
+                onRedo = { viewModel.redo() },
+                onToggleConnect = { viewModel.toggleConnectMode() },
+                onAdd = {
+                    viewModel.refreshNotes()
+                    showPicker = true
+                }
             )
         }
     ) { padding ->
@@ -184,30 +162,25 @@ fun CanvasScreen(
             }
 
             if (state.connectMode) {
-                Text(
+                CanvasHint(
                     text = if (state.pendingFromItemId == null) "اختار الكارت الأول" else "اختار الكارت التاني",
-                    color = AccentColor,
-                    fontSize = 12.sp,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = 12.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(PanelColor)
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
                 )
             }
 
             if (draggingId != null) {
-                Text(
+                CanvasHint(
                     text = "بيثبت على الشبكة",
                     color = SnapColor,
                     fontSize = 11.sp,
+                    corner = 10.dp,
+                    padH = 10.dp,
+                    padV = 6.dp,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(12.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(PanelColor)
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
         }
@@ -508,5 +481,78 @@ private fun AddNoteDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) { Text("إلغاء", color = OnSurfaceVariant) }
         }
+    )
+}
+
+/** الشريط العلوي للوحة: رجوع، تراجع/إعادة، وضع الربط، إضافة ملاحظة. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CanvasTopBar(
+    title: String,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    connectMode: Boolean,
+    onBack: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onToggleConnect: () -> Unit,
+    onAdd: () -> Unit
+) {
+    TopAppBar(
+        title = { Text(title.ifBlank { "اللوحة" }, color = Color.White, fontSize = 18.sp) },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "رجوع", tint = Color.White)
+            }
+        },
+        actions = {
+            IconButton(onClick = onUndo, enabled = canUndo) {
+                Icon(
+                    Icons.Default.Undo,
+                    contentDescription = "تراجع",
+                    tint = if (canUndo) Color.White else Color(0xFF55555A)
+                )
+            }
+            IconButton(onClick = onRedo, enabled = canRedo) {
+                Icon(
+                    Icons.Default.Redo,
+                    contentDescription = "إعادة",
+                    tint = if (canRedo) Color.White else Color(0xFF55555A)
+                )
+            }
+            IconButton(onClick = onToggleConnect) {
+                Icon(
+                    Icons.Default.Share,
+                    contentDescription = "ربط كارتين",
+                    tint = if (connectMode) AccentColor else Color.White
+                )
+            }
+            IconButton(onClick = onAdd) {
+                Icon(Icons.Default.Add, contentDescription = "إضافة ملاحظة", tint = Color.White)
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = BgColor)
+    )
+}
+
+/** رسالة صغيرة فوق اللوحة (وضع الربط / تثبيت الشبكة). */
+@Composable
+private fun CanvasHint(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = AccentColor,
+    fontSize: TextUnit = 12.sp,
+    corner: Dp = 12.dp,
+    padH: Dp = 14.dp,
+    padV: Dp = 8.dp
+) {
+    Text(
+        text = text,
+        color = color,
+        fontSize = fontSize,
+        modifier = modifier
+            .clip(RoundedCornerShape(corner))
+            .background(PanelColor)
+            .padding(horizontal = padH, vertical = padV)
     )
 }
