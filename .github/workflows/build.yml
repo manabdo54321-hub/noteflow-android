@@ -80,12 +80,12 @@ jobs:
           cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/drop/NoteFlow-fix-androidTest.apk"
           cd "$RUNNER_TEMP/drop"
           git init -q
-          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          git fetch -q origin apk-drop
-          git checkout -q -B apk-drop origin/apk-drop
           git config user.name noteflow-ci
           git config user.email ci@users.noreply.github.com
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q origin apk-drop
+          git checkout -q -B apk-drop FETCH_HEAD
           git add -A
           git commit -q -m "APK from ${GITHUB_SHA}" || echo "apk-drop already has this build"
-          git push -q origin apk-drop
+          git push -q origin HEAD:apk-drop
           echo "https://raw.githubusercontent.com/${{ github.repository }}/apk-drop/NoteFlow-fix-debug.apk"
