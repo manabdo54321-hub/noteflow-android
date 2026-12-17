@@ -1,0 +1,41 @@
+name: Publish APKs to apk-drop
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run id that has NoteFlow-debug and NoteFlow-androidTest artifacts'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts from the run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dl
+      - name: Push APKs to apk-drop
+        run: |
+          set -e
+          ls -R dl
+          mkdir -p "$RUNNER_TEMP/drop"
+          cd "$RUNNER_TEMP/drop"
+          git init -q
+          git config user.name noteflow-ci
+          git config user.email ci@users.noreply.github.com
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q origin apk-drop
+          git checkout -q -B apk-drop FETCH_HEAD
+          cp "$GITHUB_WORKSPACE/dl/NoteFlow-debug/app-debug.apk" NoteFlow-fix-debug.apk
+          cp "$GITHUB_WORKSPACE/dl/NoteFlow-androidTest/app-debug-androidTest.apk" NoteFlow-fix-androidTest.apk
+          git add -A
+          git commit -q -m "APKs from run ${{ inputs.run_id }}" || echo "no change"
+          git push origin HEAD:apk-drop
+          echo "https://raw.githubusercontent.com/${{ github.repository }}/apk-drop/NoteFlow-fix-debug.apk"
