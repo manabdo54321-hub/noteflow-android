@@ -52,7 +52,10 @@ class NoteFlowBridge(
  */
 internal fun editorJsFor(cmd: String): String? = when {
     cmd.startsWith(FONT_SIZE_PREFIX) ->
-        cmd.removePrefix(FONT_SIZE_PREFIX).toIntOrNull()
+        cmd.removePrefix(FONT_SIZE_PREFIX)
+            // أرقام إنجليزي بس: toIntOrNull بتقبل أرقام عربية (٢٠) وده مش مسموح هنا
+            .takeIf { FONT_SIZE_VALUE.matches(it) }
+            ?.toInt()
             ?.takeIf { it in MIN_FONT_PX..MAX_FONT_PX }
             ?.let { "nfSetFontSize($it)" }
     cmd.startsWith(ALIGN_PREFIX) ->
@@ -65,6 +68,9 @@ internal fun editorJsFor(cmd: String): String? = when {
 /** بادئات الأوامر الجديدة اللي شريط الأدوات بيبعتها للمحرر. */
 const val FONT_SIZE_PREFIX = "fontsize:"
 const val ALIGN_PREFIX = "align:"
+
+/** قيمة الحجم لازم تكون رقم إنجليزي من خانتين على الأكثر (٢٠ العربية مرفوضة). */
+private val FONT_SIZE_VALUE = Regex("[0-9]{1,2}")
 
 /** نفس حدود المحول: أقل وأكبر حجم خط مقبول. */
 private const val MIN_FONT_PX = 10
