@@ -1,5 +1,6 @@
 package com.noteflow.app.features.export
 
+import com.noteflow.app.core.format.NfFormat
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.pdf.PdfDocument
@@ -154,9 +155,8 @@ class NotePdfExporter @Inject constructor() {
         .build()
 
     private fun metaLine(note: Note): String {
-        val format = SimpleDateFormat("d MMMM yyyy - HH:mm", Locale("ar"))
-        val created = format.format(Date(note.createdAt))
-        val updated = format.format(Date(note.updatedAt))
+        val created = NfFormat.date("d MMMM yyyy - HH:mm", note.createdAt)
+        val updated = NfFormat.date("d MMMM yyyy - HH:mm", note.updatedAt)
         return if (created == updated) created else "$created · آخر تعديل $updated"
     }
 

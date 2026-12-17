@@ -19,6 +19,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import com.noteflow.app.features.timer.data.TimerSettingsStore
 import com.noteflow.app.features.timer.domain.TimerConfig
@@ -53,6 +55,10 @@ class TimerViewModel @Inject constructor(
 
     private val _completedSessions = MutableStateFlow(0)
     val completedSessions: StateFlow<Int> = _completedSessions
+
+    /** آخر الجلسات المحفوظة — عشان الشاشة تقول «اشتغلت على إيه». */
+    val recentSessions: StateFlow<List<SessionEntity>> = sessionRepository.getAllSessions()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     private val _sessionFinished = MutableStateFlow(false)
     val sessionFinished: StateFlow<Boolean> = _sessionFinished

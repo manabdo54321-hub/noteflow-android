@@ -2,7 +2,13 @@ package com.noteflow.app.features.notes.presentation.screens
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.*
@@ -13,6 +19,8 @@ import com.noteflow.app.features.notes.presentation.templates.escapeForJsString
 /** أي أمر بيبدأ بالبادئة دي معناه «استبدل نص المحرر كله» بدل أمر تنسيق. */
 const val REPLACE_COMMAND_PREFIX = "replace:"
 
+private const val EDITOR_TAG = "NF_EDITOR"
+
 /**
  * جسر المحرر.
  *
@@ -21,13 +29,20 @@ const val REPLACE_COMMAND_PREFIX = "replace:"
  * فبنمرر النص للـ main thread الأول.
  */
 class NoteFlowBridge(
-    private val onContentChanged: (String) -> Unit
+    private val onContentChanged: (String) -> Unit,
+    private val onReady: () -> Unit = {}
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     @JavascriptInterface
     fun onContentChanged(text: String) {
         mainHandler.post { onContentChanged(text) }
+    }
+
+    /** بينده من جوه الصفحة بعد ما المحرر يتهيّأ فعلاً (مش بعد تحميل الصفحة بس). */
+    @JavascriptInterface
+    fun onEditorReady() {
+        mainHandler.post { onReady() }
     }
 }
 
@@ -40,6 +55,12 @@ fun NoteEditorWebView(
 ) {
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isReady by remember { mutableStateOf(false) }
+    // آخر نص اتبعت للمحرر، عشان ما نعيدوش في كل recomposition.
+    var sentContent by remember { mutableStateOf<String?>(null) }
+    // المحرر بيبعت onContentChanged بنص فاضي أول ما يتهيّأ، وده كان بيمسح نص الملاحظة
+    // قبل ما نصله. فبنستقبل أي تغيير من المحرر بعد ما نكون بعتنا النص الأصلي مرة واحدة بس.
+    var hasPushedContent by remember { mutableStateOf(false) }
+    var changeCount by remember { mutableStateOf(0) }
     val commandExecutor: (String) -> Unit = { cmd ->
         if (cmd.startsWith(REPLACE_COMMAND_PREFIX)) {
             val text = cmd.removePrefix(REPLACE_COMMAND_PREFIX)
@@ -50,11 +71,17 @@ fun NoteEditorWebView(
     }
 
     LaunchedEffect(isReady) {
-        if (isReady) {
-            onWebViewReady(commandExecutor)
-            if (content.isNotBlank()) {
-                webViewRef?.evaluateJavascript("setContent('${escapeForJsString(content)}')", null)
-            }
+        if (isReady) onWebViewReady(commandExecutor)
+    }
+
+    // المحرر هو مصدر الحقيقة بعد ما يفتح: بنبعت النص لما الصفحة تجهز، ولما المحرر يبعت
+    // إشارة إنه جاهز (شبكة أمان لو التحميل سبق تهيئة CodeMirror)، ولو النص اتغيّر من برّه (قوالب مثلاً).
+    LaunchedEffect(content, isReady) {
+        if (isReady && sentContent != content) {
+            sentContent = content
+            hasPushedContent = true
+            Log.i(EDITOR_TAG, "pushContent len=${content.length}")
+            webViewRef?.evaluateJavascript("setContent('${escapeForJsString(content)}')", null)
         }
     }
 
@@ -63,11 +90,69 @@ fun NoteEditorWebView(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                addJavascriptInterface(NoteFlowBridge(onContentChange), "NoteFlowBridge")
+                // من غير السطور دي الصفحة بتفتح بيضاء: targetSdk 34 بيمنع الوصول
+                // لملفات الـassets والملفات اللي جوه الصفحة افتراضيًا، فـ editor.html
+                // وcm6.bundle.js ما بيوصلوش للـWebView خالص.
+                settings.allowFileAccess = true
+                settings.allowFileAccessFromFileURLs = true
+                settings.allowContentAccess = false
+                settings.blockNetworkLoads = false
+                addJavascriptInterface(
+                    NoteFlowBridge(
+                        onContentChanged = { text ->
+                            changeCount += 1
+                            Log.i(EDITOR_TAG, "onContentChanged #$changeCount len=${text.length} pushed=$hasPushedContent")
+                            // قبل ما نبعت النص الأصلي للمحرر، أي رسالة منه بتبقى نص فاضي
+                            // ولو قبلناها بنمسح نص الملاحظة.
+                            if (hasPushedContent) {
+                                // اللي جاي من المحرر نفسه مش محتاج يتبعت له تاني (وإلا الكيرسور بيقفز).
+                                sentContent = text
+                                onContentChange(text)
+                            }
+                        },
+                        onReady = {
+                            Log.i(EDITOR_TAG, "onEditorReady")
+                            isReady = true
+                        }
+                    ),
+                    "NoteFlowBridge"
+                )
+                webChromeClient = object : WebChromeClient() {
+                    override fun onConsoleMessage(msg: ConsoleMessage): Boolean {
+                        Log.e(
+                            EDITOR_TAG,
+                            "console ${msg.messageLevel()} ${msg.message()} @${msg.sourceId()}:${msg.lineNumber()}"
+                        )
+                        return true
+                    }
+                }
                 webViewClient = object : WebViewClient() {
                     override fun onPageFinished(view: WebView?, url: String?) {
+                        Log.i(EDITOR_TAG, "onPageFinished $url size=${view?.width}x${view?.height}")
+                        // إشارة إضافية: المحرر الجديد بيحفظ النص في طابور لو لسه ما اتهيّأش،
+                        // فالتحميل يكفي، وإشارة onEditorReady بتيجي كتأكيد بعد التهيئة الفعلية.
                         isReady = true
                         view?.evaluateJavascript("focusEditor()", null)
+                        logDomDiagnostics(view)
+                    }
+
+                    override fun onReceivedError(
+                        view: WebView?,
+                        request: WebResourceRequest?,
+                        error: WebResourceError?
+                    ) {
+                        Log.e(
+                            EDITOR_TAG,
+                            "loadError code=${error?.errorCode} desc=${error?.description} url=${request?.url}"
+                        )
+                    }
+
+                    override fun onRenderProcessGone(
+                        view: WebView?,
+                        detail: RenderProcessGoneDetail?
+                    ): Boolean {
+                        Log.e(EDITOR_TAG, "renderProcessGone didCrash=${detail?.didCrash()}")
+                        return true
                     }
                 }
                 loadUrl("file:///android_asset/editor.html")
@@ -76,4 +161,23 @@ fun NoteEditorWebView(
         },
         modifier = modifier
     )
+}
+
+/**
+ * تشخيص: بعد التحميل بثواني بنسأل الصفحة نفسها عن حالتها (الخلفية، وجود محرر
+ * CodeMirror، مقاس نافذة الـWebView، أول جزء من النص) ونسجّل النتيجة في اللوج.
+ */
+private fun logDomDiagnostics(view: WebView?) {
+    val target = view ?: return
+    Handler(Looper.getMainLooper()).postDelayed({
+        Log.i(EDITOR_TAG, "viewSize=${target.width}x${target.height}")
+        target.evaluateJavascript(
+            "(function(){var c=document.querySelector('.cm-editor');" +
+                "var t=document.querySelector('.cm-content');" +
+                "return JSON.stringify({bg:getComputedStyle(document.body).backgroundColor," +
+                "cm:!!c,h:window.innerHeight,w:window.innerWidth," +
+                "len:document.body.innerHTML.length," +
+                "txt:t?t.innerText.slice(0,40):''});})()"
+        ) { result -> Log.i(EDITOR_TAG, "dom $result") }
+    }, 3000)
 }

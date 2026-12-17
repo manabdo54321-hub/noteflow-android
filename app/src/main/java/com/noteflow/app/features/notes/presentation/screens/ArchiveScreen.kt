@@ -1,5 +1,6 @@
 package com.noteflow.app.features.notes.presentation.screens
 
+import com.noteflow.app.core.format.NfFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,7 +32,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noteflow.app.features.notes.domain.model.Note
 import com.noteflow.app.features.notes.presentation.NoteViewModel
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -111,7 +111,7 @@ fun ArchiveScreen(
 private fun ArchivedNoteCard(note: Note, onOpen: () -> Unit, onRestore: () -> Unit) {
     val archivedLabel = remember(note.archivedAt) {
         note.archivedAt?.let {
-            SimpleDateFormat("d MMMM yyyy", Locale("ar")).format(Date(it))
+            NfFormat.date("d MMMM yyyy", it)
         } ?: ""
     }
     Column(

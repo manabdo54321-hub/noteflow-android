@@ -196,6 +196,9 @@ fun TimerScreen(
                 onPause = { timerViewModel.pause() },
                 onStop = { showStopConfirm = true },
                 onSkip = { showSkipConfirm = true })
+            val recentSessions by timerViewModel.recentSessions.collectAsState()
+            Spacer(modifier = Modifier.height(12.dp))
+            TimerWorkLog(recentSessions, tasks)
             Spacer(modifier = Modifier.weight(1f))
             TimerBottomToolbar(selectedNoise, isCountingUp, strictFlipPhone || strictDnd || strictNoExit,
                 { showNoiseSheet = true }, { showTimerModeSheet = true }, { showStrictModeSheet = true })
@@ -209,7 +212,16 @@ fun TimerScreen(
             onDismissExitConfirm = { showExitConfirm = false },
             onExit = { showExitConfirm = false; onBack() }
         )
-        if (showTaskPicker) TimerTaskPickerDialog(tasks.filter { !it.isCompleted }, selectedTaskId, { selectedTaskId = it; showTaskPicker = false }, { showTaskPicker = false })
+        if (showTaskPicker) TimerTaskPickerDialog(
+            tasks.filter { !it.isCompleted },
+            selectedTaskId,
+            { selectedTaskId = it; showTaskPicker = false },
+            { showTaskPicker = false },
+            onCreateTask = { title ->
+                taskViewModel.saveTask(title)
+                showTaskPicker = false
+            }
+        )
         if (showStopConfirm) TimerConfirmDialog("إيقاف الجلسة؟", "هل أنت متأكد؟ سيتم إلغاء التقدم", "إيقاف", "تابع التركيز", { timerViewModel.reset(); countUpSeconds = 0; showStopConfirm = false }, { showStopConfirm = false })
         if (showSkipConfirm) TimerConfirmDialog("تخطي الجلسة؟", "هل أنت متأكد من التخطي؟", "تخطي", "إلغاء", { timerViewModel.skipSession(); countUpSeconds = 0; showSkipConfirm = false }, { showSkipConfirm = false })
         if (showNoiseSheet) TimerNoiseBottomSheet(selectedNoise, { timerViewModel.setWhiteNoise(it); showNoiseSheet = false }, { showNoiseSheet = false })

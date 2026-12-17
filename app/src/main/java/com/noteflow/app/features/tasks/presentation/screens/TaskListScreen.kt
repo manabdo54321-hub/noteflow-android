@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -37,6 +38,8 @@ import com.noteflow.app.features.tasks.domain.model.Task
 import com.noteflow.app.features.tasks.domain.model.TaskSmartFilter
 import com.noteflow.app.features.tasks.domain.model.TaskSmartFilterRules
 import com.noteflow.app.features.tasks.domain.model.TaskPriority
+import com.noteflow.app.features.tasks.domain.model.WeekDays
+import com.noteflow.app.core.format.NfFormat
 import com.noteflow.app.features.tasks.presentation.TaskViewModel
 import com.noteflow.app.features.tags.presentation.TagViewModel
 import com.noteflow.app.features.tags.domain.model.Tag
@@ -73,6 +76,10 @@ fun TaskListScreen(
     var showNotePicker by remember { mutableStateOf(false) }
     var taskToDelete by remember { mutableStateOf<Task?>(null) }
     var newSubtaskTitle by remember { mutableStateOf("") }
+    var newEstimate by remember { mutableStateOf(0) }
+    var newRecurrence by remember { mutableStateOf(Recurrence.NONE) }
+    var newDueDate by remember { mutableStateOf<Long?>(null) }
+    var newWeekDaysMask by remember { mutableStateOf(0) }
     var smartFilter by remember { mutableStateOf(TaskSmartFilter.ALL) }
 
     val subtasksByTask = subtasks.groupBy { it.taskId }
@@ -110,7 +117,7 @@ fun TaskListScreen(
                                 badge = "وقت محدود", badgeColor = HighPriorityColor, isHighPriority = true,
                                 onToggle = { taskViewModel.toggleComplete(task) },
                                 onDelete = { taskToDelete = task },
-                                onEdit = { editingTask = task; newTitle = task.title; selectedNoteId = task.noteId; showDialog = true },
+                                onEdit = { editingTask = task; newTitle = task.title; selectedNoteId = task.noteId; newDueDate = task.dueDate; newRecurrence = task.recurrence; newWeekDaysMask = task.weekDaysMask; showDialog = true },
                                 onNoteClick = { task.noteId?.let { onNavigateToNote(it) } }
                             )
                         }
@@ -127,7 +134,7 @@ fun TaskListScreen(
                                 badge = badge, badgeColor = badgeColor, isHighPriority = false,
                                 onToggle = { taskViewModel.toggleComplete(task) },
                                 onDelete = { taskToDelete = task },
-                                onEdit = { editingTask = task; newTitle = task.title; selectedNoteId = task.noteId; showDialog = true },
+                                onEdit = { editingTask = task; newTitle = task.title; selectedNoteId = task.noteId; newDueDate = task.dueDate; newRecurrence = task.recurrence; newWeekDaysMask = task.weekDaysMask; showDialog = true },
                                 onNoteClick = { task.noteId?.let { onNavigateToNote(it) } }
                             )
                         }
@@ -181,7 +188,11 @@ fun TaskListScreen(
                 .size(56.dp).clip(RoundedCornerShape(16.dp))
                 .background(Brush.linearGradient(listOf(PrimaryColor, AccentColor)))
                 .testTag("tasks_add")
-                .clickable { editingTask = null; newTitle = ""; selectedNoteId = null; showDialog = true },
+                .clickable {
+                    editingTask = null; newTitle = ""; selectedNoteId = null
+                    newEstimate = 0; newRecurrence = Recurrence.NONE; newDueDate = null; newWeekDaysMask = 0
+                    showDialog = true
+                },
             contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Default.Add, contentDescription = "إضافة مهمة", tint = Color(0xFF1C0062), modifier = Modifier.size(28.dp))
@@ -192,6 +203,14 @@ fun TaskListScreen(
         TaskAddEditDialog(
             editingTask = editingTask, newTitle = newTitle, notes = notes, selectedNoteId = selectedNoteId,
             subtasks = editingTask?.let { subtasksByTask[it.id].orEmpty() } ?: emptyList(),
+            newEstimate = newEstimate, newRecurrence = newRecurrence,
+            weekDaysMask = newWeekDaysMask,
+            onWeekDaysChange = { value ->
+                newWeekDaysMask = value
+                editingTask?.let { taskViewModel.setWeekDays(it, value) }
+            },
+            dueDate = newDueDate,
+            onDueDateChange = { newDueDate = it },
             newSubtaskTitle = newSubtaskTitle,
             onNewSubtaskChange = { newSubtaskTitle = it },
             onAddSubtask = { title ->
@@ -200,14 +219,23 @@ fun TaskListScreen(
             },
             onToggleSubtask = { taskViewModel.toggleSubtask(it) },
             onDeleteSubtask = { taskViewModel.deleteSubtask(it) },
-            onEstimateChange = { value -> editingTask?.let { taskViewModel.setEstimate(it, value) } },
-            onRecurrenceChange = { value -> editingTask?.let { taskViewModel.setRecurrence(it, value) } },
+            onEstimateChange = { value ->
+                if (editingTask != null) taskViewModel.setEstimate(editingTask!!, value) else newEstimate = value
+            },
+            onRecurrenceChange = { value ->
+                newRecurrence = value
+                editingTask?.let { taskViewModel.setRecurrence(it, value) }
+            },
             onTitleChange = { newTitle = it },
             onShowNotePicker = { showNotePicker = true },
             onConfirm = {
-                if (editingTask != null) taskViewModel.saveTask(newTitle, selectedNoteId, editingTask!!.id)
-                else taskViewModel.saveTask(newTitle, selectedNoteId)
+                if (editingTask != null) taskViewModel.saveTask(newTitle, selectedNoteId, editingTask!!.id, dueDate = newDueDate)
+                else taskViewModel.saveTask(
+                    newTitle, selectedNoteId, estimate = newEstimate, recurrence = newRecurrence,
+                    dueDate = newDueDate, weekDaysMask = newWeekDaysMask
+                )
                 showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null
+                newEstimate = 0; newRecurrence = Recurrence.NONE; newDueDate = null; newWeekDaysMask = 0
             },
             onDismiss = { showDialog = false; newTitle = ""; selectedNoteId = null; editingTask = null; newSubtaskTitle = "" }
         )
@@ -299,7 +327,9 @@ private fun TaskSectionLabel(label: String, color: Color) {
 @Composable
 private fun TaskAddEditDialog(
     editingTask: Task?, newTitle: String, notes: List<Note>, selectedNoteId: Long?,
-    subtasks: List<Subtask>, newSubtaskTitle: String,
+    subtasks: List<Subtask>, newSubtaskTitle: String, newEstimate: Int, newRecurrence: Recurrence,
+    weekDaysMask: Int, onWeekDaysChange: (Int) -> Unit,
+    dueDate: Long?, onDueDateChange: (Long?) -> Unit,
     onNewSubtaskChange: (String) -> Unit, onAddSubtask: (String) -> Unit,
     onToggleSubtask: (Subtask) -> Unit, onDeleteSubtask: (Subtask) -> Unit,
     onEstimateChange: (Int) -> Unit, onRecurrenceChange: (Recurrence) -> Unit,
@@ -320,9 +350,23 @@ private fun TaskAddEditDialog(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(notes.find { it.id == selectedNoteId }?.title ?: "ربط بملاحظة")
                 }
+                // التكرار والاستهدف متاحين من أول إنشاء المهمة، مش بس في التعديل.
+                TaskEstimateRow(estimate = editingTask?.estimatedPomodoros ?: newEstimate, onChange = onEstimateChange)
+                TaskRecurrenceRow(
+                    current = newRecurrence,
+                    onChange = { value ->
+                        onRecurrenceChange(value)
+                        // أول ما يختار «كل أسبوع» بنحط يوم الاستحقاق (أو يوم إنشاء المهمة) كافتراضي.
+                        if (value == Recurrence.WEEKLY && weekDaysMask and WeekDays.ALL == 0) {
+                            onWeekDaysChange(WeekDays.defaultMask(dueDate ?: editingTask?.createdAt))
+                        }
+                    }
+                )
+                if (newRecurrence == Recurrence.WEEKLY) {
+                    WeekDaysRow(mask = weekDaysMask, onChange = onWeekDaysChange)
+                }
+                TaskDueDateRow(dueDate = dueDate, onChange = onDueDateChange)
                 if (editingTask != null) {
-                    TaskEstimateRow(estimate = editingTask.estimatedPomodoros, onChange = onEstimateChange)
-                    TaskRecurrenceRow(current = editingTask.recurrence, onChange = onRecurrenceChange)
                     Text("الخطوات الفرعية", fontSize = 13.sp, color = OnSurfaceVariant)
                     subtasks.forEach { step ->
                         Row(modifier = Modifier.fillMaxWidth().testTag("subtask_${step.id}"), verticalAlignment = Alignment.CenterVertically) {
@@ -374,6 +418,34 @@ private fun TaskRecurrenceRow(current: Recurrence, onChange: (Recurrence) -> Uni
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun WeekDaysRow(mask: Int, onChange: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("أيام الأسبوع", fontSize = 13.sp, color = OnSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+            WeekDays.labels.forEachIndexed { index, label ->
+                val selected = WeekDays.has(mask, index)
+                Box(modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                    .background(if (selected) PrimaryColor.copy(alpha = 0.18f) else SurfaceHigh)
+                    .border(1.dp, if (selected) PrimaryColor else OnSurfaceVariant.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                    .clickable { onChange(WeekDays.toggle(mask, index)) }
+                    .testTag("weekday_$index")
+                    .padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+                    Text(label, fontSize = 10.sp,
+                        color = if (selected) PrimaryColor else OnSurfaceVariant)
+                }
+            }
+        }
+        val count = WeekDays.count(mask)
+        Text(
+            if (count == 0) "اختار يوم واحد على الأقل" else "$count أيام في الأسبوع",
+            fontSize = 11.sp,
+            color = if (count == 0) Color(0xFFE57373) else OnSurfaceVariant,
+            modifier = Modifier.testTag("weekdays_count")
+        )
     }
 }
 
@@ -454,7 +526,11 @@ fun TaskCard(
                 }
             }
             if (task.recurrence != Recurrence.NONE) {
-                Text("🔁 ${RecurrencePlanner.label(task.recurrence)}", fontSize = 11.sp, color = Color(0xFF929097))
+                Text("🔁 ${RecurrencePlanner.label(task.recurrence, task.weekDaysMask)}", fontSize = 11.sp, color = Color(0xFF929097))
+            }
+            task.dueDate?.let { due ->
+                Text("⏰ ${formatDueDate(due)}", fontSize = 11.sp,
+                    color = if (due < System.currentTimeMillis() && !task.isCompleted) HighPriorityColor else Color(0xFF929097))
             }
             if (task.pomodoroCount > 0 || task.estimatedPomodoros > 0 || subtaskLabel != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -508,6 +584,42 @@ private fun TagFilterBar(tags: List<Tag>, selectedTagId: Long?, onTagClick: (Tag
                     color = if (isSelected) chipColor else OnSurfaceVariant,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                 )
+            }
+        }
+    }
+}
+
+/** تنسيق وقت المهمة بالعربي: يوم وشهر والساعة. */
+private fun formatDueDate(value: Long): String = NfFormat.date("d MMM h:mm a", value)
+
+@Composable
+private fun TaskDueDateRow(dueDate: Long?, onChange: (Long?) -> Unit) {
+    val context = LocalContext.current
+    Row(modifier = Modifier.fillMaxWidth().testTag("task_due_date"), verticalAlignment = Alignment.CenterVertically) {
+        Text("الوقت", fontSize = 13.sp, color = OnSurfaceVariant, modifier = Modifier.weight(1f))
+        TextButton(onClick = {
+            val base = java.util.Calendar.getInstance()
+            if (dueDate != null) base.timeInMillis = dueDate
+            android.app.DatePickerDialog(context, { _, year, month, day ->
+                val picked = java.util.Calendar.getInstance()
+                picked.set(java.util.Calendar.YEAR, year)
+                picked.set(java.util.Calendar.MONTH, month)
+                picked.set(java.util.Calendar.DAY_OF_MONTH, day)
+                android.app.TimePickerDialog(context, { _, hour, minute ->
+                    picked.set(java.util.Calendar.HOUR_OF_DAY, hour)
+                    picked.set(java.util.Calendar.MINUTE, minute)
+                    picked.set(java.util.Calendar.SECOND, 0)
+                    picked.set(java.util.Calendar.MILLISECOND, 0)
+                    onChange(picked.timeInMillis)
+                }, base.get(java.util.Calendar.HOUR_OF_DAY), base.get(java.util.Calendar.MINUTE), false).show()
+            }, base.get(java.util.Calendar.YEAR), base.get(java.util.Calendar.MONTH),
+                base.get(java.util.Calendar.DAY_OF_MONTH)).show()
+        }) {
+            Text(if (dueDate == null) "من غير وقت" else formatDueDate(dueDate), color = PrimaryColor)
+        }
+        if (dueDate != null) {
+            IconButton(onClick = { onChange(null) }, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.Default.Close, contentDescription = "شيل الوقت", tint = OnSurfaceVariant, modifier = Modifier.size(16.dp))
             }
         }
     }

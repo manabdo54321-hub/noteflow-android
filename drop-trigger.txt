@@ -1,0 +1,1 @@
+publish 2026-12-06T13:32+02:00 verified f21ef1f: 9/9 device tests pass, counter+last-modified text readable; apk md5 0408d0a67e87e599f6c6a39dbb0c1a6d

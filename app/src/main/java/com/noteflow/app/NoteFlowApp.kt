@@ -12,5 +12,7 @@ class NoteFlowApp : Application() {
         CrashReporter.install(this)
         // مفتاح المساعد الذكي (لو المستخدم حطه من الإعدادات).
         com.noteflow.app.features.ai.data.AiKeyHolder.install(this)
+        // إعدادات الكتابة (حجم الخط) اللي المستخدم بيغيّرها من الإعدادات.
+        com.noteflow.app.core.settings.AppSettings.install(this)
     }
 }

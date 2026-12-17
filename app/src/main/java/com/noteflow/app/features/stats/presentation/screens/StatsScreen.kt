@@ -120,14 +120,14 @@ private fun StatsFocusCard(todayMinutes: Int, weekMinutes: Int) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Icon(Icons.Default.Timer, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
                     Box(modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.15f)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                        Text("آخر ٧ أيام", fontSize = 11.sp, color = Color.White)
+                        Text("آخر 7 أيام", fontSize = 11.sp, color = Color.White)
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("تركيز النهارده", fontSize = 13.sp, color = Color.White.copy(alpha = 0.8f))
                 Text(FocusWindow.formatMinutes(todayMinutes), fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text("آخر ٧ أيام: ${FocusWindow.formatMinutes(weekMinutes)}", fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
+                Text("آخر 7 أيام: ${FocusWindow.formatMinutes(weekMinutes)}", fontSize = 12.sp, color = Color.White.copy(alpha = 0.85f))
             }
         }
     }
@@ -160,7 +160,7 @@ private fun StatsFocusDistributionCard(daily: List<Int>) {
         shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = SurfaceColor)) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text("توزيع التركيز", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("دقايق التركيز في آخر ٧ أيام", fontSize = 12.sp, color = OnSurfaceVariant)
+            Text("دقايق التركيز في آخر 7 أيام", fontSize = 12.sp, color = OnSurfaceVariant)
             Spacer(modifier = Modifier.height(16.dp))
             val days = listOf("إث", "ثل", "أر", "خم", "جم", "سب", "أح")
             val peak = (daily.maxOrNull() ?: 0).coerceAtLeast(1)
@@ -186,7 +186,7 @@ private fun StatsTopTasksCard(minutesByTask: List<com.noteflow.app.features.stat
         shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = SurfaceColor)) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("تركيز حسب المهمة", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("آخر ٧ أيام", fontSize = 12.sp, color = OnSurfaceVariant)
+            Text("آخر 7 أيام", fontSize = 12.sp, color = OnSurfaceVariant)
             if (minutesByTask.isEmpty()) {
                 Text("لسه مفيش جلسات مرتبطة بمهام", fontSize = 12.sp, color = OnSurfaceVariant)
             } else {

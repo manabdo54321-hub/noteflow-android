@@ -1,5 +1,6 @@
 package com.noteflow.app.features.home.presentation
 
+import com.noteflow.app.core.format.NfFormat
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.noteflow.app.features.notes.presentation.NoteViewModel
+import com.noteflow.app.features.tasks.domain.model.Subtask
+import com.noteflow.app.features.tasks.domain.model.SubtaskProgress
 import com.noteflow.app.features.tasks.domain.model.Task
 import com.noteflow.app.features.tasks.presentation.TaskViewModel
 import com.noteflow.app.features.timer.presentation.TimerViewModel
@@ -142,7 +145,7 @@ internal fun HomeWritingMiniBar(tasks: List<Task>, timeLeft: Long, isRunning: Bo
         Box(modifier = Modifier.width(1.dp).height(16.dp).background(OutlineVariant))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(if (isRunning) Icons.Default.Pause else Icons.Default.Timer, contentDescription = null, tint = TertiaryColor.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))
-            Text("%02d:%02d".format(timerMinutes, timerSeconds), fontSize = 12.sp, color = OnSurfaceVariant)
+            Text(NfFormat.format("%02d:%02d", timerMinutes, timerSeconds), fontSize = 12.sp, color = OnSurfaceVariant)
         }
     }
 }
@@ -229,8 +232,27 @@ internal fun HomeQuickWrite(
     }
 }
 
+/** وقت المهمة بالعربي: الساعة بس لو النهارده، ويوم وشهر لو يوم تاني. */
+internal fun formatTaskTime(value: Long): String {
+    val now = java.util.Calendar.getInstance()
+    val target = java.util.Calendar.getInstance().apply { timeInMillis = value }
+    val sameDay = now.get(java.util.Calendar.YEAR) == target.get(java.util.Calendar.YEAR) &&
+        now.get(java.util.Calendar.DAY_OF_YEAR) == target.get(java.util.Calendar.DAY_OF_YEAR)
+    val pattern = if (sameDay) "h:mm a" else "d MMM h:mm a"
+    return NfFormat.date(pattern, value)
+}
+
+/** سطر تفاصيل المهمة: الوقت + المدة + تقدم الخطوات الفرعية. */
+internal fun taskMetaLine(task: Task, subtasks: List<Subtask>): String {
+    val parts = mutableListOf<String>()
+    task.dueDate?.let { parts += "⏰ " + formatTaskTime(it) }
+    if (task.estimatedPomodoros > 0) parts += "≈ ${task.estimatedPomodoros * 25} دقيقة"
+    SubtaskProgress.label(subtasks)?.let { parts += "☑ $it" }
+    return parts.joinToString(" · ")
+}
+
 @Composable
-internal fun HomeCardsRow(tasks: List<Task>, timeLeft: Long, isRunning: Boolean, isWorkSession: Boolean, onToggleTask: (Task) -> Unit, onTimerToggle: () -> Unit, onTimerFullScreen: () -> Unit, onTasksFullScreen: () -> Unit) {
+internal fun HomeCardsRow(tasks: List<Task>, subtasksByTask: Map<Long, List<Subtask>>, timeLeft: Long, isRunning: Boolean, isWorkSession: Boolean, onToggleTask: (Task) -> Unit, onTimerToggle: () -> Unit, onTimerFullScreen: () -> Unit, onTasksFullScreen: () -> Unit) {
     val activeTasks = tasks.filter { !it.isCompleted }
     val completedTasks = tasks.filter { it.isCompleted }
     val totalTasks = tasks.size
@@ -241,12 +263,12 @@ internal fun HomeCardsRow(tasks: List<Task>, timeLeft: Long, isRunning: Boolean,
     val timerSeconds = (timeLeft / 1000) % 60
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         HomeTimerCard(Modifier.weight(1f), timerMinutes, timerSeconds, timerProgress, isRunning, onTimerToggle, onTimerFullScreen)
-        HomeTasksCard(Modifier.weight(1f), activeTasks, completedTasks, totalTasks, completionRate, onToggleTask, onTasksFullScreen)
+        HomeTasksCard(Modifier.weight(1f), activeTasks, completedTasks, totalTasks, completionRate, subtasksByTask, onToggleTask, onTasksFullScreen)
     }
 }
 
 @Composable
-internal fun HomeTasksCard(modifier: Modifier, activeTasks: List<Task>, completedTasks: List<Task>, totalTasks: Int, completionRate: Float, onToggleTask: (Task) -> Unit, onFullScreen: () -> Unit) {
+internal fun HomeTasksCard(modifier: Modifier, activeTasks: List<Task>, completedTasks: List<Task>, totalTasks: Int, completionRate: Float, subtasksByTask: Map<Long, List<Subtask>>, onToggleTask: (Task) -> Unit, onFullScreen: () -> Unit) {
     Column(modifier = modifier.clip(RoundedCornerShape(16.dp)).background(SurfaceColor).clickable { onFullScreen() }.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("اليوم", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = OnSurface)
@@ -257,7 +279,7 @@ internal fun HomeTasksCard(modifier: Modifier, activeTasks: List<Task>, complete
         }
         val displayTasks = (activeTasks.take(2) + completedTasks.take(1)).take(3)
         if (displayTasks.isEmpty()) Text("لا توجد مهام ✨", color = OnSurfaceVariant, fontSize = 12.sp)
-        else displayTasks.forEach { task -> AnimatedTaskRow(task) { onToggleTask(task) } }
+        else displayTasks.forEach { task -> AnimatedTaskRow(task, subtasksByTask[task.id].orEmpty()) { onToggleTask(task) } }
     }
 }
 
@@ -278,7 +300,7 @@ internal fun HomeTimerCard(modifier: Modifier, timerMinutes: Long, timerSeconds:
                         topLeft = androidx.compose.ui.geometry.Offset(strokeWidth, strokeWidth), size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("%02d:%02d".format(timerMinutes, timerSeconds), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OnSurface)
+                    Text(NfFormat.format("%02d:%02d", timerMinutes, timerSeconds), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = OnSurface)
                     Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(if (isRunning) TertiaryColor.copy(alpha = 0.2f) else Color.Transparent).clickable { onTimerToggle() }, contentAlignment = Alignment.Center) {
                         Icon(if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null, tint = TertiaryColor, modifier = Modifier.size(14.dp))
                     }
@@ -289,16 +311,21 @@ internal fun HomeTimerCard(modifier: Modifier, timerMinutes: Long, timerSeconds:
 }
 
 @Composable
-internal fun AnimatedTaskRow(task: Task, onToggle: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+internal fun AnimatedTaskRow(task: Task, subtasks: List<Subtask> = emptyList(), onToggle: () -> Unit) {
+    val meta = taskMetaLine(task, subtasks)
+    Row(modifier = Modifier.fillMaxWidth().testTag("home_task_row_${task.id}"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(modifier = Modifier.size(18.dp).clip(RoundedCornerShape(4.dp))
             .background(if (task.isCompleted) PrimaryColor else Color.Transparent)
             .border(1.dp, if (task.isCompleted) Color.Transparent else OutlineVariant, RoundedCornerShape(4.dp))
             .clickable { onToggle() }, contentAlignment = Alignment.Center) {
             if (task.isCompleted) Icon(Icons.Default.Check, contentDescription = null, tint = Color(0xFF1C0062), modifier = Modifier.size(11.dp))
         }
-        Text(task.title, fontSize = 13.sp, color = if (task.isCompleted) OnSurface.copy(alpha = 0.4f) else OnSurfaceVariant,
-            textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null, modifier = Modifier.weight(1f), maxLines = 1)
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(task.title, fontSize = 13.sp, color = if (task.isCompleted) OnSurface.copy(alpha = 0.4f) else OnSurfaceVariant,
+                textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null, maxLines = 1)
+            if (meta.isNotEmpty()) Text(meta, fontSize = 10.sp, color = OnSurfaceVariant.copy(alpha = 0.75f),
+                maxLines = 1, modifier = Modifier.testTag("home_task_meta_${task.id}"))
+        }
     }
 }
 
@@ -324,7 +351,7 @@ internal fun TimerFullScreen(timeLeft: Long, isRunning: Boolean, isWorkSession: 
                         style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth, cap = androidx.compose.ui.graphics.StrokeCap.Round),
                         topLeft = androidx.compose.ui.geometry.Offset(strokeWidth, strokeWidth), size = androidx.compose.ui.geometry.Size(radius * 2, radius * 2))
                 }
-                Text("%02d:%02d".format(timerMinutes, timerSeconds), fontSize = 52.sp, fontWeight = FontWeight.Bold, color = OnSurface)
+                Text(NfFormat.format("%02d:%02d", timerMinutes, timerSeconds), fontSize = 52.sp, fontWeight = FontWeight.Bold, color = OnSurface)
             }
             Box(modifier = Modifier.size(64.dp).clip(CircleShape).background(if (isRunning) SurfaceHigh else SurfaceColor).clickable { onToggle() }, contentAlignment = Alignment.Center) {
                 Icon(if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null, tint = TertiaryColor, modifier = Modifier.size(32.dp))
@@ -334,7 +361,7 @@ internal fun TimerFullScreen(timeLeft: Long, isRunning: Boolean, isWorkSession: 
 }
 
 @Composable
-internal fun TasksFullScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onClose: () -> Unit) {
+internal fun TasksFullScreen(tasks: List<Task>, subtasksByTask: Map<Long, List<Subtask>>, onToggle: (Task) -> Unit, onClose: () -> Unit) {
     val activeTasks = tasks.filter { !it.isCompleted }
     val completedTasks = tasks.filter { it.isCompleted }
     Box(modifier = Modifier.fillMaxSize().background(BgColor)) {
@@ -347,11 +374,11 @@ internal fun TasksFullScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onClos
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (activeTasks.isEmpty()) {
                     Box(modifier = Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { Text("🎉 كل المهام مكتملة!", color = OnSurfaceVariant, fontSize = 16.sp) }
-                } else { activeTasks.forEach { task -> FullScreenTaskRow(task) { onToggle(task) } } }
+                } else { activeTasks.forEach { task -> FullScreenTaskRow(task, subtasksByTask[task.id].orEmpty()) { onToggle(task) } } }
                 if (completedTasks.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("مكتملة", fontSize = 11.sp, letterSpacing = 2.sp, color = OutlineVariant)
-                    completedTasks.take(5).forEach { task -> FullScreenTaskRow(task) { onToggle(task) } }
+                    completedTasks.take(5).forEach { task -> FullScreenTaskRow(task, subtasksByTask[task.id].orEmpty()) { onToggle(task) } }
                 }
             }
         }
@@ -359,27 +386,43 @@ internal fun TasksFullScreen(tasks: List<Task>, onToggle: (Task) -> Unit, onClos
 }
 
 @Composable
-internal fun FullScreenTaskRow(task: Task, onToggle: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SurfaceColor).padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(modifier = Modifier.size(24.dp).clip(CircleShape)
-            .background(if (task.isCompleted) PrimaryColor else Color.Transparent)
-            .border(1.5.dp, if (task.isCompleted) Color.Transparent else OutlineVariant, CircleShape)
-            .clickable { onToggle() }, contentAlignment = Alignment.Center) {
-            if (task.isCompleted) Icon(Icons.Default.Check, contentDescription = null, tint = Color(0xFF1C0062), modifier = Modifier.size(14.dp))
+internal fun FullScreenTaskRow(task: Task, subtasks: List<Subtask> = emptyList(), onToggle: () -> Unit) {
+    val meta = taskMetaLine(task, subtasks)
+    Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(SurfaceColor).padding(16.dp)
+        .testTag("task_full_row_${task.id}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(modifier = Modifier.size(24.dp).clip(CircleShape)
+                .background(if (task.isCompleted) PrimaryColor else Color.Transparent)
+                .border(1.5.dp, if (task.isCompleted) Color.Transparent else OutlineVariant, CircleShape)
+                .clickable { onToggle() }, contentAlignment = Alignment.Center) {
+                if (task.isCompleted) Icon(Icons.Default.Check, contentDescription = null, tint = Color(0xFF1C0062), modifier = Modifier.size(14.dp))
+            }
+            Text(task.title, fontSize = 15.sp, color = if (task.isCompleted) OnSurface.copy(alpha = 0.4f) else OnSurface,
+                textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null, modifier = Modifier.weight(1f))
         }
-        Text(task.title, fontSize = 15.sp, color = if (task.isCompleted) OnSurface.copy(alpha = 0.4f) else OnSurface,
-            textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null, modifier = Modifier.weight(1f))
+        if (meta.isNotEmpty()) Text(meta, fontSize = 11.sp, color = OnSurfaceVariant.copy(alpha = 0.85f),
+            modifier = Modifier.padding(start = 36.dp).testTag("task_full_meta_${task.id}"))
+        // الخطوات الفرعية بتظهر بنفسها مش رقم بس.
+        subtasks.forEach { step ->
+            Row(modifier = Modifier.fillMaxWidth().padding(start = 36.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(if (step.isCompleted) "☑" else "☐", fontSize = 11.sp, color = if (step.isCompleted) PrimaryColor else OutlineVariant)
+                Text(step.title, fontSize = 11.sp,
+                    color = if (step.isCompleted) OnSurfaceVariant.copy(alpha = 0.5f) else OnSurfaceVariant,
+                    textDecoration = if (step.isCompleted) TextDecoration.LineThrough else null, maxLines = 1)
+            }
+        }
     }
 }
 
 @Composable
-internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowLeftDrawer: () -> Unit, onNavigateToStats: () -> Unit, onNavigateToGraph: () -> Unit) {
+internal fun HomeTopBar(greeting: String, onShowRightDrawer: () -> Unit, onShowLeftDrawer: () -> Unit, onNavigateToStats: () -> Unit, onNavigateToGraph: () -> Unit, onOpenCommandPalette: () -> Unit = {}) {
     Row(modifier = Modifier.fillMaxWidth().background(Color(0xFF1C1B1B)).statusBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onShowLeftDrawer, modifier = Modifier.testTag("home_menu")) { Icon(Icons.Default.Menu, contentDescription = "القائمة", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
             IconButton(onClick = onNavigateToGraph, modifier = Modifier.testTag("home_graph")) { Icon(Icons.Default.ShowChart, contentDescription = "الجراف", tint = OnSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp)) }
+            IconButton(onClick = onOpenCommandPalette, modifier = Modifier.testTag("home_command_palette")) { Text("⌘", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = OnSurface.copy(alpha = 0.75f)) }
         }
         Row(modifier = Modifier.testTag("home_profile").clickable { onShowRightDrawer() }, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.End) {

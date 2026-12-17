@@ -1,0 +1,28 @@
+name: Apply patch
+on:
+  push:
+    paths:
+      - 'patch.b64'
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.ref_name == 'fix/editor-blank-and-data-guard'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/editor-blank-and-data-guard
+          fetch-depth: 0
+      - name: Apply the patch and push it
+        run: |
+          set -e
+          base64 -d patch.b64 > /tmp/patch.gz
+          gunzip -c /tmp/patch.gz > /tmp/patch.diff
+          git apply --whitespace=nowarn /tmp/patch.diff
+          git config user.name noteflow-ci
+          git config user.email ci@users.noreply.github.com
+          echo "patch applied $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> focus-test-trigger.txt
+          git add -A
+          git commit -m "Apply items 10 and 17 (weekday picker + Latin digits)"
+          git push origin HEAD:fix/editor-blank-and-data-guard

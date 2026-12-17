@@ -5,15 +5,55 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the debug APK as a prerelease'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
 
 jobs:
+  consolidate:
+    runs-on: ubuntu-latest
+    if: github.ref_name == 'fix/editor-blank-and-data-guard'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/editor-blank-and-data-guard
+          fetch-depth: 1
+      - name: Drop duplicated files left behind by web uploads
+        run: |
+          set -e
+          P=app/src/main/java/com/noteflow/app/features/notes/presentation
+          changed=0
+          if [ -f "$P/3-NoteViewModel.kt" ]; then cp "$P/3-NoteViewModel.kt" "$P/NoteViewModel.kt"; rm -f "$P/3-NoteViewModel.kt"; changed=1; fi
+          if [ -f "$P/screens/2-NoteEditorWebView.kt" ]; then cp "$P/screens/2-NoteEditorWebView.kt" "$P/screens/NoteEditorWebView.kt"; rm -f "$P/screens/2-NoteEditorWebView.kt"; changed=1; fi
+          if [ -f app/src/main/assets/1-cm6.bundle.js ]; then cp app/src/main/assets/1-cm6.bundle.js app/src/main/assets/cm6.bundle.js; rm -f app/src/main/assets/1-cm6.bundle.js; changed=1; fi
+          rm -f docs/1-ci-probe.md repo-surgery.yml .github/workflows/repo-surgery.yml
+          if [ "$changed" = "1" ]; then
+            git config user.name "noteflow-ci"
+            git config user.email "ci@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: consolidate files duplicated by web uploads (duplicate NoteViewModel broke Hilt KSP)"
+            git push origin HEAD:fix/editor-blank-and-data-guard
+            echo "consolidated"
+          else
+            echo "nothing to consolidate"
+          fi
+
   build:
+    needs: consolidate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          # عدد الكوميتات بيتحول لرقم الإصدار، فمحتاجين التاريخ كامل
           fetch-depth: 0
+      - name: Sync to the consolidated commit
+        run: |
+          git fetch origin "${{ github.ref_name }}"
+          git reset --hard "origin/${{ github.ref_name }}"
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
@@ -40,11 +80,18 @@ jobs:
           NOTEFLOW_KEY_ALIAS: ${{ secrets.NOTEFLOW_KEY_ALIAS }}
           NOTEFLOW_KEY_PASSWORD: ${{ secrets.NOTEFLOW_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
+      - name: Build androidTest APK (Test Lab)
+        run: ./gradlew assembleDebugAndroidTest --no-daemon -Pgroq_api_key="${{ secrets.GROQ_API_KEY }}"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: NoteFlow-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload androidTest APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoteFlow-androidTest
+          path: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
@@ -56,3 +103,30 @@ jobs:
         with:
           name: lint-report
           path: app/build/reports/lint-results-debug.html
+      - name: Publish APKs to apk-drop branch (direct raw download)
+        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard' && inputs.publish == true
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/drop" && cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/drop/NoteFlow-fix-debug.apk" && cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/drop/NoteFlow-fix-androidTest.apk"
+          cd "$RUNNER_TEMP/drop"
+          git init -q && git checkout -q -b apk-drop
+          git config user.name noteflow-ci && git config user.email ci@users.noreply.github.com
+          git add -A && git commit -q -m "APKs from ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-drop
+          echo "https://raw.githubusercontent.com/${{ github.repository }}/apk-drop/NoteFlow-fix-debug.apk"
+      - name: Publish prerelease APK (fix branch only)
+        continue-on-error: true
+        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard' && inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="fix-editor-$(date -u +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" app/build/outputs/apk/debug/app-debug.apk \
+            --title "NoteFlow - إصلاح المحرر والبيانات ($TAG)" \
+            --notes "نسخة تجريبية من فرع fix/editor-blank-and-data-guard" \
+            --prerelease \
+            --target "${{ github.sha }}"
+          echo "APK_URL=https://github.com/${{ github.repository }}/releases/download/$TAG/app-debug.apk" >> "$GITHUB_ENV"
+      - name: Print APK link
+        if: success() && github.ref_name == 'fix/editor-blank-and-data-guard' && inputs.publish == true
+        run: 'echo "APK direct download -> $APK_URL"'

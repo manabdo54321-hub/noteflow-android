@@ -174,7 +174,7 @@ object MarkdownHtml {
         fun cells(row: String): List<String> =
             row.trim().removePrefix("|").removeSuffix("|").split('|').map { it.trim() }
 
-        out.append("<table>\n<thead><tr>")
+        out.append("<div class=\"tablewrap\">\n<table>\n<thead><tr>")
         cells(lines[start]).forEach { out.append("<th>").append(inline(it)).append("</th>") }
         out.append("</tr></thead>\n<tbody>\n")
         var i = start + 2
@@ -184,7 +184,7 @@ object MarkdownHtml {
             out.append("</tr>\n")
             i++
         }
-        out.append("</tbody>\n</table>\n")
+        out.append("</tbody>\n</table>\n</div>\n")
         return i
     }
 

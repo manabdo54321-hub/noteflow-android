@@ -1,5 +1,6 @@
 package com.noteflow.app.features.timer.presentation.screens
 
+import com.noteflow.app.core.format.NfFormat
 import androidx.compose.ui.platform.testTag
 import android.app.NotificationManager
 import android.content.Context
@@ -146,8 +147,8 @@ internal fun TimerCircleDisplay(minutes: Long, seconds: Long, progress: Float, i
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val displayHours = minutes / 60
                 Box(modifier = Modifier.clickable { onTimePickerClick() }) {
-                    if (displayHours > 0) Text("%02d:%02d:%02d".format(displayHours, minutes % 60, seconds), fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    else Text("%02d:%02d".format(minutes, seconds), fontSize = 52.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    if (displayHours > 0) Text(NfFormat.format("%02d:%02d:%02d", displayHours, minutes % 60, seconds), fontSize = 38.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    else Text(NfFormat.format("%02d:%02d", minutes, seconds), fontSize = 52.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
                 Text(if (isWorkSession) "جلسة تركيز" else if (completedSessions % longBreakEvery == 0 && completedSessions > 0) "استراحة كبيرة 🌿" else "استراحة قصيرة 🌿",
                     fontSize = 11.sp, letterSpacing = 2.sp, color = OnSurfaceVariant)
