@@ -26,6 +26,9 @@ private val SurfaceHigh  = Color(0xFF2A2A2A)
 private val PrimaryColor = Color(0xFFCABEFF)
 private val DividerColor = Color(0xFF3A3A3A)
 
+/** أحجام الخط اللي الزرار بيعرضها (نفس مدى المحول ١٠–٤٨). */
+private val FONT_SIZES = listOf(12, 14, 16, 18, 20, 24, 28, 32, 40, 48)
+
 @Composable
 fun ObsidianToolbar(
     value: TextFieldValue,
@@ -34,6 +37,7 @@ fun ObsidianToolbar(
     modifier: Modifier = Modifier
 ) {
     var showHeadingMenu by remember { mutableStateOf(false) }
+    var showSizeMenu by remember { mutableStateOf(false) }
     val history   = remember { ArrayDeque<TextFieldValue>() }
     val redoStack = remember { ArrayDeque<TextFieldValue>() }
 
@@ -117,6 +121,34 @@ fun ObsidianToolbar(
         TBtn(icon = Icons.Default.Code, tag = "inlineCode", description = "كود") { actOrCmd("inlineCode")    { tfWrap(value, "`") } }
         TDiv()
 
+        // حجم الخط والمحاذاة: بيتخزنوا HTML مسموح (span بحجم خط وdiv بمحاذاة)،
+        // والمعاينة بتحوّلهم لـ class ثابت من غير أي style.
+        Box {
+            TBtn("A", tag = "fontsize", description = "حجم الخط") { showSizeMenu = true }
+            DropdownMenu(
+                expanded = showSizeMenu,
+                onDismissRequest = { showSizeMenu = false },
+                modifier = Modifier.background(Color(0xFF2A2A2A))
+            ) {
+                FONT_SIZES.forEach { px ->
+                    DropdownMenuItem(
+                        text = { Text("$px", color = Color.White) },
+                        modifier = Modifier.testTag("font_size_$px"),
+                        onClick = {
+                            actOrCmd("fontsize:$px") {
+                                tfWrap(value, "<span style=\"font-size:${px}px\">", "</span>")
+                            }
+                            showSizeMenu = false
+                        }
+                    )
+                }
+            }
+        }
+        TBtn(icon = Icons.Default.FormatAlignRight, tag = "align_right", description = "محاذاة يمين") { actOrCmd("align:right") { tfWrap(value, "<div style=\"text-align:right\">", "</div>") } }
+        TBtn(icon = Icons.Default.FormatAlignCenter, tag = "align_center", description = "محاذاة وسط") { actOrCmd("align:center") { tfWrap(value, "<div style=\"text-align:center\">", "</div>") } }
+        TBtn(icon = Icons.Default.FormatAlignLeft, tag = "align_left", description = "محاذاة يسار") { actOrCmd("align:left") { tfWrap(value, "<div style=\"text-align:left\">", "</div>") } }
+        TDiv()
+
         // Lists
         TBtn("•", tag = "bullet", description = "قائمة نقط") { actOrCmd("bullet")   { tfToggleList(value, "- ") } }
         TBtn("1.", tag = "numbered", description = "قائمة مرقمة") { actOrCmd("numbered") { tfNumbered(value) } }
@@ -176,3 +208,4 @@ private fun TBtn(
 private fun TDiv() {
     Box(modifier = Modifier.width(1.dp).height(20.dp).background(DividerColor))
 }
+
