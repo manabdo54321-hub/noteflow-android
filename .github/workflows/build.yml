@@ -6,11 +6,6 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      publish:
-        description: 'Publish the debug APK to the apk-drop download link'
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -71,21 +66,3 @@ jobs:
         with:
           name: lint-report
           path: app/build/reports/lint-results-debug.html
-      - name: Publish APKs to the apk-drop download link
-        if: success() && inputs.publish == true
-        run: |
-          set -e
-          mkdir -p "$RUNNER_TEMP/drop"
-          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/drop/NoteFlow-fix-debug.apk"
-          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/drop/NoteFlow-fix-androidTest.apk"
-          cd "$RUNNER_TEMP/drop"
-          git init -q
-          git config user.name noteflow-ci
-          git config user.email ci@users.noreply.github.com
-          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
-          git fetch -q origin apk-drop
-          git checkout -q -B apk-drop FETCH_HEAD
-          git add -A
-          git commit -q -m "APK from ${GITHUB_SHA}" || echo "apk-drop already has this build"
-          git push -q origin HEAD:apk-drop
-          echo "https://raw.githubusercontent.com/${{ github.repository }}/apk-drop/NoteFlow-fix-debug.apk"
