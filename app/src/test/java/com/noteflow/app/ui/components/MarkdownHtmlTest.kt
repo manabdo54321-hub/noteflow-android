@@ -99,4 +99,87 @@ class MarkdownHtmlTest {
         File("/tmp/md_sample.html").writeText(template.replace("<div id=\"root\"></div>", "<div id=\"root\">$html</div>"))
         assertTrue(html.contains("<table>"))
     }
-                                 }
+                                 
+    // ---- تنسيق مسموح (حجم الخط والمحاذاة) + محاولات حقن ----
+
+    @Test
+    fun allowedFontSizeBecomesSafeClass() {
+        val html = MarkdownHtml.toHtml("""<span style="font-size:20px">كبير</span>""")
+        assertTrue(html.contains("""<span class="fs-20">"""))
+        assertTrue(html.contains("كبير"))
+        assertFalse(html.contains("style="))
+    }
+
+    @Test
+    fun allowedAlignmentBecomesSafeClass() {
+        val html = MarkdownHtml.toHtml("""<div style="text-align:center">في النص</div>""")
+        assertTrue(html.contains("""<div class="ta-center">"""))
+        assertTrue(html.contains("في النص"))
+    }
+
+    @Test
+    fun fontSizeOutsideRangeIsEscaped() {
+        val small = MarkdownHtml.toHtml("""<span style="font-size:9px">صغير</span>""")
+        assertTrue(small.contains("&lt;span"))
+        assertFalse(small.contains("class=\"fs-"))
+        val big = MarkdownHtml.toHtml("""<span style="font-size:49px">ضخم</span>""")
+        assertTrue(big.contains("&lt;span"))
+        assertFalse(big.contains("class=\"fs-"))
+    }
+
+    @Test
+    fun extraAttributesAreEscaped() {
+        val cases = listOf(
+            """<span style="font-size:20px;background:url(//x)">a</span>""",
+            """<span style="font-size:20px" onclick="x()">a</span>""",
+            """<span style='font-size:20px'>a</span>""",
+            """<div style="text-align:center;position:fixed">a</div>""",
+            """<div style="text-align:CENTER">a</div>""",
+            """<span style="font-size:٢٠px">a</span>""",
+            """<span style="font-size:+20px">a</span>""",
+            """<span style="font-size:20.5px">a</span>"""
+        )
+        for (input in cases) {
+            val html = MarkdownHtml.toHtml(input)
+            assertTrue("لازم يتم عمله escape: $input", html.contains("&lt;"))
+            assertFalse("ممنوع يتحول لوسم: $input", html.contains("<span class=\"fs-") || html.contains("<div class=\"ta-"))
+        }
+    }
+
+    @Test
+    fun scriptsInsideAllowedTagStayEscaped() {
+        val html = MarkdownHtml.toHtml("""<span style="font-size:20px"><script>alert(1)</script></span>""")
+        assertTrue(html.contains("""<span class="fs-20">"""))
+        assertTrue(html.contains("&lt;script&gt;"))
+        assertFalse(html.contains("<script>"))
+    }
+
+    @Test
+    fun unmatchedCloseTagsAreEscaped() {
+        val html = MarkdownHtml.toHtml("</span></span>")
+        assertTrue(html.contains("&lt;/span&gt;"))
+        assertFalse(html.contains("</span>"))
+    }
+
+    @Test
+    fun unclosedAllowedTagIsClosedAutomatically() {
+        val html = MarkdownHtml.toHtml("""<span style="font-size:20px">نص""")
+        assertTrue(html.contains("""<span class="fs-20">"""))
+        assertTrue(html.contains("</span>"))
+    }
+
+    @Test
+    fun codeFenceKeepsHtmlLiteral() {
+        val html = MarkdownHtml.toHtml("```\n<span style=\"font-size:20px\">x</span>\n```")
+        assertTrue(html.contains("&lt;span"))
+        assertFalse(html.contains("class=\"fs-20\""))
+    }
+
+    @Test
+    fun rawHtmlStillEscapedForEverythingElse() {
+        val html = MarkdownHtml.toHtml("""<img src=x onerror=alert(1)> <b>عريض</b> <!-- <![CDATA[ ?>""")
+        assertFalse(html.contains("<img"))
+        assertFalse(html.contains("<b>"))
+        assertTrue(html.contains("&lt;img"))
+    }
+}
